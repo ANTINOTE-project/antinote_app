@@ -42,25 +42,68 @@ Future<void> showClassModal(BuildContext context, Class defaultClass) async {
   );
 }
 
-class _Modal extends StatelessWidget {
+class _Modal extends StatefulWidget {
   const _Modal({required this.classStream, required this.baseClass});
 
   final Stream<Class?> classStream;
   final Class baseClass;
 
   @override
+  State<_Modal> createState() => _ModalState();
+}
+
+class _ModalState extends State<_Modal> {
+  static const double _maxSize = .88;
+  static const List<double> _snapSizes = [.4, .5, .6, _maxSize];
+
+  final DraggableScrollableController _sheet = DraggableScrollableController();
+
+  double? _contentSize;
+
+  void _onContentMeasured(double contentHeight) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_sheet.isAttached || _sheet.size == 0) return;
+
+      final availableHeight = _sheet.pixels / _sheet.size;
+      final contentSize = (contentHeight / availableHeight).clamp(
+        0.0,
+        _maxSize,
+      );
+
+      if (_contentSize != null && (_contentSize! - contentSize).abs() < .005) {
+        return;
+      }
+      setState(() => _contentSize = contentSize);
+    });
+  }
+
+  @override
+  void dispose() {
+    _sheet.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final minSize = _contentSize ?? .25;
+
     return StreamBuilder(
-      stream: classStream,
+      stream: widget.classStream,
       builder: (context, asyncSnapshot) {
-        final clazz = asyncSnapshot.data ?? baseClass;
+        final clazz = asyncSnapshot.data ?? widget.baseClass;
 
         return DraggableScrollableSheet(
+          controller: _sheet,
           expand: false,
           snap: true,
-          snapSizes: const [.4, .5, .6, .95],
-          maxChildSize: .95,
+          minChildSize: minSize,
+          initialChildSize: minSize > .5 ? minSize : .5,
+          snapSizes: _snapSizes
+              .where((size) => size > minSize)
+              .toList(growable: false),
+          maxChildSize: _maxSize,
           snapAnimationDuration: const .new(milliseconds: 250),
+
           builder: (context, controller) {
             final contents = Map.fromEntries(
               ClassHelpers.contentPriorities.map(
@@ -173,7 +216,7 @@ class _Modal extends StatelessWidget {
                         ),
                       ),
 
-                      const SliverPadding(padding: .symmetric(vertical: 4)),
+                      const SliverPadding(padding: .only(top: 12)),
 
                       ListWidget(
                         physics: const NeverScrollableScrollPhysics(),
@@ -208,52 +251,57 @@ class _Modal extends StatelessWidget {
                       if (clazz.contents.any(
                         (element) => element is VirtualClassroomContent,
                       ))
-                        SliverToBoxAdapter(
-                          child: Column(
-                            children: [
-                              TextIcon(
-                                label: context.l10n.contentVirtualClassrooms,
-                                icon: HugeIconsSolid.computerVideoCall,
-                              ),
-                              ListWidget(
-                                shrinkWrap: true,
-                                isSliver: false,
-                                physics: const NeverScrollableScrollPhysics(),
-                                items: clazz.contents
-                                    .whereType<VirtualClassroomContent>()
-                                    .toList(growable: false),
+                        SliverPadding(
+                          padding: const .only(top: 12),
+                          sliver: SliverToBoxAdapter(
+                            child: Column(
+                              children: [
+                                TextIcon(
+                                  label: context.l10n.contentVirtualClassrooms,
+                                  icon: HugeIconsSolid.computerVideoCall,
+                                ),
+                                ListWidget(
+                                  shrinkWrap: true,
+                                  isSliver: false,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  items: clazz.contents
+                                      .whereType<VirtualClassroomContent>()
+                                      .toList(growable: false),
 
-                                itemBuilder: (context, item, borderRadius) {
-                                  return TileWidget(
-                                    borderRadius: borderRadius,
-                                    backgroundColor: scheme.primaryContainer,
+                                  itemBuilder: (context, item, borderRadius) {
+                                    return TileWidget(
+                                      borderRadius: borderRadius,
+                                      backgroundColor: scheme.primaryContainer,
 
-                                    leading: const Icon(HugeIconsSolid.link01),
-                                    title: Text(
-                                      item.value.comment ??
-                                          item.value.linkLabel,
-                                    ),
-                                    subtitle: item.value.comment != null
-                                        ? Text(item.value.linkLabel)
-                                        : null,
-                                    trailing: const Icon(
-                                      HugeIconsSolid.arrowRight01,
-                                    ),
+                                      leading: const Icon(
+                                        HugeIconsSolid.link01,
+                                      ),
+                                      title: Text(
+                                        item.value.comment ??
+                                            item.value.linkLabel,
+                                      ),
+                                      subtitle: item.value.comment != null
+                                          ? Text(item.value.linkLabel)
+                                          : null,
+                                      trailing: const Icon(
+                                        HugeIconsSolid.arrowRight01,
+                                      ),
 
-                                    onPressed: () {
-                                      launchUrl(
-                                        item.value.url,
-                                        mode: .externalApplication,
-                                      );
-                                    },
-                                  );
-                                },
-                              ),
-                            ],
+                                      onPressed: () {
+                                        launchUrl(
+                                          item.value.url,
+                                          mode: .externalApplication,
+                                        );
+                                      },
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
                           ),
                         ),
 
-                      const SliverPadding(padding: .symmetric(vertical: 4)),
+                      const SliverPadding(padding: .symmetric(vertical: 6)),
 
                       SliverToBoxAdapter(
                         child: Row(
@@ -293,6 +341,14 @@ class _Modal extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+
+                // Measures the total height of the slivers above.
+                SliverLayoutBuilder(
+                  builder: (context, constraints) {
+                    _onContentMeasured(constraints.precedingScrollExtent);
+                    return const SliverToBoxAdapter();
+                  },
                 ),
               ],
             );
