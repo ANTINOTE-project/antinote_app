@@ -576,11 +576,17 @@ final class HomePageWidgetState<
 
   /// The parameters contain the raw settings as saved on disk that are used
   /// customise the behavior of the widget as per user preferences.
-  WidgetParameters<P> get parameters =>
-      descriptor.arguments.firstOrNull?.createParameters(
-        configuration.rawParameters,
-      ) ??
-      .new(params: configuration.rawParameters);
+  ///
+  /// Parameters missing from the configuration fall back to their default
+  /// value.
+  WidgetParameters<P> get parameters => .new(
+    params: {
+      for (final argument in descriptor.arguments)
+        for (final parameter in argument.parameters)
+          parameter.descriptor.id: parameter.descriptor.defaultValue,
+      ...configuration.rawParameters,
+    },
+  );
 
   /// This contains the arguments as loaded by the initialisation of the home
   /// page.

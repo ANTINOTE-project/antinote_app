@@ -229,8 +229,13 @@ class _Modal extends StatelessWidget {
                                     backgroundColor: scheme.primaryContainer,
 
                                     leading: const Icon(HugeIconsSolid.link01),
-                                    title: Text(item.value.comment),
-                                    subtitle: Text(item.value.linkLabel),
+                                    title: Text(
+                                      item.value.comment ??
+                                          item.value.linkLabel,
+                                    ),
+                                    subtitle: item.value.comment != null
+                                        ? Text(item.value.linkLabel)
+                                        : null,
                                     trailing: const Icon(
                                       HugeIconsSolid.arrowRight01,
                                     ),
