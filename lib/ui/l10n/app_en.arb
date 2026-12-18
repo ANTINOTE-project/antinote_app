@@ -167,7 +167,19 @@
   "homeworkNotDoneStudent": "I did not finish",
   "homeworkDoneParent": "Done",
   "homeworkNotDoneParent": "Not done",
-  "weekNumber": "Week {weekNumber}",
+  "weekRange": "{weekStart} – {weekEnd}",
+  "@weekRange": {
+    "placeholders": {
+      "weekStart": {
+        "type": "DateTime",
+        "format": "MMMd"
+      },
+      "weekEnd": {
+        "type": "DateTime",
+        "format": "MMMd"
+      }
+    }
+  },
   "homeworkDescription": "Description",
   "homeworkAttachments": "Attachments",
   "givenTheForThe": "Given on {given} for {deadline}",

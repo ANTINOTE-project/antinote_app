@@ -345,8 +345,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeworkNotDoneParent => 'Non fait';
 
   @override
-  String weekNumber(Object weekNumber) {
-    return 'Semaine $weekNumber';
+  String weekRange(DateTime weekStart, DateTime weekEnd) {
+    final intl.DateFormat weekStartDateFormat = intl.DateFormat.MMMd(
+      localeName,
+    );
+    final String weekStartString = weekStartDateFormat.format(weekStart);
+    final intl.DateFormat weekEndDateFormat = intl.DateFormat.MMMd(localeName);
+    final String weekEndString = weekEndDateFormat.format(weekEnd);
+
+    return '$weekStartString – $weekEndString';
   }
 
   @override

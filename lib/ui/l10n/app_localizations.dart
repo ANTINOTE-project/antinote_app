@@ -624,11 +624,11 @@ abstract class AppLocalizations {
   /// **'Non fait'**
   String get homeworkNotDoneParent;
 
-  /// No description provided for @weekNumber.
+  /// No description provided for @weekRange.
   ///
   /// In fr, this message translates to:
-  /// **'Semaine {weekNumber}'**
-  String weekNumber(Object weekNumber);
+  /// **'{weekStart} – {weekEnd}'**
+  String weekRange(DateTime weekStart, DateTime weekEnd);
 
   /// No description provided for @homeworkDescription.
   ///

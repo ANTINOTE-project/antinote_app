@@ -182,14 +182,11 @@ class _HomeworksScreenState extends State<HomeworksScreen>
 
           builder: (context, index, _) {
             final weekStart = _weekStart(index);
-            final weekNumber = _data.getWeekNumberForDate(
-              weekStart,
-              forceRelativeToSchoolYear: true,
-            );
+            final weekEnd = weekStart.add(const Duration(days: 6)).toDay();
 
             return Text(
-              context.l10n.weekNumber(weekNumber),
-              style: const TextStyle(fontWeight: .bold, fontSize: 18),
+              context.l10n.weekRange(weekStart, weekEnd),
+              style: context.tt.titleMedium?.copyWith(fontWeight: .bold),
             );
           },
         ),
