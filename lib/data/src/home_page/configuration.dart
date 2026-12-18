@@ -70,7 +70,7 @@ enum HomePageConfigurationCriterionType(final String id) {
   operator('op'),
   not('not'),
   static('sta'),
-  classRelative('cla')
+  classRelative('cla'),
 }
 
 sealed class const HomePageConfigurationCriterion() {
@@ -180,7 +180,9 @@ final class RelativeHomePageConfigurationCriterion
       final newRange = DateTimeRange(
         start: (startAnchor ? appState.range.end : appState.range.start)
             .subtract(startMargin),
-        end: (endAnchor ? appState.range.end : appState.range.start).add(endMargin),
+        end: (endAnchor ? appState.range.end : appState.range.start).add(
+          endMargin,
+        ),
       );
 
       if (newRange.contains(cache.anchorTime)) {
