@@ -43,6 +43,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get anErrorOccurred => 'An error occurred';
 
   @override
+  String get errorNoConnection => 'No connection';
+
+  @override
+  String get errorNoConnectionSubtitle =>
+      'Check your internet connection and try again';
+
+  @override
+  String get errorCredentials => 'Invalid credentials';
+
+  @override
+  String get errorCredentialsSubtitle =>
+      'Log in to your account again from the settings';
+
+  @override
+  String get errorPronote => 'Pronote refused the request';
+
+  @override
   String get cancel => 'Cancel';
 
   @override

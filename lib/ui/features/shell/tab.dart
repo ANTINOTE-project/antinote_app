@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:antinote_api/antinote_api.dart';
 import 'package:antinote_app/data/src/accounts/registry.dart';
@@ -21,6 +22,8 @@ mixin PageMixin<T extends StatefulWidget> on State<T> {
 
   // TODO: Bring back stream loader when we figure out how to pass exceptions.
   Future<void>? _loader;
+  Object? _error;
+  StackTrace? _errorStackTrace;
 
   @override
   Future<void> didChangeDependencies() async {
@@ -60,52 +63,105 @@ mixin PageMixin<T extends StatefulWidget> on State<T> {
     RefreshIndicatorBuilder buildRefreshIndicator,
     Object? error,
     StackTrace? stackTrace,
-  ) => buildRefreshIndicator(
-    child: Column(
-      mainAxisAlignment: .center,
-      children: [
-        Icon(HugeIconsSolid.bug02, size: 48, color: context.c.error),
+  ) {
+    final (IconData icon, String title, String? subtitle) = switch (error) {
+      AuthException() || UnexpectedCASRedirect() => (
+        HugeIconsSolid.userBlock01,
+        context.l10n.errorCredentials,
+        context.l10n.errorCredentialsSubtitle,
+      ),
+      IOException() || TimeoutException() => (
+        HugeIconsSolid.wifiOff01,
+        context.l10n.errorNoConnection,
+        context.l10n.errorNoConnectionSubtitle,
+      ),
+      SessionException e => (
+        HugeIconsSolid.alertCircle,
+        context.l10n.errorPronote,
+        e.title,
+      ),
+      _ => (HugeIconsSolid.bug02, context.l10n.anErrorOccurred, null),
+    };
 
-        Padding(
-          padding: const .symmetric(vertical: 4),
-          child: Text(
-            context.l10n.anErrorOccurred,
-            style: context.tt.titleMedium?.copyWith(
-              color: context.c.error,
-              fontWeight: .bold,
+    return buildRefreshIndicator(
+      child: Column(
+        mainAxisAlignment: .center,
+        children: [
+          Icon(icon, size: 48, color: context.c.error),
+
+          Padding(
+            padding: const .symmetric(vertical: 4),
+            child: Text(
+              title,
+              style: context.tt.titleMedium?.copyWith(
+                color: context.c.error,
+                fontWeight: .bold,
+              ),
+              textAlign: .center,
             ),
-            textAlign: .center,
           ),
-        ),
 
-        if (kDebugMode)
+          if (subtitle != null)
+            Padding(
+              padding: const .symmetric(horizontal: 24),
+              child: Text(
+                subtitle,
+                style: context.tt.bodyMedium?.copyWith(
+                  color: context.c.onSurfaceVariant,
+                ),
+                textAlign: .center,
+              ),
+            ),
+
           Padding(
             padding: const .only(left: 12, right: 12, top: 16),
             child: ButtonWidget(
-              onPressed: () {
-                logger.fine('[${error.runtimeType}] $error', error, stackTrace);
-              },
-              label: 'Show error in console',
+              onPressed: reload,
+              label: context.l10n.retry,
+              icon: HugeIconsSolid.refresh,
             ),
           ),
-      ],
-    ),
-  );
+
+          if (kDebugMode)
+            Padding(
+              padding: const .only(left: 12, right: 12, top: 8),
+              child: ButtonWidget(
+                onPressed: () {
+                  logger.fine(
+                    '[${error.runtimeType}] $error',
+                    error,
+                    stackTrace,
+                  );
+                },
+                label: 'Show error in console',
+                variant: .secondary,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 
   void _updateCallback() {
     logger.info('Loading page $runtimeType...');
 
     _loader = loadPage();
-    // We already display the error in the builder, so we ignore the one
-    // carried by the future of whenComplete.
-    _loader!.whenComplete(() {
-      if (mounted) {
-        setState(() {
-          loaded = true;
-          _loader = null;
-        });
-      }
-    }).ignore();
+    _loader!.then(
+      (_) => _onLoaded(null, null),
+      onError: (Object error, StackTrace stackTrace) =>
+          _onLoaded(error, stackTrace),
+    );
+  }
+
+  void _onLoaded(Object? error, StackTrace? stackTrace) {
+    if (!mounted) return;
+
+    setState(() {
+      loaded = true;
+      _loader = null;
+      _error = error;
+      _errorStackTrace = stackTrace;
+    });
   }
 
   Future<void> reload({bool fromRefreshIndicator = false}) async {
@@ -156,12 +212,16 @@ mixin PageMixin<T extends StatefulWidget> on State<T> {
       builder: (context, snapshot) {
         late Widget child;
 
-        if (snapshot.hasError) {
+        final (error, stackTrace) = _loader == null
+            ? (_error, _errorStackTrace)
+            : (snapshot.error, snapshot.stackTrace);
+
+        if (error != null) {
           child = buildErrored(
             context,
             buildRefreshIndicator,
-            snapshot.error,
-            snapshot.stackTrace,
+            error,
+            stackTrace,
           );
         } else if (snapshot.connectionState == .done ||
             loaded ||

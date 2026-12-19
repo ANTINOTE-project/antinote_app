@@ -14,6 +14,11 @@
   "yesterday": "Hier",
 
   "anErrorOccurred": "Une erreur s'est produite",
+  "errorNoConnection": "Pas de connexion",
+  "errorNoConnectionSubtitle": "Vérifie ta connexion internet puis réessaie",
+  "errorCredentials": "Identifiants invalides",
+  "errorCredentialsSubtitle": "Reconnecte ton compte depuis les paramètres",
+  "errorPronote": "Pronote a refusé la requête",
 
   "cancel": "Annuler",
   "validate": "Valider",

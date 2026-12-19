@@ -164,6 +164,36 @@ abstract class AppLocalizations {
   /// **'Une erreur s\'est produite'**
   String get anErrorOccurred;
 
+  /// No description provided for @errorNoConnection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de connexion'**
+  String get errorNoConnection;
+
+  /// No description provided for @errorNoConnectionSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifie ta connexion internet puis réessaie'**
+  String get errorNoConnectionSubtitle;
+
+  /// No description provided for @errorCredentials.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifiants invalides'**
+  String get errorCredentials;
+
+  /// No description provided for @errorCredentialsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reconnecte ton compte depuis les paramètres'**
+  String get errorCredentialsSubtitle;
+
+  /// No description provided for @errorPronote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pronote a refusé la requête'**
+  String get errorPronote;
+
   /// No description provided for @cancel.
   ///
   /// In fr, this message translates to:
