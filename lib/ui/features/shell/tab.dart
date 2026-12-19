@@ -118,7 +118,7 @@ mixin PageMixin<T extends StatefulWidget> on State<T> {
             child: ButtonWidget(
               onPressed: reload,
               label: context.l10n.retry,
-              icon: HugeIconsSolid.refresh,
+              icon: HugeIconsSolid.reload,
             ),
           ),
 
