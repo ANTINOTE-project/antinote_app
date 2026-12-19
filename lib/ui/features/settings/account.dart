@@ -49,33 +49,33 @@ class _AccountState extends State<Account> {
               ),
             ),
 
-            if (kDebugMode)
-              .new(
-                title: Text(context.l10n.accountSyncSettings),
-                subtitle: Text(context.l10n.accountSyncSettingsSubtitle),
+            // if (kDebugMode)
+            .new(
+              title: Text(context.l10n.accountSyncSettings),
+              subtitle: Text(context.l10n.accountSyncSettingsSubtitle),
 
-                trailing: Icon(
-                  HugeIconsSolid.arrowRight01,
-                  color: context.c.outline,
-                ),
-
-                onPressed: () async {
-                  if (context.ar.curAccountUid == null) {
-                    await context.ar.ensureAccountPicked(context: context);
-                  }
-
-                  if (!context.mounted) return;
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => SettingsSyncScreen(
-                        accountUid: context.ar.curAccountUid!,
-                      ),
-                    ),
-                  );
-                },
+              trailing: Icon(
+                HugeIconsSolid.arrowRight01,
+                color: context.c.outline,
               ),
+
+              onPressed: () async {
+                if (context.ar.curAccountUid == null) {
+                  await context.ar.ensureAccountPicked(context: context);
+                }
+
+                if (!context.mounted) return;
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => SettingsSyncScreen(
+                      accountUid: context.ar.curAccountUid!,
+                    ),
+                  ),
+                );
+              },
+            ),
 
             if (kDebugMode)
               .new(

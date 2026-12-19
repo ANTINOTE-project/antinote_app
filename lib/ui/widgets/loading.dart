@@ -4,7 +4,7 @@ class LoadingWidget extends StatelessWidget {
   final double size;
   final double? progress;
 
-  const LoadingWidget({super.key, this.size = 30, this.progress});
+  const LoadingWidget({super.key, this.size = 128, this.progress});
 
   @override
   Widget build(BuildContext context) {
@@ -13,9 +13,8 @@ class LoadingWidget extends StatelessWidget {
         width: size,
         height: size,
 
-        child: CircularProgressIndicator(
-          strokeWidth: size / 6,
-          strokeCap: .round,
+        child: LoadingIndicator.contained(
+          constraints: .tight(.new(size, size)),
           value: progress,
         ),
       ),

@@ -423,8 +423,8 @@ abstract class AppLocalizations {
   /// No description provided for @gradeCountShort.
   ///
   /// In fr, this message translates to:
-  /// **'{count} notes'**
-  String gradeCountShort(Object count);
+  /// **'{count, plural, =0{Pas de notes} one{{count} note} other{{count} notes}}'**
+  String gradeCountShort(int count);
 
   /// No description provided for @gradesReport.
   ///
@@ -1427,6 +1427,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Afficher ou non les photos de profile dans la page d\'accueil'**
   String get showProfilePictureDescription;
+
+  /// No description provided for @given.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donné {date}'**
+  String given(DateTime date);
 }
 
 class _AppLocalizationsDelegate

@@ -113,7 +113,7 @@
   "gradeNotGraded": "Not graded",
   "gradeInapt": "Inapt",
   "gradeCongratulations": "Congratulations",
-  "gradeCountShort": "{count} grades",
+  "gradeCountShort": "{count, plural, =0{No grades} one{{count} grade} other{{count} grades}}",
   "gradesReport": "Report",
   "classGradesReport": "Class report",
   "reportUnpublished": "Report not yet published",
@@ -430,5 +430,7 @@
   "threadMissing": "Could not load thread data, try reloading the page.",
 
   "showProfilePicture": "Show profile picture",
-  "showProfilePictureDescription": "Whether to display profile pictures in the home page"
+  "showProfilePictureDescription": "Whether to display profile pictures in the home page",
+
+  "given": "Given {date}"
 }

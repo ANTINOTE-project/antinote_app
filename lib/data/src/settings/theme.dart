@@ -47,7 +47,7 @@ class ThemeSettings extends SettingsCategory {
       colorScheme: colorScheme,
       useMaterial3: true,
       fontFamily: 'GoogleSansFlex',
-      typography: .material2021(colorScheme: colorScheme),
+      typography: .material2025(colorScheme: colorScheme),
       scaffoldBackgroundColor: colorScheme.surface,
       canvasColor: colorScheme.surface,
       actionIconTheme: .new(

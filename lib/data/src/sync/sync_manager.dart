@@ -27,13 +27,11 @@ import 'package:protobuf/well_known_types/google/protobuf/timestamp.pb.dart';
 part 'tasks/calendar.dart';
 part 'tasks/notifications.dart';
 
-final _logger = Logger('SyncManager');
-
 Future<void> syncEntrypoint() async {
   hierarchicalLoggingEnabled = true;
-  _logger.level = .ALL;
-  _logger.onRecord.listen((event) {
-    debugPrint('[${event.level.name}] ${event.message}');
+  SyncRequestManager.logger.level = .ALL;
+  SyncRequestManager.logger.onRecord.listen((event) {
+    debugPrint('SYNC: [${event.level.name}] ${event.message}');
     if (event.error != null) {
       debugPrintStack(
         stackTrace: event.stackTrace,
@@ -41,9 +39,9 @@ Future<void> syncEntrypoint() async {
       );
     }
   });
-  _logger.level = .ALL;
-  _logger.onRecord.listen((event) {
-    debugPrint('SYNC: [${event.level.name}] ${event.message}');
+  logger.level = .ALL;
+  logger.onRecord.listen((event) {
+    debugPrint('SYNC/AN: [${event.level.name}] ${event.message}');
     if (event.error != null) {
       debugPrintStack(
         stackTrace: event.stackTrace,
@@ -84,6 +82,7 @@ final class const TaskReturnData({
 });
 
 final class SyncRequestManager extends SyncManager {
+  static final logger = Logger('SyncManager');
   static final nativeSync = NativeSyncManager();
 
   late final AccountRegistry registry;
@@ -103,7 +102,7 @@ final class SyncRequestManager extends SyncManager {
 
       return result;
     } catch (e, st) {
-      _logger.severe('Failed to initialize sync manager', e, st);
+      logger.severe('Failed to initialize sync manager', e, st);
       _initializer?.complete(false);
 
       return false;
@@ -115,13 +114,13 @@ final class SyncRequestManager extends SyncManager {
 
     var settings = NetworkingSettings();
     if (!(await settings.initialize())) {
-      _logger.warning('Failed to initialize settings, recreating.');
+      logger.warning('Failed to initialize settings, recreating.');
       await settings.clear();
 
       settings = NetworkingSettings();
       final result = await settings.initialize();
       if (!result) {
-        _logger.severe(
+        logger.severe(
           'Failed to initialize settings a second time. Aborting...',
         );
         return false;

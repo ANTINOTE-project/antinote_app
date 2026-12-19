@@ -17,8 +17,8 @@ if (keystorePropertiesFile.exists()) {
 
 dependencies {
     implementation("androidx.datastore:datastore:1.3.0")
-    implementation("androidx.biometric:biometric:1.1.0")
-    implementation("com.google.protobuf:protobuf-kotlin-lite:4.36.2")
+    implementation("androidx.biometric:biometric:1.4.0")
+    implementation("com.google.protobuf:protobuf-kotlin-lite:4.37.1")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.appcompat:appcompat:1.8.0")
 
@@ -108,6 +108,7 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             resValue("string", "app_name", "ANTINOTE DEV")
+            resValue("string", "account_type", "${applicationId}.accounts")
         }
 
         create("prod") {
@@ -126,9 +127,9 @@ android {
         }
     }
 
-    applicationVariants.forEach { variant ->
-        variant.resValue("string", "account_type", "\"${variant.applicationId}.accounts\"")
-    }
+//    applicationVariants.forEach { variant ->
+//        variant.resValue("string", "account_type", "${variant.applicationId}.accounts")
+//    }
 }
 
 kotlin {

@@ -33,7 +33,7 @@ Future<TaskReturnData> _syncNotifications(
   final errorResp = await checkPermission(
     () => Permission.notification.status,
     Permission.notification.request,
-    .missingCalendarPermission,
+    .missingNotificationPermission,
   );
   if (errorResp != null) return .new(response: errorResp);
 
@@ -97,7 +97,9 @@ Future<TaskReturnData> _syncNotifications(
               session.changeUserResource(resource);
               final startDay = (session.instance.demoDateTime ?? DateTime.now())
                   .toDay(true);
-              final endDay = startDay.add(const .new(days: 14)).toDay();
+              final endDay = startDay
+                  .add(const .new(days: 3 * DateTime.daysPerWeek))
+                  .toDay();
               final range = DateRange(start: startDay, end: endDay);
               final baseWeekNumber = session.instance.getWeekNumberForDate(
                 startDay,
@@ -200,7 +202,7 @@ Future<TaskReturnData> _syncNotifications(
           existingValues != null &&
           existingValues.containsKey(resourceVisualId);
       if (!alreadyFetched) {
-        logger.info(
+        SyncRequestManager.logger.info(
           'Values were never fetched for resource ${resourceVisualId.toHex()}/$entryType',
         );
       }
@@ -224,7 +226,7 @@ Future<TaskReturnData> _syncNotifications(
 
       // We skip to not blast the user with notifications for things they
       // probably already saw.
-      if (!alreadyFetched) continue;
+      if (!alreadyFetched && !kDebugMode) continue;
 
       switch (entryType) {
         case .DISCUSSION:
@@ -238,7 +240,9 @@ Future<TaskReturnData> _syncNotifications(
             growable: false,
           );
 
-          logger.info('Posting ${newEntries.length} for homeworks');
+          SyncRequestManager.logger.info(
+            'Posting ${newEntries.length} for homeworks',
+          );
 
           await _notifyHomeworks(newEntries);
 
@@ -274,24 +278,38 @@ Future<void> _notifyHomeworks(List<Homework> homeworks) async {
     final homeworksChannel = AndroidNotificationDetails(
       'fr.antinote.app.homeworks',
       l10n.homeworks,
-      subText: homework.publicName,
+      subText: l10n.given(homework.givenDate),
       channelDescription: l10n.homeworksNotificationDescription,
       tag: id,
       icon: 'rounded_task_24',
       color: Color(homework.backgroundColor),
       onlyAlertOnce: true,
       colorized: true,
-      channelAction: .update,
+      groupKey: homework.deadlineDate.toIso8601String(),
       category: .reminder,
 
-      when: kDebugMode ? null : homework.givenDate.millisecondsSinceEpoch,
+      when: homework.deadlineDate.millisecondsSinceEpoch,
       styleInformation: const DefaultStyleInformation(true, false),
+      actions: [
+        if (homework.isDone)
+          .new(
+            'mark_not_done',
+            l10n.homeworkNotDoneStudent,
+            cancelNotification: false,
+          ),
+        if (!homework.isDone)
+          .new(
+            'mark_done',
+            l10n.homeworkDoneStudent,
+            cancelNotification: false,
+          ),
+      ],
     );
     final notificationDetails = NotificationDetails(android: homeworksChannel);
 
     await _notificationPlugin.show(
       id: 0,
-      title: l10n.newHomework(homework.subject.name!, homework.deadlineDate),
+      title: homework.subject.name!,
       body: homework.description,
       notificationDetails: notificationDetails,
       payload: id,

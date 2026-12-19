@@ -20,7 +20,7 @@ extension BuildContextExtensions on BuildContext {
 }
 
 extension CustomTextThemeStyles on TextTheme {
-  TextStyle? get classTitle => titleLarge?.copyWith(
+  TextStyle? get classTitle => titleLargeEmphasized?.copyWith(
     fontVariations: const [
       .new('ROND', 100),
       .weight(700),

@@ -222,8 +222,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gradeCongratulations => 'Félicitations';
 
   @override
-  String gradeCountShort(Object count) {
-    return '$count notes';
+  String gradeCountShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '$count note',
+      zero: 'Pas de notes',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -837,4 +844,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get showProfilePictureDescription =>
       'Afficher ou non les photos de profile dans la page d\'accueil';
+
+  @override
+  String given(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'EEEE d MMM',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Donné $dateString';
+  }
 }

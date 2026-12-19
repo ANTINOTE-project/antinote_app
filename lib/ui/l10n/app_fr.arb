@@ -113,7 +113,14 @@
   "gradeNotGraded": "Non noté",
   "gradeInapt": "Inapte",
   "gradeCongratulations": "Félicitations",
-  "gradeCountShort": "{count} notes",
+  "@gradeCountShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gradeCountShort": "{count, plural, =0{Pas de notes} one{{count} note} other{{count} notes}}",
   "gradesReport": "Bulletin",
   "classGradesReport": "Bulletin de classe",
   "reportUnpublished": "Bulletin non publié",
@@ -432,5 +439,16 @@
   "threadMissing": "Données du fil introuvables, essayez de recharger la page.",
 
   "showProfilePicture": "Montrer les photos de profile",
-  "showProfilePictureDescription": "Afficher ou non les photos de profile dans la page d'accueil"
+  "showProfilePictureDescription": "Afficher ou non les photos de profile dans la page d'accueil",
+
+  "@given": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "isCustomDateFormat": "true",
+        "format": "EEEE d MMM"
+      }
+    }
+  },
+  "given": "Donné {date}"
 }
