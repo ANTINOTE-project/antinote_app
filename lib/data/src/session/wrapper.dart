@@ -374,13 +374,22 @@ final class SessionWrapper({required final String accountUid}) {
       }
 
       final oldPollingState = _state?.polling;
-
       var tryCount = retry ? 2 : 1;
+      int? deadSessionId;
+
       for (int curTry = 1; curTry <= tryCount; curTry++) {
+        RemoteSession? session;
+
         try {
-          final session = await ensureSession(
+          // We force a new login if the session that just died is still the
+          // current one, since a concurrent poll may have marked it as alive
+          // again in the meantime.
+          session = await ensureSession(
             storage: storage,
             options: options,
+            force:
+                deadSessionId != null &&
+                deadSessionId == _state?.session.stack.sessionId,
           );
 
           if (runHooks) {
@@ -435,6 +444,8 @@ final class SessionWrapper({required final String accountUid}) {
               'session was probably already dead when the task started.',
             );
           }
+
+          deadSessionId = session?.stack.sessionId;
 
           if (_state != null) {
             _state = _state!.copyWith(polling: .dead);

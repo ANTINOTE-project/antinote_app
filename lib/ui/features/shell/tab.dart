@@ -96,6 +96,8 @@ mixin PageMixin<T extends StatefulWidget> on State<T> {
     logger.info('Loading page $runtimeType...');
 
     _loader = loadPage();
+    // We already display the error in the builder, so we ignore the one
+    // carried by the future of whenComplete.
     _loader!.whenComplete(() {
       if (mounted) {
         setState(() {
@@ -103,12 +105,16 @@ mixin PageMixin<T extends StatefulWidget> on State<T> {
           _loader = null;
         });
       }
-    });
+    }).ignore();
   }
 
   Future<void> reload({bool fromRefreshIndicator = false}) async {
     if (_loader != null) {
-      await _loader!;
+      try {
+        await _loader!;
+      } catch (_) {
+        /* We log errors in the builder directly. */
+      }
       return;
     }
 
