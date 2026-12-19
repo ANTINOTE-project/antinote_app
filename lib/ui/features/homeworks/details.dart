@@ -76,10 +76,9 @@ class HomeworkDetailsScreen extends StatelessWidget {
                         selectionControls: materialTextSelectionControls,
                         child: RemoteHtml(
                           rawHtml: homework.description,
-                          style: TextStyle(
+                          style: context.tt.bodyMedium?.copyWith(
                             color: scheme.onSurface,
                             fontWeight: .w600,
-                            fontSize: 15,
                           ),
                         ),
                       ),

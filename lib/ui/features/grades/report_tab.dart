@@ -77,7 +77,10 @@ class _ReportTabState extends State<ReportTab>
 
           Text(
             report.publishDateString,
-            style: TextStyle(color: context.c.outline, fontWeight: .bold),
+            style: context.tt.bodyMedium?.copyWith(
+              color: context.c.outline,
+              fontWeight: .bold,
+            ),
             textAlign: .center,
           ),
         ],
@@ -183,11 +186,14 @@ class _AverageText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(label, style: const TextStyle(fontSize: 17, fontWeight: .w700)),
+        Text(label, style: context.tt.titleMedium?.copyWith(fontWeight: .w700)),
 
         Text(
           Formatters.formatNumber(average),
-          style: TextStyle(fontSize: 27, fontWeight: .w800, color: color),
+          style: context.tt.headlineMedium?.copyWith(
+            fontWeight: .w800,
+            color: color,
+          ),
         ),
       ],
     );
@@ -333,7 +339,10 @@ class _MiniAverage extends StatelessWidget {
         Text(
           label,
 
-          style: TextStyle(color: textColor, fontWeight: .bold, fontSize: 14),
+          style: context.tt.labelLarge?.copyWith(
+            color: textColor,
+            fontWeight: .bold,
+          ),
         ),
 
         GradeText(
@@ -398,10 +407,9 @@ class _ServiceWidget extends StatelessWidget {
                   child: Text(
                     service.name,
 
-                    style: TextStyle(
+                    style: context.tt.titleLarge?.copyWith(
                       color: scheme.onPrimaryContainer,
                       fontWeight: .w800,
-                      fontSize: 21,
                     ),
                   ),
                 ),
@@ -433,10 +441,9 @@ class _ServiceWidget extends StatelessWidget {
                     overflow: .ellipsis,
                     maxLines: 1,
 
-                    style: TextStyle(
+                    style: context.tt.bodySmall?.copyWith(
                       color: scheme.outline,
                       fontWeight: .bold,
-                      fontSize: 13,
                     ),
                   ),
 
@@ -446,10 +453,9 @@ class _ServiceWidget extends StatelessWidget {
                       Formatters.formatNumber(service.coefficient!.value),
                     ),
 
-                    style: TextStyle(
+                    style: context.tt.bodySmall?.copyWith(
                       color: scheme.outline,
                       fontWeight: .bold,
-                      fontSize: 13,
                     ),
                   ),
               ],
@@ -543,10 +549,9 @@ class _ServiceWidget extends StatelessWidget {
                     children: [
                       Text(
                         section.name,
-                        style: TextStyle(
+                        style: context.tt.titleMedium?.copyWith(
                           color: scheme.onPrimaryContainer,
                           fontWeight: .bold,
-                          fontSize: 16,
                         ),
                       ),
                       if (hasTeachers)
@@ -556,10 +561,9 @@ class _ServiceWidget extends StatelessWidget {
                           overflow: .ellipsis,
                           maxLines: 1,
 
-                          style: TextStyle(
+                          style: context.tt.bodySmall?.copyWith(
                             color: scheme.outline,
                             fontWeight: .bold,
-                            fontSize: 13,
                           ),
                         ),
 
@@ -905,10 +909,10 @@ class _GeneralAppreciations extends StatelessWidget {
                   title: hasTitle
                       ? Text(
                           title,
-                          style: TextStyle(
+                          style: context.tt.titleMedium?.copyWith(
                             color: context.c.primary,
                             fontWeight: .w800,
-                            fontSize: 18,
+                            height: 1.25,
                           ),
                         )
                       : null,
@@ -917,9 +921,10 @@ class _GeneralAppreciations extends StatelessWidget {
                   subtitle: hasName
                       ? Text(
                           name,
-                          style: TextStyle(
-                            fontSize: 15,
+                          style: context.tt.bodyMedium?.copyWith(
                             color: context.c.onSurface,
+                            fontWeight: .w500,
+                            height: 1.25,
                           ),
                         )
                       : Text(

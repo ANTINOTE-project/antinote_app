@@ -40,10 +40,9 @@ class TextIcon extends StatelessWidget {
 
           Text(
             label,
-            style: TextStyle(
+            style: context.tt.bodyLarge?.copyWith(
               color: context.c.outline,
               fontWeight: .bold,
-              fontSize: 16,
             ),
           ),
         ],

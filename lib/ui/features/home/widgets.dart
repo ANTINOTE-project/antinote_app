@@ -50,8 +50,7 @@ class HomeWidget extends StatelessWidget {
                   child: DefaultTextStyle(
                     overflow: .ellipsis,
                     maxLines: 1,
-                    style: DefaultTextStyle.of(context).style
-                        .copyWith(fontWeight: .w800, fontSize: 19),
+                    style: context.tt.titleMedium!.copyWith(fontWeight: .w800),
                     child: label,
                   ),
                 ),
@@ -76,10 +75,9 @@ class HomeWidget extends StatelessWidget {
                           Text(
                             context.l10n.homeShowMore,
 
-                            style: TextStyle(
+                            style: context.tt.labelLarge?.copyWith(
                               color: context.c.outline,
                               fontWeight: .bold,
-                              fontSize: 14,
                             ),
                           ),
 

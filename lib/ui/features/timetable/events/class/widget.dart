@@ -176,10 +176,9 @@ class ClassWidget extends StatelessWidget {
                   Text(
                     timingMessage,
 
-                    style: TextStyle(
+                    style: context.tt.titleSmall?.copyWith(
                       color: scheme.secondary,
                       fontWeight: .w800,
-                      fontSize: 14,
                     ),
                   ),
               ],
@@ -208,7 +207,10 @@ class _ContentOverflowRow extends StatelessWidget {
 
     return OverflowRow(
       spacing: 6,
-      badgeStyle: TextStyle(color: color, fontWeight: .w800, fontSize: 12),
+      badgeStyle: context.tt.labelMedium!.copyWith(
+        color: color,
+        fontWeight: .w800,
+      ),
       badgeDecoration: BoxDecoration(
         color: color.withAlpha(32),
         borderRadius: .circular(90),

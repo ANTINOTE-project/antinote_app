@@ -87,16 +87,15 @@ class _NewsScreenState extends State<NewsScreen>
             child: TileWidget(
               borderRadius: const .all(ListWidget.radius),
 
-              title: Text(_news.author, style: const TextStyle(fontSize: 16)),
+              title: Text(_news.author),
               subtitle: Text(subtitle),
 
               trailing: Text(
                 _news.creationTime.asRelativeDate(context),
 
-                style: TextStyle(
+                style: context.tt.bodySmall?.copyWith(
                   fontWeight: .w800,
                   color: context.c.outline,
-                  fontSize: 13,
                 ),
               ),
             ),
@@ -241,7 +240,11 @@ class _Answer extends StatelessWidget {
         title: Text(
           context.l10n.raMessage,
           maxLines: 3,
-          style: TextStyle(fontSize: 15, color: context.c.outline),
+          style: context.tt.bodyMedium?.copyWith(
+            color: context.c.outline,
+            fontWeight: .w800,
+            height: 1.25,
+          ),
         ),
 
         trailing: Checkbox(
@@ -305,7 +308,13 @@ class _ChoiceAnswer extends StatelessWidget {
                   )
                 : borderRadius,
 
-            title: Text(choice.label, style: const TextStyle(fontSize: 15)),
+            title: Text(
+              choice.label,
+              style: context.tt.bodyMedium?.copyWith(
+                fontWeight: .w800,
+                height: 1.25,
+              ),
+            ),
 
             leading: SizedBox(
               width: 24,

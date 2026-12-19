@@ -64,10 +64,9 @@ class _CommunicationScreenState extends State<CommunicationScreen>
                     trailing: Text(
                       context.l10n.monthDay(thread.publishDate),
 
-                      style: TextStyle(
+                      style: context.tt.bodySmall?.copyWith(
                         fontWeight: .w800,
                         color: context.c.outline,
-                        fontSize: 13,
                       ),
                     ),
 

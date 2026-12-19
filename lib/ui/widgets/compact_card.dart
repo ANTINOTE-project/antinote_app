@@ -1,3 +1,4 @@
+import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:antinote_app/ui/widgets/pressable.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,10 +50,9 @@ class CompactCard extends StatelessWidget {
                     overflow: .ellipsis,
                     maxLines: 1,
 
-                    style: TextStyle(
+                    style: context.tt.titleMedium?.copyWith(
                       color: scheme.primary,
                       fontWeight: .w800,
-                      fontSize: 16,
                     ),
                   ),
 

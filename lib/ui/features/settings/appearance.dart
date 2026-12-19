@@ -95,9 +95,8 @@ class _AppearanceState extends State<Appearance> {
                             Text(
                               label,
                               overflow: .ellipsis,
-                              style: TextStyle(
+                              style: context.tt.bodyMedium?.copyWith(
                                 fontWeight: .w600,
-                                fontSize: 15,
                                 color: isDynamic
                                     ? currentColorScheme.onSurface.withAlpha(
                                         128,

@@ -110,10 +110,9 @@ class _HomeworkCard extends StatelessWidget {
           compact: true,
           maxLines: 1,
 
-          style: TextStyle(
+          style: context.tt.bodyMedium?.copyWith(
             color: scheme.onSurface,
             fontWeight: .w600,
-            fontSize: 15,
           ),
         ),
 

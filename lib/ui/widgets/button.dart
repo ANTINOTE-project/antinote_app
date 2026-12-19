@@ -85,9 +85,8 @@ class ButtonWidget extends StatelessWidget {
 
               Text(
                 label,
-                style: TextStyle(
+                style: context.tt.bodyLarge?.copyWith(
                   color: _getTextColor(context),
-                  fontSize: 16,
                   fontWeight: .w800,
                 ),
               ),

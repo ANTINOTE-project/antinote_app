@@ -120,10 +120,9 @@ class _QRCodeLoginScreenState extends State<QRCodeLoginScreen> {
                                 Text(
                                   context.l10n.anErrorOccurred,
 
-                                  style: TextStyle(
+                                  style: context.tt.titleMedium?.copyWith(
                                     fontWeight: .w800,
                                     color: context.c.errorContainer,
-                                    fontSize: 17,
                                   ),
                                 ),
 
@@ -362,7 +361,7 @@ class _PinCodeDialogState extends State<_PinCodeDialog> {
             Text(
               context.l10n.loginPinCode,
 
-              style: const TextStyle(fontWeight: .w900, fontSize: 22),
+              style: context.tt.titleLarge?.copyWith(fontWeight: .w900),
               textAlign: .center,
             ),
 

@@ -555,10 +555,9 @@ class _DayState extends State<_Day> with AutomaticKeepAliveClientMixin {
                           Expanded(
                             child: Text(
                               widget.day.asRelativeDate(context),
-                              style: TextStyle(
+                              style: context.tt.titleMedium?.copyWith(
                                 color: color,
                                 fontWeight: .bold,
-                                fontSize: 16,
                               ),
                             ),
                           ),

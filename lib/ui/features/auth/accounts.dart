@@ -207,7 +207,10 @@ class _AccountsScreenState extends State<AccountsScreen>
                         Flexible(
                           child: Text(
                             account.name,
-                            style: const TextStyle(fontSize: 20),
+                            style: context.tt.titleLarge?.copyWith(
+                              fontWeight: .w800,
+                              height: 1.25,
+                            ),
                           ),
                         ),
 

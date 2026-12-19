@@ -106,9 +106,8 @@ class _DetailsTile extends StatelessWidget {
       trailing: item.coefficient != null
           ? Text(
               '×${Formatters.formatNumber(item.coefficient)}',
-              style: TextStyle(
+              style: context.tt.titleMedium?.copyWith(
                 color: scheme.primary,
-                fontSize: 17,
                 fontWeight: .w800,
               ),
             )
@@ -123,9 +122,8 @@ class _DetailsTile extends StatelessWidget {
           : item.rawValue != null
           ? Text(
               item.rawValue!,
-              style: TextStyle(
+              style: context.tt.titleMedium?.copyWith(
                 color: scheme.primary,
-                fontSize: 17,
                 fontWeight: .w800,
               ),
             )

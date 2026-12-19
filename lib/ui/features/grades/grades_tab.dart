@@ -254,7 +254,7 @@ class _Averages extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(fontSize: 17, fontWeight: .w700);
+    final style = context.tt.titleMedium!.copyWith(fontWeight: .w700);
 
     final selfAvg = data.selfGeneralAverage?.value;
     final classAvg = data.classGeneralAverage?.value;
@@ -333,7 +333,10 @@ class _AverageText extends StatelessWidget {
           builder: (context, value, _) {
             return Text(
               Formatters.formatNumber(value),
-              style: TextStyle(fontSize: 27, fontWeight: .w800, color: color),
+              style: context.tt.headlineMedium?.copyWith(
+                fontWeight: .w800,
+                color: color,
+              ),
             );
           },
         ),
@@ -462,8 +465,7 @@ class _ExamTile extends StatelessWidget {
                         overflow: .ellipsis,
                         maxLines: 1,
 
-                        style: TextStyle(
-                          fontSize: 12,
+                        style: context.tt.labelMedium?.copyWith(
                           fontWeight: .w800,
                           color: scheme.onPrimaryContainer.withValues(
                             alpha: .7,
@@ -562,10 +564,9 @@ class _ServiceHeader extends StatelessWidget {
                   overflow: .ellipsis,
                   maxLines: 1,
 
-                  style: TextStyle(
+                  style: context.tt.titleMedium?.copyWith(
                     color: scheme.primary,
                     fontWeight: .w800,
-                    fontSize: 17,
                   ),
                 ),
               ),
@@ -573,10 +574,9 @@ class _ServiceHeader extends StatelessWidget {
               Text(
                 context.l10n.gradeCountShort(exams.length),
 
-                style: TextStyle(
+                style: context.tt.bodySmall?.copyWith(
                   color: context.c.outline,
                   fontWeight: .w700,
-                  fontSize: 13,
                 ),
               ),
 
