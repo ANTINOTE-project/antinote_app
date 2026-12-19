@@ -174,24 +174,45 @@ final class SessionWrapper({required final String accountUid}) {
 
         newSession = createdSession;
 
+        final wasInvalid = account.invalid;
+
         if (newCredentials != null) {
           account = account.setCredentials(
             newSession.stack.demo ? credentials : newCredentials,
           );
+        }
+
+        // We clear the invalid flag since the account just logged in.
+        if (wasInvalid) {
+          account = account.rebuild((acc) => acc.invalid = false);
+        }
+
+        if (newCredentials != null || wasInvalid) {
           await storage.updateAccount(account, accountUid);
         }
       } catch (e, st) {
+        // A CAS redirect is an HTTP exception too, but it means that the
+        // credentials can't be used anymore.
+        final isNetworkError =
+            (e is IOException && e is! UnexpectedCASRedirect) ||
+            e is TimeoutException;
+
+        if (isNetworkError) {
+          logger.warning(
+            'Couldn\'t login into account ${account?.uid} because of the '
+            'network, so we don\'t mark it as invalid.',
+            e,
+            st,
+          );
+
+          rethrow;
+        }
+
         logger.severe(
           'Couldn\'t login into account ${account?.uid}. Marking the account as invalid',
           e,
           st,
         );
-
-        if (e is IOException) {
-          logger.warning(
-            'The failure seems to be related to IO, is the network available?',
-          );
-        }
 
         account = account?.rebuild((acc) => acc.invalid = true);
         if (account != null) {
