@@ -1,3 +1,4 @@
+import 'package:antinote_api/antinote_api.dart';
 import 'package:antinote_app/ui/features/auth/accounts.dart';
 import 'package:antinote_app/ui/utils/src/context.dart';
 import 'package:antinote_app/ui/widgets/list.dart';
@@ -72,6 +73,38 @@ class _AccountState extends State<Account> {
                         accountUid: context.ar.curAccountUid!,
                       ),
                     ),
+                  );
+                },
+              ),
+
+            if (kDebugMode)
+              .new(
+                title: const Text('Expire session'),
+                subtitle: const Text(
+                  'Disconnects the Pronote session on the server (debug)',
+                ),
+                onPressed: () async {
+                  final wrapper = context.ar.curSession;
+
+                  try {
+                    await context.ar.runTask(
+                      context: context,
+                      callback: (session) =>
+                          session.access(const DisconnectionAccessor.logged()),
+                      debugLabel: 'Debug: expire session',
+                    );
+                  } on SessionException {
+                    /* Pronote answers the disconnection with "page expired". */
+                  }
+
+                  // We pretend the session is still alive, like when a poll
+                  // succeeds right before a task fails.
+                  wrapper?.updatePollingState(.alive);
+
+                  if (!context.mounted) return;
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Session expired')),
                   );
                 },
               ),
