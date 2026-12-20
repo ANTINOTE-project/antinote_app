@@ -5,6 +5,7 @@ import 'package:antinote_app/ui/features/shell/tab.dart';
 import 'package:antinote_app/ui/features/timetable/events/block.dart';
 import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:antinote_app/ui/widgets/loading.dart';
+import 'package:antinote_app/ui/widgets/loading_custom_scroll_view.dart';
 import 'package:collection/collection.dart';
 import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
@@ -312,17 +313,20 @@ class _TimetableDisplayState extends State<TimetableDisplay>
             if (widget.scrollable) {
               partialChild = Align(
                 alignment: .topCenter,
-                child: RefreshIndicator(
-                  onRefresh: () => reload(fromRefreshIndicator: true),
-                  child: SingleChildScrollView(
-                    padding: widget.transparent
-                        ? null
-                        : .only(
-                            bottom: MediaQuery.paddingOf(context).bottom + 20,
-                            right: 12,
-                          ),
-                    child: child,
-                  ),
+                child: LoadingCustomScrollView(
+                  onRefresh: plainRefresh,
+                  slivers: [
+                    if (widget.transparent)
+                      SliverToBoxAdapter(child: child)
+                    else
+                      SliverPadding(
+                        padding: .only(
+                          bottom: MediaQuery.paddingOf(context).bottom + 20,
+                          right: 12,
+                        ),
+                        sliver: SliverToBoxAdapter(child: child),
+                      ),
+                  ],
                 ),
               );
             } else if (!widget.resize) {
@@ -351,7 +355,7 @@ class _TimetableDisplayState extends State<TimetableDisplay>
   @override
   Widget buildLoaded(
     BuildContext context,
-    RefreshIndicatorBuilder buildRefreshIndicator,
+    LoadingIndicatorBuilder buildLoadingIndicator,
     bool partial,
   ) {
     ensureCorrectConfiguration();
@@ -382,18 +386,18 @@ class _TimetableDisplayState extends State<TimetableDisplay>
     return Scaffold(
       backgroundColor: widget.transparent ? Colors.transparent : null,
       appBar: appBar,
-      body: buildRefreshIndicator(child: child, pullable: false),
+      body: child,
     );
   }
 
   @override
   Widget buildLoading(
     BuildContext context,
-    RefreshIndicatorBuilder buildRefreshIndicator,
+    LoadingIndicatorBuilder buildLoadingIndicator,
     double? progress,
   ) {
     if (!widget.resize) {
-      return super.buildLoading(context, buildRefreshIndicator, progress);
+      return super.buildLoading(context, buildLoadingIndicator, progress);
     }
 
     return const Padding(padding: EdgeInsets.all(32), child: LoadingWidget());

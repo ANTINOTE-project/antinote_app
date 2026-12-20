@@ -47,7 +47,7 @@ class _GradesScreenState extends State<GradesScreen>
   @override
   Widget buildLoaded(
     BuildContext context,
-    RefreshIndicatorBuilder buildRefreshIndicator,
+    LoadingIndicatorBuilder buildLoadingIndicator,
     bool partial,
   ) {
     final List<Widget> tabs = [

@@ -848,4 +848,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return 'Given $dateString';
   }
+
+  @override
+  String get pullToRefresh => 'Pull to refresh';
+
+  @override
+  String get refreshing => 'Refreshing…';
 }

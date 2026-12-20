@@ -56,162 +56,197 @@ class _HomePageChipsState extends State<HomePageChips>
   final GlobalKey accountsKey = GlobalKey(debugLabel: 'Home page account chip');
 
   Widget buildAlways(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: .horizontal,
-      child: Row(
-        spacing: 8,
-        children: [
-          HomePageChip(
-            key: accountsKey,
-            leading:
-                (loaded && curProfile != null && curProfile!.picture == null) ||
-                    !context.s.theme.showProfilePicture
-                ? null
-                : CircleAvatar(
-                    foregroundImage: curProfile?.picture == null
-                        ? null
-                        : MemoryImage(curProfile!.picture!),
-                    backgroundColor: context.c.surface,
-                  ),
-            label: curProfile != null
-                ? Text(curProfile!.name, maxLines: 1)
-                : const Skeletonizer(child: Text('no account')),
-            trailing: AnimatedSize(
-              duration: const .new(milliseconds: 250),
-              curve: Curves.fastOutSlowIn,
-              child: Icon(
-                HugeIconsSolid.arrowDown01,
-                size: profiles != null && profiles!.length > 1 ? 18 : 0,
-              ),
-            ),
-
-            onTap: loaded && profiles!.length > 1
-                ? () async {
-                    if (profiles?.isEmpty ?? true) return;
-
-                    final chipRenderBox =
-                        accountsKey.currentContext?.findRenderObject()
-                            as RenderBox?;
-                    final chipPosition = chipRenderBox
-                        ?.globalToLocal(.zero)
-                        .scale(-1, -1);
-
-                    final picked = await showMenu<String>(
-                      context: context,
-                      position: chipPosition == null
-                          ? .fill
-                          : .fromLTRB(
-                              chipPosition.dx,
-                              chipPosition.dy + chipRenderBox!.size.height + 2,
-                              chipPosition.dx + chipRenderBox.size.width,
-                              0,
-                            ),
-                      constraints: .tightFor(width: chipRenderBox?.size.width),
-                      menuPadding: .zero,
-                      color: context.c.surfaceContainerLow,
-                      shape: const ContinuousRectangleBorder(
-                        // Ideally this would be
-                        // .all(
-                        //   top: .circular(8),
-                        //   bottom: .circular(16),
-                        // )
-                        // with shape morphing on the chip.
-                        borderRadius: .all(.circular(16)),
+    return ShaderMask(
+      shaderCallback: (bounds) => const LinearGradient(
+        colors: [
+          Colors.transparent,
+          Colors.black,
+          Colors.black,
+          Colors.transparent,
+        ],
+        stops: [.0, .1, .9, 1.0],
+      ).createShader(bounds),
+      blendMode: .dstIn,
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        scrollDirection: .horizontal,
+        child: Padding(
+          padding: const .symmetric(horizontal: 24),
+          child: Row(
+            spacing: 8,
+            children: [
+              HomePageChip(
+                key: accountsKey,
+                leading:
+                    (loaded &&
+                            curProfile != null &&
+                            curProfile!.picture == null) ||
+                        !context.s.theme.showProfilePicture
+                    ? null
+                    : CircleAvatar(
+                        foregroundImage: curProfile?.picture == null
+                            ? null
+                            : MemoryImage(curProfile!.picture!),
+                        backgroundColor: context.c.surface,
                       ),
-                      items: [
-                        for (final profile in profiles!)
-                          if (profile != curProfile)
-                            PopupMenuItem(
-                              value: profile.visualId,
-                              padding: const .symmetric(horizontal: 8),
-                              child: Padding(
-                                padding: const .only(left: 4),
-                                child: Row(
-                                  children: [
-                                    if (context.s.theme.showProfilePicture)
-                                      SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircleAvatar(
-                                          foregroundImage:
-                                              profile.picture == null
-                                              ? null
-                                              : MemoryImage(profile.picture!),
-                                          backgroundColor: context.c.surface,
-                                        ),
-                                      ),
-                                    Padding(
-                                      padding: const .symmetric(horizontal: 8),
-                                      child: Column(
-                                        children: [
-                                          Text.rich(
-                                            TextSpan(
-                                              children: [
-                                                TextSpan(text: profile.name),
-                                                if (profile.clazz != null) ...[
-                                                  const TextSpan(text: '\n'),
-                                                  TextSpan(
-                                                    text: profile.clazz!,
-                                                    style: context.tt.bodySmall
-                                                        ?.copyWith(
-                                                          color: context
-                                                              .c
-                                                              .onSurfaceVariant,
-                                                        ),
-                                                  ),
-                                                ],
-                                              ],
+                label: curProfile != null
+                    ? Text(curProfile!.name, maxLines: 1)
+                    : const Skeletonizer(child: Text('no account')),
+                trailing: AnimatedSize(
+                  duration: const .new(milliseconds: 250),
+                  curve: Curves.fastOutSlowIn,
+                  child: Icon(
+                    HugeIconsSolid.arrowDown01,
+                    size: profiles != null && profiles!.length > 1 ? 18 : 0,
+                  ),
+                ),
+
+                onTap: loaded && profiles!.length > 1
+                    ? () async {
+                        if (profiles?.isEmpty ?? true) return;
+
+                        final chipRenderBox =
+                            accountsKey.currentContext?.findRenderObject()
+                                as RenderBox?;
+                        final chipPosition = chipRenderBox
+                            ?.globalToLocal(.zero)
+                            .scale(-1, -1);
+
+                        final picked = await showMenu<String>(
+                          context: context,
+                          position: chipPosition == null
+                              ? .fill
+                              : .fromLTRB(
+                                  chipPosition.dx,
+                                  chipPosition.dy +
+                                      chipRenderBox!.size.height +
+                                      2,
+                                  chipPosition.dx + chipRenderBox.size.width,
+                                  0,
+                                ),
+                          constraints: .tightFor(
+                            width: chipRenderBox?.size.width,
+                          ),
+                          menuPadding: .zero,
+                          color: context.c.surfaceContainerLow,
+                          shape: const ContinuousRectangleBorder(
+                            // Ideally this would be
+                            // .all(
+                            //   top: .circular(8),
+                            //   bottom: .circular(16),
+                            // )
+                            // with shape morphing on the chip.
+                            borderRadius: .all(.circular(16)),
+                          ),
+                          items: [
+                            for (final profile in profiles!)
+                              if (profile != curProfile)
+                                PopupMenuItem(
+                                  value: profile.visualId,
+                                  padding: const .symmetric(horizontal: 8),
+                                  child: Padding(
+                                    padding: const .only(left: 4),
+                                    child: Row(
+                                      children: [
+                                        if (context.s.theme.showProfilePicture)
+                                          SizedBox(
+                                            width: 18,
+                                            height: 18,
+                                            child: CircleAvatar(
+                                              foregroundImage:
+                                                  profile.picture == null
+                                                  ? null
+                                                  : MemoryImage(
+                                                      profile.picture!,
+                                                    ),
+                                              backgroundColor:
+                                                  context.c.surface,
                                             ),
                                           ),
-                                        ],
-                                      ),
+                                        Padding(
+                                          padding: const .symmetric(
+                                            horizontal: 8,
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              Text.rich(
+                                                TextSpan(
+                                                  children: [
+                                                    TextSpan(
+                                                      text: profile.name,
+                                                    ),
+                                                    if (profile.clazz !=
+                                                        null) ...[
+                                                      const TextSpan(
+                                                        text: '\n',
+                                                      ),
+                                                      TextSpan(
+                                                        text: profile.clazz!,
+                                                        style: context
+                                                            .tt
+                                                            .bodySmall
+                                                            ?.copyWith(
+                                                              color: context
+                                                                  .c
+                                                                  .onSurfaceVariant,
+                                                            ),
+                                                      ),
+                                                    ],
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
-                              ),
-                            ),
-                      ],
-                    );
+                          ],
+                        );
 
-                    if (picked == null || !mounted || !context.mounted) return;
+                        if (picked == null || !mounted || !context.mounted)
+                          return;
 
-                    final pickSuccessful = await context.ar.runTask(
-                      context: context,
-                      callback: (session) {
-                        final resource = session.user.allResources
-                            .firstWhereOrNull(
-                              (element) => element.visualId == picked,
-                            );
+                        final pickSuccessful = await context.ar.runTask(
+                          context: context,
+                          callback: (session) {
+                            final resource = session.user.allResources
+                                .firstWhereOrNull(
+                                  (element) => element.visualId == picked,
+                                );
 
-                        if (resource == null) return false;
+                            if (resource == null) return false;
 
-                        session.changeUserResource(resource);
+                            session.changeUserResource(resource);
 
-                        return true;
-                      },
-                      debugLabel: 'Update the currently selected resource',
-                    );
+                            return true;
+                          },
+                          debugLabel: 'Update the currently selected resource',
+                        );
 
-                    if (pickSuccessful) {
-                      logger.info('Successfully picked account $picked');
-                    } else {
-                      logger.warning('Failed to pick account $picked');
-                    }
+                        if (pickSuccessful) {
+                          logger.info('Successfully picked account $picked');
+                        } else {
+                          logger.warning('Failed to pick account $picked');
+                        }
 
-                    if (mounted) await reload();
-                    if (mounted) widget.reloadPage();
-                  }
-                : null,
+                        if (mounted) await reload();
+                        if (mounted) widget.reloadPage();
+                      }
+                    : null,
+              ),
+
+              HomePageChip(
+                label:
+                    widget.manager.initialized &&
+                        widget.manager.currentConfiguration != null
+                    ? Text(widget.manager.currentConfiguration!.name)
+                    : const Skeletonizer(child: Text('Unknown')),
+              ),
+            ],
           ),
-
-          HomePageChip(
-            label:
-                widget.manager.initialized &&
-                    widget.manager.currentConfiguration != null
-                ? Text(widget.manager.currentConfiguration!.name)
-                : const Skeletonizer(child: Text('Unknown')),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -219,7 +254,7 @@ class _HomePageChipsState extends State<HomePageChips>
   @override
   Widget buildLoaded(
     BuildContext context,
-    RefreshIndicatorBuilder buildRefreshIndicator,
+    LoadingIndicatorBuilder buildLoadingIndicator,
     bool partial,
   ) {
     return buildAlways(context);
@@ -228,7 +263,7 @@ class _HomePageChipsState extends State<HomePageChips>
   @override
   Widget buildLoading(
     BuildContext context,
-    RefreshIndicatorBuilder buildRefreshIndicator,
+    LoadingIndicatorBuilder buildLoadingIndicator,
     double? progress,
   ) {
     return buildAlways(context);

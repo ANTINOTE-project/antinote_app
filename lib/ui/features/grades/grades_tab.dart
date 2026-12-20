@@ -193,7 +193,7 @@ class _GradesTabState extends State<GradesTab>
   @override
   Widget buildLoaded(
     BuildContext context,
-    RefreshIndicatorBuilder buildRefreshIndicator,
+    LoadingIndicatorBuilder buildLoadingIndicator,
     bool partial,
   ) {
     final _ServiceGradeList organizedData = {
@@ -210,28 +210,26 @@ class _GradesTabState extends State<GradesTab>
       organizedData[service]!.add(exam);
     }
 
-    return buildRefreshIndicator(
-      child: CustomScrollView(
-        slivers: [
-          _Averages(data: _data),
+    return buildLoadingIndicator(
+      slivers: [
+        _Averages(data: _data),
 
-          if (orderedExams.isNotEmpty) ...[
-            TextIcon.sliver(
-              label: context.l10n.latestGrades,
-              padding: const .only(left: 12, top: 12),
-            ),
+        if (orderedExams.isNotEmpty) ...[
+          TextIcon.sliver(
+            label: context.l10n.latestGrades,
+            padding: const .only(left: 12, top: 12),
+          ),
 
-            _LatestGrades(exams: orderedExams),
-          ],
-
-          if (organizedData.isNotEmpty) ...[
-            const SliverPadding(padding: .only(top: 16)),
-            _ServicesGrades(data: organizedData),
-          ],
-
-          const BottomPadding(padding: 16),
+          _LatestGrades(exams: orderedExams),
         ],
-      ),
+
+        if (organizedData.isNotEmpty) ...[
+          const SliverPadding(padding: .only(top: 16)),
+          _ServicesGrades(data: organizedData),
+        ],
+
+        const BottomPadding(padding: 16),
+      ],
     );
   }
 

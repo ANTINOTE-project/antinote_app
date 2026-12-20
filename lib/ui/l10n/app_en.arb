@@ -432,5 +432,8 @@
   "showProfilePicture": "Show profile picture",
   "showProfilePictureDescription": "Whether to display profile pictures in the home page",
 
-  "given": "Given {date}"
+  "given": "Given {date}",
+
+  "pullToRefresh": "Pull to refresh",
+  "refreshing": "Refreshing…"
 }

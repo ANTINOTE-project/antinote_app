@@ -85,7 +85,7 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
   @override
   Widget buildLoaded(
     BuildContext context,
-    RefreshIndicatorBuilder buildRefreshIndicator,
+    LoadingIndicatorBuilder buildLoadingIndicator,
     bool partial,
   ) {
     final appBar = AppBar(title: Text(context.l10n.accountSyncSettings));
@@ -93,8 +93,12 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
     if (!accountFound) {
       return Scaffold(
         appBar: appBar,
-        body: buildRefreshIndicator(
-          child: Center(child: Text(context.l10n.accountNotFound)),
+        body: buildLoadingIndicator(
+          slivers: [
+            SliverFillRemaining(
+              child: Center(child: Text(context.l10n.accountNotFound)),
+            ),
+          ],
         ),
       );
     }
@@ -167,121 +171,125 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
             ),
           ),
 
-          body: buildRefreshIndicator(
-            child: Padding(
-              padding: const .symmetric(horizontal: 12),
+          body: buildLoadingIndicator(
+            slivers: [
+              SliverPadding(
+                padding: .symmetric(horizontal: 12),
+                sliver: SliverMainAxisGroup(
+                  slivers: [
+                    ListWidget.list(
+                      items: [
+                        .new(
+                          title: Text(context.l10n.calendarSync),
+                          subtitle: Text(context.l10n.calendarSyncSubtitle),
+                          switchValue: calendarData.enabled,
+                          onSwitchChanged: syncing ? null : toggleCalendarSync,
+                        ),
+                      ],
+                    ),
 
-              child: CustomScrollView(
-                slivers: [
-                  ListWidget.list(
-                    items: [
-                      .new(
-                        title: Text(context.l10n.calendarSync),
-                        subtitle: Text(context.l10n.calendarSyncSubtitle),
-                        switchValue: calendarData.enabled,
-                        onSwitchChanged: syncing ? null : toggleCalendarSync,
-                      ),
-                    ],
-                  ),
+                    const SliverPadding(padding: .only(top: 12)),
 
-                  const SliverPadding(padding: .only(top: 12)),
+                    Builder(
+                      builder: (context) {
+                        final notificationSettings = notificationData
+                            .specializedData
+                            .unpackInto(SyncTaskData_Notification.create());
 
-                  Builder(
-                    builder: (context) {
-                      final notificationSettings = notificationData
-                          .specializedData
-                          .unpackInto(SyncTaskData_Notification.create());
-
-                      Future<void> toggle(
-                        SyncTaskData_Notification_EntryType type,
-                        bool value,
-                      ) async {
-                        if (!(await Permission.notification.isGranted)) {
-                          await Permission.notification.request();
-                        }
-
-                        if (!(await Permission.notification.isGranted)) {
-                          value = false;
-                        }
-
-                        if (value) {
-                          notificationData.enabled = true;
-                          notificationSettings.enabledTypes.add(type);
-                        } else {
-                          notificationSettings.enabledTypes.remove(type);
-
-                          if (notificationSettings.enabledTypes.isEmpty) {
-                            notificationData.enabled = false;
+                        Future<void> toggle(
+                          SyncTaskData_Notification_EntryType type,
+                          bool value,
+                        ) async {
+                          if (!(await Permission.notification.isGranted)) {
+                            await Permission.notification.request();
                           }
+
+                          if (!(await Permission.notification.isGranted)) {
+                            value = false;
+                          }
+
+                          if (value) {
+                            notificationData.enabled = true;
+                            notificationSettings.enabledTypes.add(type);
+                          } else {
+                            notificationSettings.enabledTypes.remove(type);
+
+                            if (notificationSettings.enabledTypes.isEmpty) {
+                              notificationData.enabled = false;
+                            }
+                          }
+
+                          notificationData.specializedData = Any.pack(
+                            notificationSettings,
+                            typeUrlPrefix: typePrefix,
+                          );
+                          await saveNotificationData();
+                          if (mounted) setState(() {});
                         }
 
-                        notificationData.specializedData = Any.pack(
-                          notificationSettings,
-                          typeUrlPrefix: typePrefix,
+                        return ListWidget.list(
+                          items: [
+                            .new(
+                              title: Text(context.l10n.newsSync),
+                              subtitle: Text(context.l10n.newsSyncSubtitle),
+                              switchValue: notificationSettings.enabledTypes
+                                  .contains(
+                                    SyncTaskData_Notification_EntryType
+                                        .INFORMATION,
+                                  ),
+                              onSwitchChanged: (value) =>
+                                  toggle(.INFORMATION, value),
+                            ),
+                            .new(
+                              title: Text(context.l10n.discussionSync),
+                              subtitle: Text(
+                                context.l10n.discussionSyncSubtitle,
+                              ),
+                              switchValue: notificationSettings.enabledTypes
+                                  .contains(
+                                    SyncTaskData_Notification_EntryType
+                                        .DISCUSSION,
+                                  ),
+                              onSwitchChanged: (value) =>
+                                  toggle(.DISCUSSION, value),
+                            ),
+                            .new(
+                              title: Text(context.l10n.homeworkSync),
+                              subtitle: Text(context.l10n.homeworkSyncSubtitle),
+                              switchValue: notificationSettings.enabledTypes
+                                  .contains(
+                                    SyncTaskData_Notification_EntryType
+                                        .HOMEWORK,
+                                  ),
+                              onSwitchChanged: (value) =>
+                                  toggle(.HOMEWORK, value),
+                            ),
+                            .new(
+                              title: Text(context.l10n.gradeSync),
+                              subtitle: Text(context.l10n.gradeSyncSubtitle),
+                              switchValue: notificationSettings.enabledTypes
+                                  .contains(
+                                    SyncTaskData_Notification_EntryType.GRADE,
+                                  ),
+                              onSwitchChanged: (value) => toggle(.GRADE, value),
+                            ),
+                            .new(
+                              title: Text(context.l10n.menuSync),
+                              subtitle: Text(context.l10n.menuSyncSubtitle),
+                              switchValue: notificationSettings.enabledTypes
+                                  .contains(
+                                    SyncTaskData_Notification_EntryType.MENU,
+                                  ),
+                              onSwitchChanged: (value) => toggle(.MENU, value),
+                            ),
+                          ],
                         );
-                        await saveNotificationData();
-                        if (mounted) setState(() {});
-                      }
-
-                      return ListWidget.list(
-                        items: [
-                          .new(
-                            title: Text(context.l10n.newsSync),
-                            subtitle: Text(context.l10n.newsSyncSubtitle),
-                            switchValue: notificationSettings.enabledTypes
-                                .contains(
-                                  SyncTaskData_Notification_EntryType
-                                      .INFORMATION,
-                                ),
-                            onSwitchChanged: (value) =>
-                                toggle(.INFORMATION, value),
-                          ),
-                          .new(
-                            title: Text(context.l10n.discussionSync),
-                            subtitle: Text(context.l10n.discussionSyncSubtitle),
-                            switchValue: notificationSettings.enabledTypes
-                                .contains(
-                                  SyncTaskData_Notification_EntryType
-                                      .DISCUSSION,
-                                ),
-                            onSwitchChanged: (value) =>
-                                toggle(.DISCUSSION, value),
-                          ),
-                          .new(
-                            title: Text(context.l10n.homeworkSync),
-                            subtitle: Text(context.l10n.homeworkSyncSubtitle),
-                            switchValue: notificationSettings.enabledTypes
-                                .contains(
-                                  SyncTaskData_Notification_EntryType.HOMEWORK,
-                                ),
-                            onSwitchChanged: (value) =>
-                                toggle(.HOMEWORK, value),
-                          ),
-                          .new(
-                            title: Text(context.l10n.gradeSync),
-                            subtitle: Text(context.l10n.gradeSyncSubtitle),
-                            switchValue: notificationSettings.enabledTypes
-                                .contains(
-                                  SyncTaskData_Notification_EntryType.GRADE,
-                                ),
-                            onSwitchChanged: (value) => toggle(.GRADE, value),
-                          ),
-                          .new(
-                            title: Text(context.l10n.menuSync),
-                            subtitle: Text(context.l10n.menuSyncSubtitle),
-                            switchValue: notificationSettings.enabledTypes
-                                .contains(
-                                  SyncTaskData_Notification_EntryType.MENU,
-                                ),
-                            onSwitchChanged: (value) => toggle(.MENU, value),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ],
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
         );
       },

@@ -10,6 +10,7 @@ import 'package:antinote_app/ui/features/shell/tab.dart';
 import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:antinote_app/ui/widgets/bottom_padding.dart';
 import 'package:antinote_app/ui/widgets/loading.dart';
+import 'package:antinote_app/ui/widgets/loading_custom_scroll_view.dart';
 import 'package:antinote_app/ui/widgets/overflow_row.dart';
 import 'package:antinote_app/ui/widgets/pressable.dart';
 import 'package:antinote_app/ui/widgets/remote_html.dart';
@@ -170,7 +171,7 @@ class _HomeworksScreenState extends State<HomeworksScreen>
   @override
   Widget buildLoaded(
     BuildContext context,
-    RefreshIndicatorBuilder buildRefreshIndicator,
+    LoadingIndicatorBuilder buildLoadingIndicator,
     bool partial,
   ) {
     return Scaffold(
@@ -246,120 +247,122 @@ class _HomeworksScreenState extends State<HomeworksScreen>
         ],
       ),
 
-      body: buildRefreshIndicator(
-        child: PageView.builder(
-          itemCount: _weeks.length,
-          controller: _pageController,
+      body: PageView.builder(
+        itemCount: _weeks.length,
+        controller: _pageController,
 
-          itemBuilder: (context, index) {
-            final weekStart = _data.firstMonday
-                .add(Duration(days: 7 * index))
-                .toDay();
+        itemBuilder: (context, index) {
+          final weekStart = _data.firstMonday
+              .add(Duration(days: 7 * index))
+              .toDay();
 
-            final rawWeekEnd = weekStart.add(const Duration(days: 6));
-            final weekEnd = DateTime.fromMillisecondsSinceEpoch(
-              min(
-                _data.lastDate.millisecondsSinceEpoch,
-                rawWeekEnd.millisecondsSinceEpoch,
-              ),
-              isUtc: true,
-            ).toDay();
+          final rawWeekEnd = weekStart.add(const Duration(days: 6));
+          final weekEnd = DateTime.fromMillisecondsSinceEpoch(
+            min(
+              _data.lastDate.millisecondsSinceEpoch,
+              rawWeekEnd.millisecondsSinceEpoch,
+            ),
+            isUtc: true,
+          ).toDay();
 
-            final days = DateRange(start: weekStart, end: weekEnd).listDays();
+          final days = DateRange(start: weekStart, end: weekEnd).listDays();
 
-            final loaded = days.every(
-              (element) => _homeworks[element]?.value != null,
+          final loaded = days.every(
+            (element) => _homeworks[element]?.value != null,
+          );
+
+          final displayableDays = days
+              .where(
+                (element) =>
+                    _homeworks[element]!.value?.isNotEmpty ?? true, // TODO: Fix
+              )
+              .toList(growable: false);
+
+          final Widget child;
+
+          if (!loaded) {
+            // loading state
+            child = LoadingCustomScrollView(
+              key: const ValueKey(false),
+              onRefresh: plainRefresh,
+              slivers: const [
+                SliverFillRemaining(child: Center(child: LoadingWidget())),
+              ],
             );
+          } else if (displayableDays.isEmpty) {
+            // empty state
+            child = LoadingCustomScrollView(
+              key: const ValueKey(false),
+              onRefresh: plainRefresh,
+              slivers: [
+                SliverFillRemaining(
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: .center,
+                      spacing: 6,
 
-            final displayableDays = days
-                .where(
-                  (element) =>
-                      _homeworks[element]!.value?.isNotEmpty ??
-                      true, // TODO: Fix
-                )
-                .toList(growable: false);
+                      children: [
+                        Icon(
+                          HugeIconsSolid.work,
+                          color: context.c.outline,
+                          size: 44,
+                        ),
 
-            final Widget child;
-
-            if (!loaded) {
-              // loading state
-              child = const Center(
-                key: ValueKey(false),
-                child: LoadingWidget(),
-              );
-
-              // empty state
-            } else if (displayableDays.isEmpty) {
-              child = Center(
-                key: const ValueKey(true),
-                child: Column(
-                  mainAxisAlignment: .center,
-                  spacing: 6,
-
-                  children: [
-                    Icon(
-                      HugeIconsSolid.work,
-                      color: context.c.outline,
-                      size: 44,
-                    ),
-
-                    Text(
-                      context.l10n.noHomeworkForWeek,
-                      style: TextStyle(
-                        color: context.c.outline,
-                        fontWeight: .bold,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-
-              // loaded state
-            } else {
-              child = CustomScrollView(
-                slivers: [
-                  SliverPadding(
-                    padding: const .symmetric(horizontal: 4),
-
-                    sliver: SliverList.builder(
-                      itemCount: displayableDays.length,
-
-                      itemBuilder: (context, index) {
-                        final day = displayableDays[index];
-                        final value = _homeworks[day]!.value;
-
-                        if (value == null) {
-                          return const SizedBox.shrink();
-                        }
-
-                        return _Day(
-                          day: day,
-                          homeworks: value,
-                          accountType: _accountType,
-                          onReturn: () {
-                            reload(fromRefreshIndicator: true);
-                          },
-                        );
-                      },
+                        Text(
+                          context.l10n.noHomeworkForWeek,
+                          style: TextStyle(
+                            color: context.c.outline,
+                            fontWeight: .bold,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-
-                  const BottomPadding(padding: 20),
-                ],
-              );
-            }
-
-            return RefreshIndicator(
-              onRefresh: () => reload(fromRefreshIndicator: true),
-
-              child: AnimatedSwitcher(
-                switchInCurve: Curves.fastOutSlowIn,
-                duration: const Duration(milliseconds: 300),
-                child: child,
-              ),
+                ),
+              ],
             );
-          },
-        ),
+          } else {
+            // loaded state
+            child = LoadingCustomScrollView(
+              onRefresh: plainRefresh,
+              slivers: [
+                SliverPadding(
+                  padding: const .symmetric(horizontal: 4),
+
+                  sliver: SliverList.builder(
+                    itemCount: displayableDays.length,
+
+                    itemBuilder: (context, index) {
+                      final day = displayableDays[index];
+                      final value = _homeworks[day]!.value;
+
+                      if (value == null) {
+                        return const SizedBox.shrink();
+                      }
+
+                      return _Day(
+                        day: day,
+                        homeworks: value,
+                        accountType: _accountType,
+                        onReturn: () {
+                          reload(fromLoadingIndicator: true);
+                        },
+                      );
+                    },
+                  ),
+                ),
+
+                const BottomPadding(padding: 20),
+              ],
+            );
+          }
+
+          return AnimatedSwitcher(
+            switchInCurve: Curves.fastOutSlowIn,
+            duration: const Duration(milliseconds: 300),
+            child: child,
+          );
+        },
       ),
     );
   }

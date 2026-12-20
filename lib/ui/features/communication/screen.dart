@@ -24,179 +24,174 @@ class _CommunicationScreenState extends State<CommunicationScreen>
   @override
   Widget buildLoaded(
     BuildContext context,
-    RefreshIndicatorBuilder buildRefreshIndicator,
+    LoadingIndicatorBuilder buildLoadingIndicator,
     bool partial,
   ) {
-    return buildRefreshIndicator(
-      child: CustomScrollView(
-        slivers: [
-          SliverSafeArea(
-            sliver: SliverPadding(
-              padding: const .symmetric(horizontal: 12, vertical: 4),
+    return buildLoadingIndicator(
+      slivers: [
+        SliverSafeArea(
+          sliver: SliverPadding(
+            padding: const .symmetric(horizontal: 12, vertical: 4),
 
-              sliver: ListWidget(
-                items: threads,
+            sliver: ListWidget(
+              items: threads,
 
-                itemBuilder: (context, thread, borderRadius) {
-                  final subtitle = thread.category != null
-                      ? '${thread.category} - ${thread.authorName}'
-                      : thread.authorName;
+              itemBuilder: (context, thread, borderRadius) {
+                final subtitle = thread.category != null
+                    ? '${thread.category} - ${thread.authorName}'
+                    : thread.authorName;
 
-                  return TileWidget(
-                    borderRadius: borderRadius,
+                return TileWidget(
+                  borderRadius: borderRadius,
 
-                    title: Text(
-                      thread.title == null ? subtitle : thread.title!,
+                  title: Text(thread.title == null ? subtitle : thread.title!),
+                  subtitle: thread.title == null ? null : Text(subtitle),
+
+                  leading: Badge(
+                    isLabelVisible: !thread.read,
+                    smallSize: 7,
+
+                    child: Icon(switch (thread.commType) {
+                      .discussion => HugeIconsSolid.conversation,
+                      .news => HugeIconsSolid.news01,
+                      .poll => HugeIconsSolid.pieChart,
+                    }, size: 24),
+                  ),
+
+                  trailing: Text(
+                    context.l10n.monthDay(thread.publishDate),
+
+                    style: context.tt.bodySmall?.copyWith(
+                      fontWeight: .w800,
+                      color: context.c.outline,
                     ),
-                    subtitle: thread.title == null ? null : Text(subtitle),
+                  ),
 
-                    leading: Badge(
-                      isLabelVisible: !thread.read,
-                      smallSize: 7,
+                  onLongPress: () async {
+                    await context.ar.runTask(
+                      context: context,
+                      channels: const {},
+                      callback: (session) async {
+                        switch (thread.commType) {
+                          case .poll:
+                          case .news:
+                            {
+                              if (!context.mounted ||
+                                  thread is! InformationThreadPreview) {
+                                return;
+                              }
 
-                      child: Icon(switch (thread.commType) {
-                        .discussion => HugeIconsSolid.conversation,
-                        .news => HugeIconsSolid.news01,
-                        .poll => HugeIconsSolid.pieChart,
-                      }, size: 24),
-                    ),
+                              final cachedValue = session.getCachedValue<News?>(
+                                .NEWS,
+                                thread.visualId,
+                              );
 
-                    trailing: Text(
-                      context.l10n.monthDay(thread.publishDate),
+                              if (cachedValue == null || cachedValue.read) {
+                                return;
+                              }
 
-                      style: context.tt.bodySmall?.copyWith(
-                        fontWeight: .w800,
-                        color: context.c.outline,
+                              await session.access(
+                                ChangeNewsStateAccessor(
+                                  updatesToPerform: {
+                                    cachedValue: const .new(
+                                      read: true,
+                                      onlyMarkedRead: true,
+                                      deleted: null,
+                                      answersToChange: {},
+                                    ),
+                                  },
+                                ),
+                              );
+                            }
+                          case .discussion:
+                            {
+                              throw UnimplementedError();
+                            }
+                        }
+                      },
+                      debugLabel:
+                          'Retrieve news and discussion data from cache.',
+                    );
+
+                    if (!context.mounted) return;
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        behavior: .floating,
+                        content: Text(context.l10n.markedThreadRead),
                       ),
-                    ),
+                    );
 
-                    onLongPress: () async {
-                      await context.ar.runTask(
-                        context: context,
-                        channels: const {},
-                        callback: (session) async {
-                          switch (thread.commType) {
-                            case .poll:
-                            case .news:
-                              {
-                                if (!context.mounted ||
-                                    thread is! InformationThreadPreview) {
-                                  return;
-                                }
-
-                                final cachedValue = session
-                                    .getCachedValue<News?>(
-                                      .NEWS,
-                                      thread.visualId,
-                                    );
-
-                                if (cachedValue == null || cachedValue.read) {
-                                  return;
-                                }
-
-                                await session.access(
-                                  ChangeNewsStateAccessor(
-                                    updatesToPerform: {
-                                      cachedValue: const .new(
-                                        read: true,
-                                        onlyMarkedRead: true,
-                                        deleted: null,
-                                        answersToChange: {},
-                                      ),
-                                    },
-                                  ),
-                                );
+                    await reload();
+                  },
+                  onPressed: () async {
+                    await context.ar.runTask(
+                      context: context,
+                      channels: const {},
+                      callback: (session) {
+                        switch (thread.commType) {
+                          case .poll:
+                          case .news:
+                            {
+                              if (!context.mounted ||
+                                  thread is! InformationThreadPreview) {
+                                return;
                               }
-                            case .discussion:
-                              {
-                                throw UnimplementedError();
-                              }
-                          }
-                        },
-                        debugLabel:
-                            'Retrieve news and discussion data from cache.',
-                      );
 
-                      if (!context.mounted) return;
+                              final found = session.getCachedValue<News?>(
+                                .NEWS,
+                                thread.visualId,
+                              );
 
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          behavior: .floating,
-                          content: Text(context.l10n.markedThreadRead),
-                        ),
-                      );
-
-                      await reload();
-                    },
-                    onPressed: () async {
-                      await context.ar.runTask(
-                        context: context,
-                        channels: const {},
-                        callback: (session) {
-                          switch (thread.commType) {
-                            case .poll:
-                            case .news:
-                              {
-                                if (!context.mounted ||
-                                    thread is! InformationThreadPreview) {
-                                  return;
-                                }
-
-                                final found = session.getCachedValue<News?>(
-                                  .NEWS,
-                                  thread.visualId,
-                                );
-
-                                if (found == null) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      behavior: .floating,
-                                      content: Text(context.l10n.threadMissing),
-                                    ),
-                                  );
-
-                                  return;
-                                }
-
-                                Navigator.push(
-                                  context,
-
-                                  MaterialPageRoute(
-                                    builder: (context) => NewsScreen(
-                                      mode: thread.mode,
-                                      news: found,
-
-                                      deleteNews: () {
-                                        throw UnimplementedError();
-                                      },
-                                    ),
-                                  ),
-                                );
-                              }
-                            case .discussion:
-                              {
+                              if (found == null) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     behavior: .floating,
-                                    content: Text(
-                                      context.l10n.communicationUnavailable,
-                                    ),
+                                    content: Text(context.l10n.threadMissing),
                                   ),
                                 );
+
+                                return;
                               }
-                          }
-                        },
-                        debugLabel:
-                            'Retrieve news and discussion data from cache.',
-                      );
-                    },
-                  );
-                },
-              ),
+
+                              Navigator.push(
+                                context,
+
+                                MaterialPageRoute(
+                                  builder: (context) => NewsScreen(
+                                    mode: thread.mode,
+                                    news: found,
+
+                                    deleteNews: () {
+                                      throw UnimplementedError();
+                                    },
+                                  ),
+                                ),
+                              );
+                            }
+                          case .discussion:
+                            {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  behavior: .floating,
+                                  content: Text(
+                                    context.l10n.communicationUnavailable,
+                                  ),
+                                ),
+                              );
+                            }
+                        }
+                      },
+                      debugLabel:
+                          'Retrieve news and discussion data from cache.',
+                    );
+                  },
+                );
+              },
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

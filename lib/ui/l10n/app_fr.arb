@@ -450,5 +450,8 @@
       }
     }
   },
-  "given": "Donné {date}"
+  "given": "Donné {date}",
+
+  "pullToRefresh": "Tirer pour actualiser",
+  "refreshing": "Actualisation…"
 }

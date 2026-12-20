@@ -42,6 +42,7 @@ class _HomeScreenState extends State<HomeScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: 0,
         title: HomePageChips(
           account: account,
           manager: homePageManager,
@@ -51,6 +52,11 @@ class _HomeScreenState extends State<HomeScreen>
             await reload();
           },
         ),
+        notificationPredicate: (notification) {
+          return !(curLoadingIndicator?.currentState?.isSpringingBack ??
+                  false) &&
+              defaultScrollNotificationPredicate(notification);
+        },
         actions: [
           IconButton(
             icon: const Icon(HugeIconsSolid.settings02),
@@ -76,14 +82,14 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   Widget buildErrored(
     BuildContext context,
-    RefreshIndicatorBuilder buildRefreshIndicator,
+    LoadingIndicatorBuilder buildLoadingIndicator,
     Object? error,
     StackTrace? stackTrace,
   ) {
     return Center(
       child: super.buildErrored(
         context,
-        buildRefreshIndicator,
+        buildLoadingIndicator,
         error,
         stackTrace,
       ),
@@ -93,43 +99,44 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   Widget buildLoaded(
     BuildContext context,
-    RefreshIndicatorBuilder buildRefreshIndicator,
+    LoadingIndicatorBuilder buildLoadingIndicator,
     bool partial,
   ) {
     assert(!partial, 'This loaded page does not support partial loading yet.');
 
-    return buildRefreshIndicator(
-      child: HomePageScope(
-        manager: homePageManager,
+    return HomePageScope(
+      manager: homePageManager,
 
-        child: Padding(
-          padding: const .symmetric(horizontal: 12),
-
-          child: CustomScrollView(
-            slivers: [
-              for (final widget in homePageManager.loadedWidgets)
-                SliverSafeArea(
-                  top: false,
-                  bottom: false,
-                  minimum: const .symmetric(vertical: 12),
-                  sliver: ValueListenableBuilder(
-                    valueListenable: widget,
-                    builder: (context, value, child) {
-                      return widget.descriptor.buildSliver(
-                        context,
-                        widget,
-                        value,
-                      );
-                    },
+      child: buildLoadingIndicator(
+        slivers: [
+          SliverPadding(
+            padding: const .symmetric(horizontal: 12),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                for (final widget in homePageManager.loadedWidgets)
+                  SliverSafeArea(
+                    top: false,
+                    bottom: false,
+                    minimum: const .symmetric(vertical: 12),
+                    sliver: ValueListenableBuilder(
+                      valueListenable: widget,
+                      builder: (context, value, child) {
+                        return widget.descriptor.buildSliver(
+                          context,
+                          widget,
+                          value,
+                        );
+                      },
+                    ),
                   ),
-                ),
 
-              const SliverSafeArea(
-                sliver: SliverPadding(padding: .only(top: 32)),
-              ),
-            ],
+                const SliverSafeArea(
+                  sliver: SliverPadding(padding: .only(top: 32)),
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

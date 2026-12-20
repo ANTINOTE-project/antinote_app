@@ -13,7 +13,7 @@ class LoadingWidget extends StatelessWidget {
         width: size,
         height: size,
 
-        child: LoadingIndicator.contained(
+        child: LoadingIndicator(
           constraints: .tight(.new(size, size)),
           value: progress,
         ),

@@ -1433,6 +1433,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Donné {date}'**
   String given(DateTime date);
+
+  /// No description provided for @pullToRefresh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tirer pour actualiser'**
+  String get pullToRefresh;
+
+  /// No description provided for @refreshing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualisation…'**
+  String get refreshing;
 }
 
 class _AppLocalizationsDelegate

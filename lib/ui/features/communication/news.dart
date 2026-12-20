@@ -44,7 +44,7 @@ class _NewsScreenState extends State<NewsScreen>
   @override
   Widget buildLoaded(
     BuildContext context,
-    RefreshIndicatorBuilder buildRefreshIndicator,
+    LoadingIndicatorBuilder buildLoadingIndicator,
     bool partial,
   ) {
     final String pollSuffix = !_news.isPoll

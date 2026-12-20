@@ -141,7 +141,7 @@ class _AccountsScreenState extends State<AccountsScreen>
   @override
   Widget buildLoaded(
     BuildContext context,
-    RefreshIndicatorBuilder buildRefreshIndicator,
+    LoadingIndicatorBuilder buildLoadingIndicator,
     bool partial,
   ) {
     return Scaffold(
@@ -163,110 +163,111 @@ class _AccountsScreenState extends State<AccountsScreen>
         ),
       ),
 
-      body: buildRefreshIndicator(
-        child: Padding(
-          padding: const .only(left: 12, right: 12, bottom: 70),
+      body: buildLoadingIndicator(
+        slivers: [
+          SliverPadding(
+            padding: const .only(left: 12, right: 12, bottom: 70),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                ListWidget(
+                  items: _accounts,
+                  gap: 4,
 
-          child: CustomScrollView(
-            slivers: [
-              ListWidget(
-                items: _accounts,
-                gap: 4,
+                  itemBuilder: (context, account, _) {
+                    return TileWidget(
+                      onPressed: () => _onAccountPressed(account),
+                      borderRadius: const .all(ListWidget.radius),
 
-                itemBuilder: (context, account, _) {
-                  return TileWidget(
-                    onPressed: () => _onAccountPressed(account),
-                    borderRadius: const .all(ListWidget.radius),
-
-                    padding: const .only(
-                      left: 16,
-                      right: 6,
-                      top: 10,
-                      bottom: 10,
-                    ),
-
-                    trailing: Skeleton.ignore(
-                      child: IconButton(
-                        onPressed: () async {
-                          await _openAccountModal(context, account);
-                        },
-                        tooltip: context.l10n.openAccountSettings,
-                        visualDensity: .comfortable,
-                        icon: Icon(
-                          HugeIconsSolid.settings01,
-                          color: context.c.outline,
-                          size: 21,
-                        ),
+                      padding: const .only(
+                        left: 16,
+                        right: 6,
+                        top: 10,
+                        bottom: 10,
                       ),
-                    ),
 
-                    title: Row(
-                      spacing: 8,
-
-                      children: [
-                        Flexible(
-                          child: Text(
-                            account.name,
-                            style: context.tt.titleLarge?.copyWith(
-                              fontWeight: .w800,
-                              height: 1.25,
-                            ),
+                      trailing: Skeleton.ignore(
+                        child: IconButton(
+                          onPressed: () async {
+                            await _openAccountModal(context, account);
+                          },
+                          tooltip: context.l10n.openAccountSettings,
+                          visualDensity: .comfortable,
+                          icon: Icon(
+                            HugeIconsSolid.settings01,
+                            color: context.c.outline,
+                            size: 21,
                           ),
                         ),
+                      ),
 
-                        Row(
-                          spacing: 2,
+                      title: Row(
+                        spacing: 8,
 
-                          children: [
-                            if (account.invalid)
-                              Icon(
-                                HugeIconsSolid.cancel02,
-                                size: 17,
-                                color: context.c.error,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              account.name,
+                              style: context.tt.titleLarge?.copyWith(
+                                fontWeight: .w800,
+                                height: 1.25,
                               ),
+                            ),
+                          ),
 
-                            if (account.storeSecurely)
-                              Icon(
-                                HugeIconsSolid.biometricAccess,
-                                size: 17,
-                                color: context.c.primary,
-                              ),
+                          Row(
+                            spacing: 2,
 
-                            if (_defaultUid == account.uid)
-                              Icon(
-                                HugeIconsSolid.star,
-                                size: 17,
-                                color: context.c.secondary,
-                              ),
+                            children: [
+                              if (account.invalid)
+                                Icon(
+                                  HugeIconsSolid.cancel02,
+                                  size: 17,
+                                  color: context.c.error,
+                                ),
 
-                            if (account.isDemo)
-                              Icon(
-                                HugeIconsSolid.testTube02,
-                                size: 17,
-                                color: context.c.tertiary,
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
+                              if (account.storeSecurely)
+                                Icon(
+                                  HugeIconsSolid.biometricAccess,
+                                  size: 17,
+                                  color: context.c.primary,
+                                ),
 
-                    subtitle: Column(
-                      crossAxisAlignment: .start,
+                              if (_defaultUid == account.uid)
+                                Icon(
+                                  HugeIconsSolid.star,
+                                  size: 17,
+                                  color: context.c.secondary,
+                                ),
 
-                      children: [
-                        if (account.establishmentName.trim().isNotEmpty)
-                          Text(account.establishmentName),
+                              if (account.isDemo)
+                                Icon(
+                                  HugeIconsSolid.testTube02,
+                                  size: 17,
+                                  color: context.c.tertiary,
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
 
-                        if (account.workspaceName.trim().isNotEmpty)
-                          Text(account.workspaceName),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ],
+                      subtitle: Column(
+                        crossAxisAlignment: .start,
+
+                        children: [
+                          if (account.establishmentName.trim().isNotEmpty)
+                            Text(account.establishmentName),
+
+                          if (account.workspaceName.trim().isNotEmpty)
+                            Text(account.workspaceName),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

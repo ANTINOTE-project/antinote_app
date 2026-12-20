@@ -855,4 +855,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
     return 'Donné $dateString';
   }
+
+  @override
+  String get pullToRefresh => 'Tirer pour actualiser';
+
+  @override
+  String get refreshing => 'Actualisation…';
 }

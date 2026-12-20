@@ -42,46 +42,50 @@ class _ReportTabState extends State<ReportTab>
   @override
   Widget buildLoaded(
     BuildContext context,
-    RefreshIndicatorBuilder buildRefreshIndicator,
+    LoadingIndicatorBuilder buildLoadingIndicator,
     bool partial,
   ) {
     if (_data is PublishedReport) {
       final report = _data as PublishedReport;
 
-      return buildRefreshIndicator(
-        child: CustomScrollView(
-          slivers: [
-            _Averages(report: report),
-            _Categories(report: report),
-            _Attendance(report: report),
-            _GeneralAppreciations(report: report),
-            _Orientation(report: report),
+      return buildLoadingIndicator(
+        slivers: [
+          _Averages(report: report),
+          _Categories(report: report),
+          _Attendance(report: report),
+          _GeneralAppreciations(report: report),
+          _Orientation(report: report),
 
-            const BottomPadding(padding: 10),
-          ],
-        ),
+          const BottomPadding(padding: 10),
+        ],
       );
     } else if (_data is UnpublishedReport) {
       final report = _data as UnpublishedReport;
 
-      return Column(
-        mainAxisAlignment: .center,
-        spacing: 4,
+      return buildLoadingIndicator(
+        slivers: [
+          SliverFillRemaining(
+            child: Column(
+              mainAxisAlignment: .center,
+              spacing: 4,
 
-        children: [
-          Icon(
-            HugeIconsSolid.schoolReportCard,
-            color: context.c.outline,
-            size: 44,
-          ),
+              children: [
+                Icon(
+                  HugeIconsSolid.schoolReportCard,
+                  color: context.c.outline,
+                  size: 44,
+                ),
 
-          Text(
-            report.publishDateString,
-            style: context.tt.bodyMedium?.copyWith(
-              color: context.c.outline,
-              fontWeight: .bold,
+                Text(
+                  report.publishDateString,
+                  style: context.tt.bodyMedium?.copyWith(
+                    color: context.c.outline,
+                    fontWeight: .bold,
+                  ),
+                  textAlign: .center,
+                ),
+              ],
             ),
-            textAlign: .center,
           ),
         ],
       );
