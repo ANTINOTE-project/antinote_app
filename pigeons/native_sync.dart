@@ -34,7 +34,7 @@ final class SyncRequest {
   /// The account protobuf (without credentials) to perform the task.
   final Uint8List account;
 
-  /// The ID of the sync request type that may be forced (although it is may be
+  /// The ID of the sync request type that may be forced (although it may be
   /// disabled).
   final List<int>? forcedScope;
 

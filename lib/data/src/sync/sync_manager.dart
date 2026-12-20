@@ -12,7 +12,7 @@ import 'package:antinote_app/data/src/session/wrapper.dart';
 import 'package:antinote_app/data/src/settings/networking.dart';
 import 'package:antinote_app/data/src/sync/polling_manager.dart';
 import 'package:antinote_app/ui/l10n/app_localizations.dart';
-import 'package:antinote_app/ui/utils/src/date.dart';
+import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -53,9 +53,8 @@ Future<void> syncEntrypoint() async {
   await SyncRequestManager().initialize();
 }
 
-final NativeCalendarManager _calendarManager = NativeCalendarManager();
-final FlutterLocalNotificationsPlugin _notificationPlugin =
-    FlutterLocalNotificationsPlugin();
+final NativeCalendarManager _calendarManager = .new();
+final FlutterLocalNotificationsPlugin _notificationPlugin = .new();
 
 Future<SyncResponse?> checkPermission(
   Future<PermissionStatus> Function() getStatus,

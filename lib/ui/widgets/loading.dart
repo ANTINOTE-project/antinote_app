@@ -4,7 +4,7 @@ class LoadingWidget extends StatelessWidget {
   final double size;
   final double? progress;
 
-  const LoadingWidget({super.key, this.size = 128, this.progress});
+  const LoadingWidget({super.key, this.size = 48, this.progress});
 
   @override
   Widget build(BuildContext context) {

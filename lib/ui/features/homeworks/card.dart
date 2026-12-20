@@ -343,13 +343,12 @@ class _MarkDoneButtonState extends State<_MarkDoneButton> {
                 child: _isLoading
                     ? SizedBox(
                         key: const ValueKey('loading'),
-                        width: 16,
-                        height: 16,
+                        width: 24,
+                        height: 24,
 
-                        child: CircularProgressIndicator(
-                          strokeWidth: 3,
-                          strokeCap: .round,
+                        child: LoadingIndicator(
                           color: _color,
+                          constraints: const .tightFor(height: 24, width: 24),
                         ),
                       )
                     : Icon(

@@ -96,9 +96,10 @@ Future<TaskReturnData> _syncNotifications(
             for (final resource in session.user.requestableResources) {
               session.changeUserResource(resource);
               final startDay = (session.instance.demoDateTime ?? DateTime.now())
+                  .subtract(const .new(days: 2 * DateTime.daysPerWeek))
                   .toDay(true);
               final endDay = startDay
-                  .add(const .new(days: 3 * DateTime.daysPerWeek))
+                  .add(const .new(days: 5 * DateTime.daysPerWeek))
                   .toDay();
               final range = DateRange(start: startDay, end: endDay);
               final baseWeekNumber = session.instance.getWeekNumberForDate(
@@ -228,6 +229,8 @@ Future<TaskReturnData> _syncNotifications(
       // probably already saw.
       if (!alreadyFetched && !kDebugMode) continue;
 
+      // TODO IMPORTANT : Add to keep.xml within the raw directory in android
+      //  the notification icon drawings so that R8 includes them.
       switch (entryType) {
         case .DISCUSSION:
           // TODO: Handle this case.
@@ -263,6 +266,8 @@ Future<TaskReturnData> _syncNotifications(
   );
 }
 
+const _homeworksChannel = 'fr.antinote.app.homeworks';
+
 Future<void> _notifyHomeworks(List<Homework> homeworks) async {
   final [localeCode, countryCode] = Intl.canonicalizedLocale(
     Platform.localeName,
@@ -270,49 +275,128 @@ Future<void> _notifyHomeworks(List<Homework> homeworks) async {
   final l10n = lookupAppLocalizations(Locale(localeCode, countryCode));
   await initializeDateFormatting(l10n.localeName);
 
+  Map<Date, List<Homework>> triagedHomeworks = {};
+
   for (final homework in homeworks) {
-    if (homework.isDone) continue;
+    triagedHomeworks[homework.deadlineDate] =
+        (triagedHomeworks[homework.deadlineDate] ?? <Homework>[])
+          ..add(homework);
+  }
 
-    final id = homework.visualId;
+  final toRetire = <(int, String)>[];
 
-    final homeworksChannel = AndroidNotificationDetails(
-      'fr.antinote.app.homeworks',
+  for (final MapEntry(key: date, value: curHomeworks)
+      in triagedHomeworks.entries) {
+    int remainingDays = date.difference(DateTime.now().toDay(true)).inDays;
+
+    Importance importance = switch (true) {
+      _ when remainingDays <= 0 => .max,
+      _ when remainingDays == 1 => .high,
+
+      _ => .defaultImportance,
+    };
+
+    int toDo = 0;
+    int posted = 0;
+
+    for (final homework in curHomeworks) {
+      if (!homework.isDone) toDo += 1;
+      final id = homework.visualId;
+
+      // We post every homework that's not marked as done and we actively remove
+      // past homework that's completed.
+
+      if (remainingDays <= 0 && homework.isDone) {
+        toRetire.add((0, id));
+        continue;
+      }
+
+      if (homework.isDone) continue;
+
+      final homeworksChannel = AndroidNotificationDetails(
+        _homeworksChannel,
+        l10n.homeworks,
+        subText: l10n.given(homework.givenDate),
+        channelDescription: l10n.homeworksNotificationDescription,
+        tag: id,
+        icon: 'rounded_task_24',
+        color: Color(homework.backgroundColor),
+        onlyAlertOnce: true,
+        colorized: true,
+        groupKey: date.toIso8601String(),
+        category: .reminder,
+        importance: importance,
+
+        when: homework.deadlineDate.millisecondsSinceEpoch,
+        styleInformation: const DefaultStyleInformation(true, false),
+        actions: [
+          if (homework.isDone)
+            .new(
+              'mark_not_done',
+              l10n.homeworkNotDoneStudent,
+              cancelNotification: false,
+            )
+          else
+            .new(
+              'mark_done',
+              l10n.homeworkDoneStudent,
+              cancelNotification: false,
+            ),
+        ],
+      );
+      final notificationDetails = NotificationDetails(
+        android: homeworksChannel,
+      );
+
+      await _notificationPlugin.show(
+        id: 0,
+        title: homework.subject.name!,
+        body: homework.description,
+        notificationDetails: notificationDetails,
+        payload: id,
+      );
+
+      posted += 1;
+    }
+
+    if (posted <= 1) continue;
+
+    final summaryNotificationDetails = AndroidNotificationDetails(
+      _homeworksChannel,
       l10n.homeworks,
-      subText: l10n.given(homework.givenDate),
+      subText: '${curHomeworks.length - toDo}/${curHomeworks.length}',
+      when: date.millisecondsSinceEpoch,
       channelDescription: l10n.homeworksNotificationDescription,
-      tag: id,
+      groupKey: date.toIso8601String(),
+      tag: date.toIso8601String(),
+      setAsGroupSummary: true,
+      progress: curHomeworks.length - toDo,
+      maxProgress: curHomeworks.length,
       icon: 'rounded_task_24',
-      color: Color(homework.backgroundColor),
-      onlyAlertOnce: true,
-      colorized: true,
-      groupKey: homework.deadlineDate.toIso8601String(),
-      category: .reminder,
 
-      when: homework.deadlineDate.millisecondsSinceEpoch,
-      styleInformation: const DefaultStyleInformation(true, false),
-      actions: [
-        if (homework.isDone)
-          .new(
-            'mark_not_done',
-            l10n.homeworkNotDoneStudent,
-            cancelNotification: false,
-          ),
-        if (!homework.isDone)
-          .new(
-            'mark_done',
-            l10n.homeworkDoneStudent,
-            cancelNotification: false,
-          ),
-      ],
+      importance: importance,
     );
-    final notificationDetails = NotificationDetails(android: homeworksChannel);
 
+    // TODO: add localization
     await _notificationPlugin.show(
-      id: 0,
-      title: homework.subject.name!,
-      body: homework.description,
-      notificationDetails: notificationDetails,
-      payload: id,
+      id: 1,
+      title:
+          'You have ${curHomeworks.length} homeworks due for ${date.asRelativeDateL10n(l10n)}',
+      body: '$toDo of which are yet to be done',
+      notificationDetails: .new(android: summaryNotificationDetails),
     );
+  }
+
+  if (toRetire.isEmpty) return;
+
+  final curNotifications = await _notificationPlugin.getActiveNotifications();
+  for (final (id, tag) in toRetire) {
+    if (!curNotifications.any(
+      (element) => element.id == id && element.tag == tag,
+    )) {
+      continue;
+    }
+
+    await _notificationPlugin.cancel(id: id, tag: tag);
   }
 }

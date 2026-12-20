@@ -67,9 +67,6 @@ class _AppState extends State<App> {
               }
 
               return MaterialApp(
-                builder: (context, child) {
-                  return MaterialUiCompatibilityBridge(child: child!);
-                },
                 debugShowCheckedModeBanner: false,
                 home: widget.home,
                 title: 'ANTINOTE',

@@ -149,6 +149,11 @@ class _AccountsScreenState extends State<AccountsScreen>
         automaticallyImplyLeading: false,
         centerTitle: true,
         title: Text(context.l10n.chooseAnAccount),
+        notificationPredicate: (notification) {
+          return !(curLoadingIndicator?.currentState?.isSpringingBack ??
+                  false) &&
+              defaultScrollNotificationPredicate(notification);
+        },
       ),
 
       floatingActionButtonLocation: .centerFloat,

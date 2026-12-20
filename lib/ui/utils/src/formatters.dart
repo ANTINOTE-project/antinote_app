@@ -1,4 +1,5 @@
 import 'package:antinote_api/antinote_api.dart';
+import 'package:antinote_app/ui/l10n/app_localizations.dart';
 import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,18 +27,21 @@ extension AsRelativeDateString on DateTime {
     return _shortTimeFormatter.format(this);
   }
 
-  String asRelativeDate(BuildContext context, [bool dayOnly = true]) {
-    var dayTitle = context.l10n.shortDate(this);
+  String asRelativeDate(BuildContext context, [bool dayOnly = true]) =>
+      asRelativeDateL10n(context.l10n, dayOnly);
+
+  String asRelativeDateL10n(AppLocalizations l10n, [bool dayOnly = true]) {
+    var dayTitle = l10n.shortDate(this);
 
     final today = DateTime.now().toDay(true);
     final thisDay = toDay(true);
 
     if (today == thisDay) {
-      dayTitle = context.l10n.today;
+      dayTitle = l10n.today;
     } else if (today.add(const Duration(days: 1)) == thisDay) {
-      dayTitle = context.l10n.tomorrow;
+      dayTitle = l10n.tomorrow;
     } else if (today.subtract(const Duration(days: 1)) == thisDay) {
-      dayTitle = context.l10n.yesterday;
+      dayTitle = l10n.yesterday;
     }
 
     if (!dayOnly) {
