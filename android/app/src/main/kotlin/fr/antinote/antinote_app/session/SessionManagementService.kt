@@ -14,7 +14,7 @@ import android.util.Log
 import com.google.protobuf.kotlin.toByteString
 import fr.antinote.antinote_app.App
 import fr.antinote.antinote_app.pigeon_posts.PollingState
-import fr.antinote.antinote_app.protos.copy
+import fr.antinote.antinote_app.proto.copy
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.lang.ref.WeakReference
@@ -29,7 +29,7 @@ import java.util.Queue
  *   Defaults to all.
  * - `alive_accounts` (string list, optional): All accounts UIDs that are still registered both in
  *   [android.accounts.AccountManager] and
- *   [fr.antinote.antinote_app.protos.SerializedAccountRegistry].
+ *   [fr.antinote.antinote_app.proto.SerializedAccountRegistry].
  *
  * Returns:
  * - `client_id` (long): The ID of the client that was just registered.

@@ -7,7 +7,7 @@ import '../../pigeon_posts/native_login.g.dart';
 import 'base.dart';
 
 class NativeAccountStorage implements AccountStorage {
-  static final _receiver = NativeLoginManager();
+  static final _receiver = NativeLoginManager.createWithNativeInteropApi();
   static final isActive = Platform.isAndroid;
 
   const NativeAccountStorage();

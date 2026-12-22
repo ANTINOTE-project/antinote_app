@@ -10,9 +10,12 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.deviceProtectedDataStore
 import androidx.work.Configuration
 import com.google.protobuf.InvalidProtocolBufferException
-import fr.antinote.antinote_app.protos.SerializedAccountRegistry
-import fr.antinote.antinote_app.protos.SessionRegistry
+import fr.antinote.antinote_app.proto.SerializedAccountRegistry
+import fr.antinote.antinote_app.proto.SessionRegistry
+import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineGroup
+import io.flutter.embedding.engine.FlutterEngineGroupCache
+import kotlinx.coroutines.CompletableDeferred
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -54,6 +57,13 @@ class App : Application(), Configuration.Provider {
         get() = Configuration.Builder().build()
 
     lateinit var engineGroup: FlutterEngineGroup
+
+    // When the background engine is being created or disposed, the lock is non-null and
+    // uncompleted. No operation should be done on the background engine, excepted by the lock
+    // holder. When the engine exists and the lock isn't held, it means clients can try to register
+    // and the BackgroundManager is defined.
+    var backgroundEngine: FlutterEngine? = null
+    var backgroundEngineLock: CompletableDeferred<Unit>? = null
 
     override fun onCreate() {
         super.onCreate()

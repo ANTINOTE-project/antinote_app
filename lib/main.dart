@@ -10,7 +10,7 @@ void main() => mainEntrypoint();
 void loginMain() => loginEntrypoint();
 
 @pragma('vm:entry-point')
-Future<void> syncMain() => syncEntrypoint();
+Future<void> backgroundMain() => backgroundEntrypoint();
 
 @pragma('vm:entry-point')
 void notificationTapBackground(NotificationResponse notificationsResponse) {}

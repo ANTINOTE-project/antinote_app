@@ -78,7 +78,3 @@ extension CredentialsAsAntinoteAccount on Credentials {
     }..freeze();
   }
 }
-
-extension AllSyncData on AntinoteAccount {
-  List<SyncTaskData> get syncData => [calendarData, notificationData];
-}

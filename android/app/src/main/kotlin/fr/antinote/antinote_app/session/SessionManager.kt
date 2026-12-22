@@ -13,10 +13,10 @@ import android.os.RemoteException
 import android.util.Log
 import fr.antinote.antinote_app.App
 import fr.antinote.antinote_app.pigeon_posts.NativeSessionManager
-import fr.antinote.antinote_app.pigeon_posts.PollingManager
+import fr.antinote.antinote_app.pigeon_posts.PollingManagerRegistrar
 import fr.antinote.antinote_app.pigeon_posts.PollingState
 import fr.antinote.antinote_app.pigeon_posts.ScheduledTask
-import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.embedding.engine.FlutterEngine
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
-class SessionManager(val context: Context, binaryMessenger: BinaryMessenger) :
+class SessionManager(val context: Context, private val engine: FlutterEngine) :
     NativeSessionManager, ServiceConnection {
     init {
         doBindService()
@@ -46,7 +46,7 @@ class SessionManager(val context: Context, binaryMessenger: BinaryMessenger) :
         mutableMapOf()
 
     private val messenger = Messenger(IncomingHandler(this))
-    private val flutterApi = PollingManager(binaryMessenger)
+    private val flutterApi get() = PollingManagerRegistrar().getInstance(engine)
 
     var clientRegistered = CompletableDeferred<Unit>()
 
@@ -129,16 +129,18 @@ class SessionManager(val context: Context, binaryMessenger: BinaryMessenger) :
                         val pollingState = msg.data.getInt("polling_state")
                         val serverSignature = msg.data.getString("server_signature")
 
-                        manager.flutterApi.pollingUpdated(
-                            accountUid!!,
-                            PollingState.ofRaw(pollingState)!!
-                        ) {}
+                        manager.scope.launch {
+                            manager.flutterApi?.pollingUpdated(
+                                accountUid!!,
+                                PollingState.ofRaw(pollingState)!!
+                            )
 
-                        if (serverSignature != null) {
-                            manager.flutterApi.serverSignatureChanged(
-                                accountUid,
-                                serverSignature
-                            ) {}
+                            if (serverSignature != null) {
+                                manager.flutterApi?.serverSignatureChanged(
+                                    accountUid!!,
+                                    serverSignature
+                                )
+                            }
                         }
                     }
 
@@ -172,21 +174,31 @@ class SessionManager(val context: Context, binaryMessenger: BinaryMessenger) :
                         val accountId = msg.data.getString("account")!!
 
                         if (confirmed) {
-                            manager.flutterApi.startPolling(accountId) {
-                                if (it.isFailure) {
+                            manager.scope.launch {
+                                try {
+                                    manager.flutterApi?.startPolling(accountId)
+                                } catch (e: Throwable) {
                                     Log.e(
                                         TAG,
                                         "Couldn't start polling for account $accountId",
-                                        it.exceptionOrNull()
+                                        e,
                                     )
                                 }
                             }
                         } else {
-                            manager.flutterApi.askToTakePolling(accountId) { agree ->
+                            manager.scope.launch {
+                                val agree: Boolean = try {
+                                    manager.flutterApi?.askToTakePolling(accountId) ?: false
+                                } catch (e: Throwable) {
+                                    Log.e(TAG, "Couldn't ask to take polling for account $accountId", e)
+
+                                    false
+                                }
+
                                 val res = obtainMessage(MSG_ASK_TO_TAKE_POLLING)
                                 res.data.putLong("client_id", manager.clientId!!)
                                 res.data.putString("account", accountId)
-                                res.data.putBoolean("agree", agree.getOrNull() ?: false)
+                                res.data.putBoolean("agree", agree)
                                 res.replyTo = manager.messenger
 
                                 try {

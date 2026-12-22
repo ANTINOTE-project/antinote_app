@@ -8,7 +8,8 @@ import 'package:antinote_app/data/src/pigeon_posts/native_session.g.dart';
 import 'package:antinote_app/data/src/utils/antinote_account.dart';
 
 // TODO: Move that to centralized place (it is duplicated in base.dart).
-final NativeSessionManager _sessionManager = NativeSessionManager();
+final NativeSessionManager _sessionManager =
+    NativeSessionManager.createWithNativeInteropApi();
 final _nativeSessionManagerSupported = Platform.isAndroid;
 
 typedef SessionTaskCallback<T> = FutureOr<T> Function(RemoteSession session);

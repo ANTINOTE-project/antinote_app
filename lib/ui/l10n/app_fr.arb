@@ -453,5 +453,14 @@
   "given": "Donné {date}",
 
   "pullToRefresh": "Tirer pour actualiser",
-  "refreshing": "Actualisation…"
+  "refreshing": "Actualisation…",
+
+  "@resourceTimetable": {
+    "placeholders": {
+      "resource": {
+        "type": "String"
+      }
+    }
+  },
+  "resourceTimetable": "Cours ({resource})"
 }

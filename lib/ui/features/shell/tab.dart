@@ -55,6 +55,11 @@ mixin PageMixin<T extends StatefulWidget> on State<T> {
         _ => null,
       };
 
+  ScrollNotificationPredicate get appBarNotificationPredicate =>
+      (notification) =>
+          !(curLoadingIndicator?.currentState?.isSpringingBack ?? false) &&
+          defaultScrollNotificationPredicate(notification);
+
   Widget buildLoaded(
     BuildContext context,
     LoadingIndicatorBuilder buildLoadingIndicator,

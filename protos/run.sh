@@ -1,1 +1,0 @@
-protoc -I="." --dart_out="lib/data/" "protos/account.proto"

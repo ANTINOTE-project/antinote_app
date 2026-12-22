@@ -205,8 +205,9 @@ class _HomePageChipsState extends State<HomePageChips>
                           ],
                         );
 
-                        if (picked == null || !mounted || !context.mounted)
+                        if (picked == null || !mounted || !context.mounted) {
                           return;
+                        }
 
                         final pickSuccessful = await context.ar.runTask(
                           context: context,

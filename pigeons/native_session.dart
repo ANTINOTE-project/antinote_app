@@ -8,6 +8,12 @@ import 'package:pigeon/pigeon.dart';
     kotlinOptions: KotlinOptions(
       errorClassName: 'SessionManagerError',
       package: 'fr.antinote.antinote_app.pigeon_posts',
+
+      useJni: true,
+      jniClassPaths: [
+        'build/app/intermediates/built_in_kotlinc/devPlaystoreRelease/compileDevPlaystoreReleaseKotlin/classes/',
+        'build/app/intermediates/built_in_kotlinc/devPlaystoreDebug/compileDevPlaystoreDebugKotlin/classes/',
+      ],
     ),
     dartPackageName: 'antinote_app',
   ),
@@ -78,15 +84,15 @@ abstract class PollingManager {
   /// back the state to the service.
   ///
   /// The return value is whether the client takes the job.
-  @asyncCallback
+  @async
   bool askToTakePolling(String accountUid);
 
-  @asyncCallback
+  @async
   void startPolling(String accountUid);
 
-  @asyncCallback
+  @async
   void serverSignatureChanged(String accountUid, String newServerSignature);
 
-  @asyncCallback
+  @async
   void pollingUpdated(String accountUid, PollingState newState);
 }

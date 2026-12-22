@@ -5,12 +5,13 @@ import android.accounts.AccountManager
 import android.os.Build
 import android.os.Bundle
 import fr.antinote.antinote_app.GroupedFlutterFragmentActivity
-import fr.antinote.antinote_app.pigeon_posts.NativeLoginManager
+import fr.antinote.antinote_app.pigeon_posts.NativeLoginManagerRegistrar
 import io.flutter.embedding.engine.FlutterEngine
 
 class AuthActivity : GroupedFlutterFragmentActivity() {
     private var mAccountAuthenticatorResponse: AccountAuthenticatorResponse? = null
     private var mResultBundle: Bundle? = null
+
     /**
      * Set the result that is to be sent as the result of the request that caused this
      * Activity to be launched. If result is null or this method is never called then
@@ -51,7 +52,8 @@ class AuthActivity : GroupedFlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-        NativeLoginManager.setUp(flutterEngine.dartExecutor.binaryMessenger, LoginManager(this, this))
+//        NativeLoginManager.setUp(flutterEngine.dartExecutor.binaryMessenger, LoginManager(this, this))
+        NativeLoginManagerRegistrar().register(LoginManager(this, this), flutterEngine)
     }
 
     /**

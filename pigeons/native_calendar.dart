@@ -8,6 +8,12 @@ import 'package:pigeon/pigeon.dart';
     kotlinOptions: KotlinOptions(
       errorClassName: 'CalendarManagerError',
       package: 'fr.antinote.antinote_app.pigeon_posts',
+
+      useJni: true,
+      jniClassPaths: [
+        'build/app/intermediates/built_in_kotlinc/devPlaystoreRelease/compileDevPlaystoreReleaseKotlin/classes/',
+        'build/app/intermediates/built_in_kotlinc/devPlaystoreDebug/compileDevPlaystoreDebugKotlin/classes/',
+      ],
     ),
     dartPackageName: 'antinote_app',
   ),

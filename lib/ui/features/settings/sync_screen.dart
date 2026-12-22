@@ -1,4 +1,5 @@
 import 'package:antinote_app/data/data.dart';
+import 'package:antinote_app/data/protos/tasks.pb.dart';
 import 'package:antinote_app/ui/features/shell/tab.dart';
 import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:antinote_app/ui/widgets/button.dart';
@@ -6,7 +7,6 @@ import 'package:antinote_app/ui/widgets/list.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:protobuf/well_known_types/google/protobuf/any.pb.dart';
 
 class SettingsSyncScreen extends StatefulWidget {
   const SettingsSyncScreen({super.key, required this.accountUid});
@@ -21,16 +21,14 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
     with PageMixin<SettingsSyncScreen> {
   bool accountFound = false;
 
-  late SyncTaskData calendarData;
-  late SyncTaskData notificationData;
-
-  late Map<SyncTaskData_Notification_EntryType, bool> availableTypes;
+  late Map<BackgroundTaskType, BackgroundTaskData> data;
+  late Map<BackgroundTaskType, bool> availableTasks;
 
   bool accountValid(AntinoteAccount? account) {
     return account != null && !account.storeSecurely;
   }
 
-  Future<void> saveCalendarData() async {
+  Future<void> saveData() async {
     final ar = context.ar;
 
     final account = await context.ar.storage.getAccount(widget.accountUid);
@@ -41,29 +39,18 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
     }
 
     await ar.storage.updateAccount(
-      account!.rebuild((acc) => acc..calendarData = calendarData),
+      account!.rebuild((acc) {
+        acc.taskData.clear();
+        for (final pair in data.entries) {
+          acc.taskData[pair.key.value] = pair.value;
+        }
+      }),
       widget.accountUid,
     );
 
-    calendarData = calendarData.deepCopy();
-  }
-
-  Future<void> saveNotificationData() async {
-    final ar = context.ar;
-
-    final account = await context.ar.storage.getAccount(widget.accountUid);
-
-    if (!accountValid(account)) {
-      accountFound = false;
-      return;
+    for (final pair in data.entries) {
+      data[pair.key] = pair.value.deepCopy();
     }
-
-    await ar.storage.updateAccount(
-      account!.rebuild((acc) => acc..notificationData = notificationData),
-      widget.accountUid,
-    );
-
-    notificationData = notificationData.deepCopy();
   }
 
   Future<void> toggleCalendarSync(bool value) async {
@@ -75,8 +62,16 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
       value = false;
     }
 
-    calendarData.enabled = value;
-    await saveCalendarData();
+    final taskData =
+        (data[BackgroundTaskType.SYNC_CALENDAR] ??
+        BackgroundTaskData(type: .SYNC_CALENDAR));
+
+    data[BackgroundTaskType.SYNC_CALENDAR] = taskData.updateCache(
+      getCache: CalendarTask.instance.getCache,
+      transform: (cache) => cache..enabled = value,
+    );
+
+    await saveData();
     if (mounted) setState(() {});
   }
 
@@ -88,7 +83,10 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
     LoadingIndicatorBuilder buildLoadingIndicator,
     bool partial,
   ) {
-    final appBar = AppBar(title: Text(context.l10n.accountSyncSettings));
+    final appBar = AppBar(
+      title: Text(context.l10n.accountSyncSettings),
+      notificationPredicate: appBarNotificationPredicate,
+    );
 
     if (!accountFound) {
       return Scaffold(
@@ -174,7 +172,7 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
           body: buildLoadingIndicator(
             slivers: [
               SliverPadding(
-                padding: .symmetric(horizontal: 12),
+                padding: const .symmetric(horizontal: 12),
                 sliver: SliverMainAxisGroup(
                   slivers: [
                     ListWidget.list(
@@ -182,7 +180,13 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                         .new(
                           title: Text(context.l10n.calendarSync),
                           subtitle: Text(context.l10n.calendarSyncSubtitle),
-                          switchValue: calendarData.enabled,
+                          switchValue:
+                              data[BackgroundTaskType.SYNC_CALENDAR]
+                                  ?.typedCache(
+                                    getCache: CalendarTask.instance.getCache,
+                                  )
+                                  ?.enabled ??
+                              false,
                           onSwitchChanged: syncing ? null : toggleCalendarSync,
                         ),
                       ],
@@ -192,12 +196,8 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
 
                     Builder(
                       builder: (context) {
-                        final notificationSettings = notificationData
-                            .specializedData
-                            .unpackInto(SyncTaskData_Notification.create());
-
                         Future<void> toggle(
-                          SyncTaskData_Notification_EntryType type,
+                          BackgroundTaskType type,
                           bool value,
                         ) async {
                           if (!(await Permission.notification.isGranted)) {
@@ -208,22 +208,18 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                             value = false;
                           }
 
-                          if (value) {
-                            notificationData.enabled = true;
-                            notificationSettings.enabledTypes.add(type);
-                          } else {
-                            notificationSettings.enabledTypes.remove(type);
+                          data[type] = (data[type] ?? .new(type: type))
+                              .updateCache(
+                                getCache: BackgroundTask.tasks
+                                    .firstWhere((task) => task.type == type)
+                                    .getCache,
+                                transform: (cache) =>
+                                    (cache
+                                          as BackgroundTaskData_NotificationCache)
+                                      ..enabled = value,
+                              );
 
-                            if (notificationSettings.enabledTypes.isEmpty) {
-                              notificationData.enabled = false;
-                            }
-                          }
-
-                          notificationData.specializedData = Any.pack(
-                            notificationSettings,
-                            typeUrlPrefix: typePrefix,
-                          );
-                          await saveNotificationData();
+                          await saveData();
                           if (mounted) setState(() {});
                         }
 
@@ -232,55 +228,92 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                             .new(
                               title: Text(context.l10n.newsSync),
                               subtitle: Text(context.l10n.newsSyncSubtitle),
-                              switchValue: notificationSettings.enabledTypes
-                                  .contains(
-                                    SyncTaskData_Notification_EntryType
-                                        .INFORMATION,
-                                  ),
-                              onSwitchChanged: (value) =>
-                                  toggle(.INFORMATION, value),
+                              switchValue:
+                                  data[BackgroundTaskType
+                                          .SYNC_NEWS_NOTIFICATIONS]
+                                      ?.typedCache(
+                                        // TODO Change task
+                                        getCache: HomeworkNotificationsTask
+                                            .instance
+                                            .getCache,
+                                      )
+                                      ?.enabled ??
+                                  false,
+                              onSwitchChanged: (value) => syncing
+                                  ? null
+                                  : toggle(.SYNC_NEWS_NOTIFICATIONS, value),
                             ),
                             .new(
                               title: Text(context.l10n.discussionSync),
                               subtitle: Text(
                                 context.l10n.discussionSyncSubtitle,
                               ),
-                              switchValue: notificationSettings.enabledTypes
-                                  .contains(
-                                    SyncTaskData_Notification_EntryType
-                                        .DISCUSSION,
-                                  ),
-                              onSwitchChanged: (value) =>
-                                  toggle(.DISCUSSION, value),
+                              switchValue:
+                                  data[BackgroundTaskType.SYNC_DM_NOTIFICATIONS]
+                                      ?.typedCache(
+                                        // TODO Change task
+                                        getCache: HomeworkNotificationsTask
+                                            .instance
+                                            .getCache,
+                                      )
+                                      ?.enabled,
+                              onSwitchChanged: (value) => syncing
+                                  ? null
+                                  : toggle(.SYNC_DM_NOTIFICATIONS, value),
                             ),
                             .new(
                               title: Text(context.l10n.homeworkSync),
                               subtitle: Text(context.l10n.homeworkSyncSubtitle),
-                              switchValue: notificationSettings.enabledTypes
-                                  .contains(
-                                    SyncTaskData_Notification_EntryType
-                                        .HOMEWORK,
-                                  ),
-                              onSwitchChanged: (value) =>
-                                  toggle(.HOMEWORK, value),
+                              switchValue:
+                                  data[BackgroundTaskType
+                                          .SYNC_HOMEWORK_NOTIFICATIONS]
+                                      ?.typedCache(
+                                        getCache: HomeworkNotificationsTask
+                                            .instance
+                                            .getCache,
+                                      )
+                                      ?.enabled,
+                              onSwitchChanged: (value) => syncing
+                                  ? null
+                                  : toggle(.SYNC_HOMEWORK_NOTIFICATIONS, value),
                             ),
                             .new(
                               title: Text(context.l10n.gradeSync),
                               subtitle: Text(context.l10n.gradeSyncSubtitle),
-                              switchValue: notificationSettings.enabledTypes
-                                  .contains(
-                                    SyncTaskData_Notification_EntryType.GRADE,
-                                  ),
-                              onSwitchChanged: (value) => toggle(.GRADE, value),
+                              switchValue:
+                                  data[BackgroundTaskType
+                                          .SYNC_GRADE_NOTIFICATIONS]
+                                      ?.typedCache(
+                                        // TODO Change task
+                                        getCache: HomeworkNotificationsTask
+                                            .instance
+                                            .getCache,
+                                      )
+                                      ?.enabled,
+                              onSwitchChanged: syncing
+                                  ? null
+                                  : (value) => toggle(
+                                      .SYNC_GRADE_NOTIFICATIONS,
+                                      value,
+                                    ),
                             ),
                             .new(
                               title: Text(context.l10n.menuSync),
                               subtitle: Text(context.l10n.menuSyncSubtitle),
-                              switchValue: notificationSettings.enabledTypes
-                                  .contains(
-                                    SyncTaskData_Notification_EntryType.MENU,
-                                  ),
-                              onSwitchChanged: (value) => toggle(.MENU, value),
+                              switchValue:
+                                  data[BackgroundTaskType
+                                          .SYNC_MENU_NOTIFICATIONS]
+                                      ?.typedCache(
+                                        // TODO Change task
+                                        getCache: HomeworkNotificationsTask
+                                            .instance
+                                            .getCache,
+                                      )
+                                      ?.enabled,
+                              onSwitchChanged: syncing
+                                  ? null
+                                  : (value) =>
+                                        toggle(.SYNC_MENU_NOTIFICATIONS, value),
                             ),
                           ],
                         );
@@ -308,27 +341,27 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
 
     accountFound = true;
 
-    calendarData = account!.hasCalendarData()
-        ? account.calendarData.deepCopy()
-        : SyncTaskData(type: .CALENDAR);
-    notificationData = account.hasNotificationData()
-        ? account.notificationData.deepCopy()
-        : SyncTaskData(
-            type: .NOTIFICATIONS,
-            specializedData: Any.pack(
-              SyncTaskData_Notification.create(),
-              typeUrlPrefix: typePrefix,
-            ),
-          );
+    data = account!.taskData.map(
+      (key, value) => .new(
+        BackgroundTaskType.valueOf(key) ?? BackgroundTaskType.SYNC_CALENDAR,
+        value,
+      ),
+    );
 
     if (!ar.managesAccount(widget.accountUid)) {
       await ar.loadAccount(widget.accountUid, pick: false);
     }
     await ar.runRawTask(
       callback: (session) {
-        availableTypes = {
-          for (final type in SyncTaskData_Notification_EntryType.values)
-            type: type.available(session),
+        availableTasks = {
+          for (final task in BackgroundTask.tasks)
+            task.type: task.isAvailable(
+              account,
+              session,
+              data[task.type] == null
+                  ? task.defaultCache
+                  : task.getCache(data[task.type]!),
+            ),
         };
       },
       channels: {},

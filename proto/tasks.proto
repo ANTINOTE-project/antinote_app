@@ -1,0 +1,95 @@
+edition = "2024";
+package antinote_app;
+option java_package = "fr.antinote.antinote_app.proto";
+
+import 'google/protobuf/any.proto';
+import 'google/protobuf/duration.proto';
+
+enum BackgroundTaskType {
+  // Used to sync the events of an account to the device calendar. No parameters are required.
+  SYNC_CALENDAR = 0;
+
+  // Used to send notifications when events are updated for the day in the timetable. No parameters
+  // are required.
+  SYNC_TIMETABLE_NOTIFICATIONS = 1;
+
+  // Used to send notifications for received news. No parameters are required.
+  SYNC_NEWS_NOTIFICATIONS = 2;
+
+  // Used to send notifications for received DMs. No parameters are required.
+  SYNC_DM_NOTIFICATIONS = 3;
+
+  // Used to send notifications for upcoming homework. No parameters are required.
+  SYNC_HOMEWORK_NOTIFICATIONS = 4;
+
+  // Used to send notifications for new grades publication. No parameters are required.
+  SYNC_GRADE_NOTIFICATIONS = 5;
+
+  // Used to send a notification for today's menu. No parameters are required.
+  SYNC_MENU_NOTIFICATIONS = 6;
+
+
+  // Used to update the state of a homework. An attached [HomeworkStateTaskParameters] is required
+  // to perform a request.
+  SET_HOMEWORK_STATE = 7;
+
+  // Used to reply to someone through a DM. An attached [MessageReplyTaskParameters] is required to
+  // perform a request.
+  SEND_REPLY = 8;
+}
+
+message BackgroundTaskRequest {
+  message Bundle {
+    // A chain of [BackgroundTaskRequest]s.
+    repeated BackgroundTaskRequest requests = 1;
+  }
+
+  // The type of request to perform.
+  BackgroundTaskType type = 1;
+
+  // The parameters associated with the request type, if requested. A different object type is expected
+  // depending on the request type (check the enum documentation to know which to use).
+  google.protobuf.Any parameters = 2;
+
+  // If the length of the list is null, the task will be attempted on all accounts.
+  repeated string account_restriction = 3;
+
+  // The duration during which the task runs for an account. The default is 3 minutes per account.
+  google.protobuf.Duration per_account_time_restriction = 4;
+}
+
+// Task parameters associated with [BackgroundTaskType.SET_HOMEWORK_STATE].
+message HomeworkStateTaskParameters {
+  // The visual ID of the homework whose state needs to be updated.
+  string homework_visual_id = 1;
+
+  // The new state the homework needs to be set in.
+  bool new_state = 2;
+}
+
+message BackgroundTaskResponse {
+  message Bundle {
+    // A map of [BackgroundTaskResponse] keyed by the index of the task in the request bundle.
+    map<uint64, bytes> responses = 1;
+  }
+
+  enum Type {
+    // The task couldn't complete, manual user action is required to fix the issue.
+    FAILURE = 0;
+
+    // The task couldn't run normally because of other factors such as being offline, timing out,
+    // being killed by system... It is recommended for the task to be run again when the conditions
+    // improve.
+    NOOP = 1;
+
+    // The task was executed successfully.
+    SUCCESS = 2;
+  }
+
+  // The type of result for the task.
+  Type result_type = 1;
+
+  // The response payload associated with the task. May be unset for certain task types and failed
+  // tasks.
+  google.protobuf.Any payload = 2;
+}

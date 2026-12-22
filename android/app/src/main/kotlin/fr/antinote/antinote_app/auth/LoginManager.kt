@@ -29,11 +29,15 @@ import com.google.protobuf.ByteString
 import com.google.protobuf.kotlin.toByteString
 import fr.antinote.antinote_app.App
 import fr.antinote.antinote_app.R
+import fr.antinote.antinote_app.background.BackgroundWorker
 import fr.antinote.antinote_app.pigeon_posts.NativeLoginManager
-import fr.antinote.antinote_app.protos.AntinoteAccount
-import fr.antinote.antinote_app.protos.EncryptedCredentials
-import fr.antinote.antinote_app.protos.copy
-import fr.antinote.antinote_app.sync.SyncWorker
+import fr.antinote.antinote_app.proto.AntinoteAccount
+import fr.antinote.antinote_app.proto.BackgroundTaskRequest
+import fr.antinote.antinote_app.proto.BackgroundTaskResponse
+import fr.antinote.antinote_app.proto.BackgroundTaskType
+import fr.antinote.antinote_app.proto.EncryptedCredentials
+import fr.antinote.antinote_app.proto.copy
+import fr.antinote.antinote_app.proto.payloadOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -550,13 +554,24 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
     }
 
     override suspend fun manuallySyncAccount(uid: String): Boolean {
-        scanAndGetAccounts(listOf(uid)).singleOrNull() ?: return false
+        val taskTypes = BackgroundTaskType.entries
 
-        val workRequest = OneTimeWorkRequestBuilder<SyncWorker>().apply {
+        val workRequest = OneTimeWorkRequestBuilder<BackgroundWorker>().apply {
             setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             setInputData(
                 workDataOf(
-                    SyncWorker.KEY_UIDS to arrayOf(uid)
+                    BackgroundWorker.KEY_DATA to BackgroundTaskRequest.Bundle.newBuilder().run {
+                        // TODO: Put a proper list of sync task types.
+                        for(taskType in taskTypes) {
+                            addRequests(
+                                BackgroundTaskRequest.newBuilder()
+                                    .setType(taskType)
+                                    .addAccountRestriction(uid)
+                            )
+                        }
+
+                        build().toByteArray()
+                    }
                 )
             )
         }.build()
@@ -573,7 +588,21 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
             .filterNotNull()
             .first { it.state.isFinished }
 
-        return workInfo.state == WorkInfo.State.SUCCEEDED
+        if(workInfo.state != WorkInfo.State.SUCCEEDED) return false
+
+
+
+        var isSuccess = true
+        val result = BackgroundTaskResponse.Bundle.parseFrom(workInfo.outputData.getByteArray(uid)!!)
+        for([index, rawResp] in result.responsesMap) {
+            val resp = BackgroundTaskResponse.parseFrom(rawResp)
+            Log.i(TAG, "Task ${taskTypes[index.toInt()].name} => ${resp.resultType} with ${resp.payloadOrNull}")
+            if(resp.resultType != BackgroundTaskResponse.Type.SUCCESS) {
+                isSuccess = false
+            }
+        }
+
+        return isSuccess
     }
 
     override suspend fun cancelManualSync(uid: String) {

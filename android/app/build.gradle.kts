@@ -1,3 +1,4 @@
+import com.google.protobuf.gradle.proto
 import java.io.FileInputStream
 import java.util.Properties
 
@@ -124,6 +125,14 @@ android {
         create("independent") {
             dimension = "store"
             versionNameSuffix = "-indep"
+        }
+    }
+
+    sourceSets {
+        getByName("main") {
+            proto {
+                srcDir("../../proto/")
+            }
         }
     }
 

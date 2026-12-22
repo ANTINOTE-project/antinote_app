@@ -11,7 +11,8 @@ import 'package:material_ui/material_ui.dart';
 import '../session/wrapper.dart';
 import '../settings/networking.dart';
 
-final NativeSessionManager _sessionManager = NativeSessionManager();
+final NativeSessionManager _sessionManager =
+    NativeSessionManager.createWithNativeInteropApi();
 final _nativeSessionManagerSupported = Platform.isAndroid;
 
 final class AccountRegistry({

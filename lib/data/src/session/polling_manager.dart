@@ -7,7 +7,8 @@ import 'package:antinote_app/data/src/accounts/registry.dart';
 import 'package:antinote_app/data/src/pigeon_posts/native_session.g.dart';
 import 'package:flutter/foundation.dart';
 
-final NativeSessionManager _sessionManager = NativeSessionManager();
+final NativeSessionManager _sessionManager =
+    NativeSessionManager.createWithNativeInteropApi();
 
 // TODO: Sometimes, the signature is sent through communication request, we
 //  don't propagate those yet.

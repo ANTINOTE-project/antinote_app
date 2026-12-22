@@ -8,7 +8,6 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.SyncResult
 import android.os.Bundle
-import android.provider.CalendarContract
 import android.util.Log
 import android.widget.Toast
 import androidx.work.Constraints
@@ -21,7 +20,9 @@ import androidx.work.WorkManager
 import androidx.work.await
 import fr.antinote.antinote_app.R
 import fr.antinote.antinote_app.auth.LoginManager
-import fr.antinote.antinote_app.protos.SyncTaskType
+import fr.antinote.antinote_app.background.BackgroundWorker
+import fr.antinote.antinote_app.proto.BackgroundTaskRequest
+import fr.antinote.antinote_app.proto.BackgroundTaskType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 
@@ -57,7 +58,7 @@ class SyncAdapter @JvmOverloads constructor(
 
         Log.i(TAG, "The UID we should perform sync on is $uid")
 
-        val request = OneTimeWorkRequest.Builder(SyncWorker::class).run {
+        val request = OneTimeWorkRequest.Builder(BackgroundWorker::class).run {
             setExpedited(
                 OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST
             )
@@ -65,14 +66,11 @@ class SyncAdapter @JvmOverloads constructor(
                 Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
             )
             setInputData(Data.Builder().run {
-                putStringArray(SyncWorker.KEY_UIDS, arrayOf(uid))
-                putIntArray(
-                    SyncWorker.KEY_FORCED_TASKS, intArrayOf(
-                        when (authority) {
-                            CalendarContract.AUTHORITY -> SyncTaskType.CALENDAR.number
-                            else -> throw IllegalArgumentException("Unknown provider authority: $authority")
-                        }
-                    )
+                putByteArray(
+                    BackgroundWorker.KEY_DATA,
+                    BackgroundTaskRequest.newBuilder().setType(
+                        BackgroundTaskType.SYNC_CALENDAR
+                    ).addAccountRestriction(uid).build().toByteArray()
                 )
 
                 build()

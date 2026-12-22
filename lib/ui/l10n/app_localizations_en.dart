@@ -854,4 +854,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refreshing => 'Refreshing…';
+
+  @override
+  String resourceTimetable(String resource) {
+    return 'Cours ($resource)';
+  }
 }

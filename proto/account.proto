@@ -1,49 +1,33 @@
-syntax = "proto3";
+edition = "2024";
 package antinote_app;
-option java_package = "fr.antinote.antinote_app.protos";
-option java_multiple_files = true;
+option java_package = "fr.antinote.antinote_app.proto";
 
 import "google/protobuf/any.proto";
 import "google/protobuf/timestamp.proto";
 
-enum SyncTaskType {
-  // Sync the calendar between the remote and the client (timetable and agenda). This can only be
-  // done when [AntinoteAccount.store_securely] is [false].
-  CALENDAR = 0;
-  // Sync notifications between the remote and the client (homework, grades, cancellation,
-  // communication...). This can only be done when [AntinoteAccount.store_securely] is [false].
-  NOTIFICATIONS = 1;
-}
+import "tasks.proto";
 
-message SyncTaskData {
+message BackgroundTaskData {
   // The type of sync task this message annotates.
-  SyncTaskType type = 1;
+  BackgroundTaskType type = 1;
   // The last time this task was successfully completed.
-  google.protobuf.Timestamp last_synced = 2;
-
-  // Whether the task is currently enabled.
-  bool enabled = 3;
+  google.protobuf.Timestamp last_success = 2;
 
   // This is used to store additional that is specific to the task type.
-  optional google.protobuf.Any specialized_data = 4;
+  google.protobuf.Any cache = 4;
 
-  message Notification {
-    enum EntryType {
-      INFORMATION = 0;
-      DISCUSSION = 1;
-      HOMEWORK = 2;
-      GRADE = 3;
-      MENU = 4;
-    }
+  // Cache object for the calendar task.
+  message CalendarCache {
+    // Whether the task type is enabled.
+    bool enabled = 1;
 
-    message Entry {
-        EntryType type = 1;
-        bytes visual_id = 2;
-        bytes resource_visual_id = 3;
-    }
+  }
 
-    repeated Entry entries = 1;
-    repeated EntryType enabled_types = 2;
+  // The shared cache object for tasks that send notifications.
+  message NotificationCache {
+    // Whether the task type is enabled.
+    bool enabled = 1;
+
   }
 }
 
@@ -85,14 +69,17 @@ message AntinoteAccount {
   // Whether the account is from a demo instance that does not store any data.
   bool is_demo = 13;
 
-  // The old list of sync data, we know fill each field individually
+  // The old list of sync data, we now fill each field individually
   reserved 10;
 
-  SyncTaskData calendar_data = 11;
-  SyncTaskData notification_data = 12;
+  // Old sync task data.
+  reserved 11 to 12;
+
+  // Relevant task data. It contains cached data for the task types that need it.
+  map<uint32, BackgroundTaskData> task_data = 14;
 }
 
 message SerializedAccountRegistry {
   repeated AntinoteAccount accounts = 1;
-  optional string default_account_id = 2;
+  string default_account_id = 2;
 }

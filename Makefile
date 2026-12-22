@@ -1,5 +1,5 @@
 generate-code:
-	sh protos/run.sh
+	sh proto/run.sh
 	sh pigeons/run.sh
 
 

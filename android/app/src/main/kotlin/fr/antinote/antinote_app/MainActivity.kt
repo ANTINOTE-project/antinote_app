@@ -5,8 +5,11 @@ import android.util.Log
 import fr.antinote.antinote_app.auth.LoginManager
 import fr.antinote.antinote_app.calendar.CalendarManager
 import fr.antinote.antinote_app.pigeon_posts.NativeCalendarManager
+import fr.antinote.antinote_app.pigeon_posts.NativeCalendarManagerRegistrar
 import fr.antinote.antinote_app.pigeon_posts.NativeLoginManager
+import fr.antinote.antinote_app.pigeon_posts.NativeLoginManagerRegistrar
 import fr.antinote.antinote_app.pigeon_posts.NativeSessionManager
+import fr.antinote.antinote_app.pigeon_posts.NativeSessionManagerRegistrar
 import fr.antinote.antinote_app.session.SessionManager
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -20,16 +23,25 @@ class MainActivity : GroupedFlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         sessionManager =
-            SessionManager(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
-        NativeLoginManager.setUp(
-            flutterEngine.dartExecutor.binaryMessenger,
-            LoginManager(applicationContext, this)
+            SessionManager(applicationContext, flutterEngine)
+        NativeLoginManagerRegistrar().register(
+            LoginManager(applicationContext, this), flutterEngine
         )
-        NativeSessionManager.setUp(flutterEngine.dartExecutor.binaryMessenger, sessionManager)
-        NativeCalendarManager.setUp(
-            flutterEngine.dartExecutor.binaryMessenger,
-            CalendarManager(applicationContext)
+//        NativeLoginManager.setUp(
+//            flutterEngine.dartExecutor.binaryMessenger,
+//        )
+        NativeSessionManagerRegistrar().register(
+            sessionManager, flutterEngine
         )
+//        NativeSessionManager.setUp(flutterEngine.dartExecutor.binaryMessenger, sessionManager)
+        NativeCalendarManagerRegistrar().register(
+            CalendarManager(applicationContext),
+            flutterEngine
+        )
+//        NativeCalendarManager.setUp(
+//            flutterEngine.dartExecutor.binaryMessenger,
+//            CalendarManager(applicationContext)
+//        )
 
         // Is in debug mode
         if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {

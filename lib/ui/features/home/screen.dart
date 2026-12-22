@@ -52,11 +52,7 @@ class _HomeScreenState extends State<HomeScreen>
             await reload();
           },
         ),
-        notificationPredicate: (notification) {
-          return !(curLoadingIndicator?.currentState?.isSpringingBack ??
-                  false) &&
-              defaultScrollNotificationPredicate(notification);
-        },
+        notificationPredicate: appBarNotificationPredicate,
         actions: [
           IconButton(
             icon: const Icon(HugeIconsSolid.settings02),
