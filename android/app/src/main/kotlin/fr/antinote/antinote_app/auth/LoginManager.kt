@@ -76,9 +76,7 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
     val dekStore: MutableMap<String, SecretKey> = ConcurrentHashMap()
 
     suspend fun encryptCredentials(
-        uid: String,
-        data: Any,
-        oldCredentials: EncryptedCredentials?
+        uid: String, data: Any, oldCredentials: EncryptedCredentials?
     ): EncryptedCredentials? {
         var dek = dekStore[uid]
         val hadDek = dek != null && oldCredentials != null
@@ -126,8 +124,7 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
     }
 
     suspend fun decryptCredentials(
-        uid: String,
-        credentials: EncryptedCredentials
+        uid: String, credentials: EncryptedCredentials
     ): Any? {
         val hwKey = getOrCreateSecretKey(accountKeyAlias(uid))
         val hwCipher = Cipher.getInstance(
@@ -135,8 +132,7 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
         )
         hwCipher.init(
             Cipher.DECRYPT_MODE, hwKey, GCMParameterSpec(
-                128,
-                credentials.dekIv.toByteArray()
+                128, credentials.dekIv.toByteArray()
             )
         )
 
@@ -151,9 +147,7 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
 
         val dataCipher = Cipher.getInstance(CIPHER)
         dataCipher.init(
-            Cipher.DECRYPT_MODE,
-            dek,
-            GCMParameterSpec(128, credentials.credentialIv.toByteArray())
+            Cipher.DECRYPT_MODE, dek, GCMParameterSpec(128, credentials.credentialIv.toByteArray())
         )
 
         return Any.parseFrom(dataCipher.doFinal(credentials.credentialData.toByteArray()))
@@ -180,17 +174,14 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
                 val executor = ContextCompat.getMainExecutor(context)
 
                 val prompt = BiometricPrompt(
-                    activity,
-                    executor,
-                    object : BiometricPrompt.AuthenticationCallback() {
+                    activity, executor, object : BiometricPrompt.AuthenticationCallback() {
                         override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                             if (continuation.isActive) continuation.resume(true) { _, _, _ ->
                             }
                         }
 
                         override fun onAuthenticationError(
-                            errorCode: Int,
-                            errString: CharSequence
+                            errorCode: Int, errString: CharSequence
                         ) {
                             if (continuation.isActive) continuation.resume(false) { _, _, _ ->
                             }
@@ -216,13 +207,11 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
         }
 
         val keyGenerator = KeyGenerator.getInstance(
-            KeyProperties.KEY_ALGORITHM_AES,
-            "AndroidKeyStore"
+            KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore"
         )
 
         val builder = KeyGenParameterSpec.Builder(
-            alias,
-            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+            alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
         ).apply {
             setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
@@ -231,8 +220,7 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 setUserAuthenticationParameters(
-                    0,
-                    KeyProperties.AUTH_BIOMETRIC_STRONG or KeyProperties.AUTH_DEVICE_CREDENTIAL
+                    0, KeyProperties.AUTH_BIOMETRIC_STRONG or KeyProperties.AUTH_DEVICE_CREDENTIAL
                 )
             }
         }
@@ -267,11 +255,9 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
         Log.i(TAG, "In total, there are ${manager.accounts.size} accounts")
         for (account in manager.getAccountsByType(context.getString(R.string.account_type))) {
             Log.d(
-                TAG,
-                "-> '${account.name}:${account.type}' (${
+                TAG, "-> '${account.name}:${account.type}' (${
                     manager.getUserData(
-                        account,
-                        KEY_UID
+                        account, KEY_UID
                     )
                 })"
             )
@@ -282,12 +268,9 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
             context.getString(R.string.account_type)
         )
         val nativeResult = manager.addAccountExplicitly(
-            nativeAccount,
-            null,
-            Bundle().apply {
+            nativeAccount, null, Bundle().apply {
                 putString(KEY_UID, account.uid)
-            }
-        )
+            })
 
         if (!nativeResult) {
             Log.e(TAG, "Account already exists...")
@@ -316,8 +299,7 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
             val resultIntent = Intent().apply {
                 putExtra(KEY_ACCOUNT_NAME, account.name)
                 putExtra(
-                    KEY_ACCOUNT_TYPE,
-                    context.getString(R.string.account_type)
+                    KEY_ACCOUNT_TYPE, context.getString(R.string.account_type)
                 )
             }
 
@@ -334,8 +316,7 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
 
         for (account in manager.getAccountsByType(context.getString(R.string.account_type))) {
             val uid = manager.getUserData(
-                account,
-                KEY_UID
+                account, KEY_UID
             )
 
             if (accountList != null && !accountList.contains(uid)) {
@@ -436,8 +417,7 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
                         }
                     } else if (hasTokenCredentials() && newAccount.storeSecurely) {
                         val newCredentials = encryptCredentials(
-                            uid, newAccount.tokenCredentials,
-                            if (oldAccount.storeSecurely) {
+                            uid, newAccount.tokenCredentials, if (oldAccount.storeSecurely) {
                                 EncryptedCredentials.parseFrom(oldAccount.tokenCredentials.value)
                             } else null
                         )
@@ -480,8 +460,7 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
     override suspend fun getAccountWithCredentials(uid: String): ByteArray? {
         val app = context.applicationContext as App
 
-        val account =
-            app.accountStore.data.first().accountsList.firstOrNull { it.uid == uid }
+        val account = app.accountStore.data.first().accountsList.firstOrNull { it.uid == uid }
 
         if (account == null) {
             Log.w(TAG, "Could not find any account with uid $uid")
@@ -497,14 +476,15 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
             return account.toByteArray()
         }
 
-        if (!account.hasTokenCredentials() || account.tokenCredentials.typeUrl != "$TYPE_PREFIX/${EncryptedCredentials::class.java.name}") {
+        if (!account.hasTokenCredentials()
+            || account.tokenCredentials.typeUrl != "$TYPE_PREFIX/${EncryptedCredentials::class.java.name}"
+        ) {
             Log.e(TAG, "Secure account $uid strangely does not contain any token credentials")
             return null
         }
 
         val decrypted = decryptCredentials(
-            uid,
-            EncryptedCredentials.parseFrom(account.tokenCredentials.value)
+            uid, EncryptedCredentials.parseFrom(account.tokenCredentials.value)
         )
 
         if (decrypted == null) {
@@ -554,55 +534,49 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
     }
 
     override suspend fun manuallySyncAccount(uid: String): Boolean {
-        val taskTypes = BackgroundTaskType.entries
+        Log.i(TAG, "Starting manual sync for account $uid...")
 
         val workRequest = OneTimeWorkRequestBuilder<BackgroundWorker>().apply {
             setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             setInputData(
                 workDataOf(
                     BackgroundWorker.KEY_DATA to BackgroundTaskRequest.Bundle.newBuilder().run {
-                        // TODO: Put a proper list of sync task types.
-                        for(taskType in taskTypes) {
+                        for (taskType in BackgroundWorker.SYNC_TASK_TYPES) {
                             addRequests(
-                                BackgroundTaskRequest.newBuilder()
-                                    .setType(taskType)
-                                    .addAccountRestriction(uid)
-                            )
+                                BackgroundTaskRequest.newBuilder().apply {
+                                    type = taskType
+                                    addAccountRestriction(uid)
+                                })
                         }
 
                         build().toByteArray()
-                    }
-                )
+                    })
             )
         }.build()
 
         val workManager = WorkManager.getInstance(context)
 
         workManager.enqueueUniqueWork(
-            FORCE_SYNC_WORK_ID + uid,
-            ExistingWorkPolicy.KEEP,
-            workRequest
+            FORCE_SYNC_WORK_ID + uid, ExistingWorkPolicy.REPLACE, workRequest
         )
 
-        val workInfo = workManager.getWorkInfoByIdFlow(workRequest.id)
-            .filterNotNull()
+        val workInfo = workManager.getWorkInfoByIdFlow(workRequest.id).filterNotNull()
             .first { it.state.isFinished }
 
-        if(workInfo.state != WorkInfo.State.SUCCEEDED) return false
+        if (workInfo.state != WorkInfo.State.SUCCEEDED) return false
 
-
-
-        var isSuccess = true
-        val result = BackgroundTaskResponse.Bundle.parseFrom(workInfo.outputData.getByteArray(uid)!!)
-        for([index, rawResp] in result.responsesMap) {
+        val result =
+            BackgroundTaskResponse.Bundle.parseFrom(workInfo.outputData.getByteArray(uid)!!)
+        for ([index, rawResp] in result.responsesMap) {
             val resp = BackgroundTaskResponse.parseFrom(rawResp)
-            Log.i(TAG, "Task ${taskTypes[index.toInt()].name} => ${resp.resultType} with ${resp.payloadOrNull}")
-            if(resp.resultType != BackgroundTaskResponse.Type.SUCCESS) {
-                isSuccess = false
-            }
+            Log.i(
+                TAG,
+                "Task ${BackgroundWorker.SYNC_TASK_TYPES[index.toInt()].name} =>"
+                        + " ${resp.resultType} with ${resp.payloadOrNull}"
+            )
         }
 
-        return isSuccess
+        return true
     }
 
     override suspend fun cancelManualSync(uid: String) {

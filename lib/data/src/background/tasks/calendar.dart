@@ -12,8 +12,7 @@ final class const CalendarTask() extends BackgroundTask<CalendarCache> {
   CalendarCache? get defaultCache => CalendarCache(enabled: false);
 
   @override
-  CalendarCache? unpack(Any base) =>
-      base.unpackInto(CalendarCache.getDefault());
+  CalendarCache? unpack(Any base) => base.unpackInto(CalendarCache.create());
 
   @override
   bool isAvailable(

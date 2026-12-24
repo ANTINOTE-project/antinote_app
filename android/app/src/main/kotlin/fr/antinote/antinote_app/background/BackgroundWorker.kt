@@ -28,6 +28,7 @@ import fr.antinote.antinote_app.pigeon_posts.NativeSessionManagerRegistrar
 import fr.antinote.antinote_app.pigeon_posts.TaskMessageType
 import fr.antinote.antinote_app.proto.BackgroundTaskRequest
 import fr.antinote.antinote_app.proto.BackgroundTaskResponse
+import fr.antinote.antinote_app.proto.BackgroundTaskType
 import fr.antinote.antinote_app.session.SessionManager
 import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngineGroup
@@ -38,7 +39,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class BackgroundWorker(appContext: Context, workerParams: WorkerParameters) :
     CoroutineWorker(appContext, workerParams) {
@@ -46,10 +51,20 @@ class BackgroundWorker(appContext: Context, workerParams: WorkerParameters) :
         const val TAG = "SyncAdapter"
         const val BACKGROUND_TASK_CHANNEL_ID = "fr.antinote.app.background"
 
+        val SYNC_TASK_TYPES = arrayOf(
+            BackgroundTaskType.SYNC_CALENDAR,
+            BackgroundTaskType.SYNC_DM_NOTIFICATIONS,
+            BackgroundTaskType.SYNC_GRADE_NOTIFICATIONS,
+            BackgroundTaskType.SYNC_HOMEWORK_NOTIFICATIONS,
+            BackgroundTaskType.SYNC_MENU_NOTIFICATIONS,
+            BackgroundTaskType.SYNC_NEWS_NOTIFICATIONS,
+            BackgroundTaskType.SYNC_TIMETABLE_NOTIFICATIONS
+        )
+
         const val KEY_DATA = "d"
     }
 
-    val mainScope: CoroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    lateinit var mainScope: CoroutineScope
 
     val res: MutableMap<String, MutableMap<Long, CompletableDeferred<ByteArray>>> = mutableMapOf()
 
@@ -67,8 +82,8 @@ class BackgroundWorker(appContext: Context, workerParams: WorkerParameters) :
         override fun taskFinished(accountUid: String, index: Long, response: ByteArray) {
             // The method could get called even before runTasks returns, we don't know if the map is
             // properly built...
-            if(!res.containsKey(accountUid)) res[accountUid] = mutableMapOf()
-            if(!res[accountUid]!!.containsKey(index)) {
+            if (!res.containsKey(accountUid)) res[accountUid] = mutableMapOf()
+            if (!res[accountUid]!!.containsKey(index)) {
                 res[accountUid]!![index] = CompletableDeferred(response)
             } else {
                 res[accountUid]!![index]!!.complete(response)
@@ -91,14 +106,20 @@ class BackgroundWorker(appContext: Context, workerParams: WorkerParameters) :
             }
             if (app.backgroundEngine != null) {
                 app.backgroundEngineLock =
-                    CompletableDeferred(mainScope.launch { destroyEngine() })
+                    withContext(Dispatchers.Main) { async { destroyEngine() } }
                 app.backgroundEngineLock!!.await()
             }
         }
     }
 
     override suspend fun doWork(): Result {
+        mainScope = CoroutineScope(
+            SupervisorJob(currentCoroutineContext().job) + Dispatchers.Main
+        )
+
         val rawReqs = inputData.getByteArray(KEY_DATA)
+        val app = (applicationContext as App)
+        var clientId: Long? = null
 
         try {
             val reqs = BackgroundTaskRequest.Bundle.parseFrom(rawReqs)
@@ -108,26 +129,29 @@ class BackgroundWorker(appContext: Context, workerParams: WorkerParameters) :
                 return Result.success()
             }
 
-            val app = (applicationContext as App)
+            Log.i(TAG, "Executing ${reqs.requestsCount} requests for background tasks...")
+
             val client = createClient() ?: return Result.retry()
+            clientId = client
             val manager = BackgroundManagerRegistrar().getInstance(app.backgroundEngine!!)!!
 
 
-            val scheduled = manager.runTasks(mapOf(*reqs.requestsList.mapIndexed { index, request -> index.toLong() to request.toByteArray() }
+            val scheduled =
+                manager.runTasks(mapOf(*reqs.requestsList.mapIndexed { index, request -> index.toLong() to request.toByteArray() }
                     .toTypedArray()), client)
 
-            for(workingAccountUid in scheduled.keys) {
+            for (workingAccountUid in scheduled.keys) {
                 res[workingAccountUid] = res[workingAccountUid] ?: mutableMapOf()
-                for(index in scheduled[workingAccountUid]!!) {
-                    res[workingAccountUid]!!.computeIfAbsent(index,) { CompletableDeferred() }
+                for (index in scheduled[workingAccountUid]!!) {
+                    res[workingAccountUid]!!.computeIfAbsent(index) { CompletableDeferred() }
                 }
             }
 
             val outputData = Data.Builder()
 
-            for(accUid in res.keys) {
+            for (accUid in res.keys) {
                 val bundleBuilder = BackgroundTaskResponse.Bundle.newBuilder()
-                for(index in res[accUid]!!.keys) {
+                for (index in res[accUid]!!.keys) {
                     val output = res[accUid]!![index]!!.await()
                     bundleBuilder.putResponses(index, output.toByteString())
                 }
@@ -140,6 +164,16 @@ class BackgroundWorker(appContext: Context, workerParams: WorkerParameters) :
         } catch (e: InvalidProtocolBufferException) {
             Log.e(TAG, "Failed to decode protobuf for background tasks.", e)
             return Result.failure()
+        } finally {
+            if (clientId != null) {
+                if (app.backgroundEngineLock?.isActive ?: false) {
+                    app.backgroundEngineLock?.join()
+                }
+                if (app.backgroundEngine != null) {
+                    BackgroundManagerRegistrar().getInstance(app.backgroundEngine!!)!!
+                        .unregisterClient(clientId)
+                }
+            }
         }
     }
 
@@ -152,15 +186,18 @@ class BackgroundWorker(appContext: Context, workerParams: WorkerParameters) :
 
         if (app.backgroundEngine == null) {
             app.backgroundEngineLock =
-                CompletableDeferred(mainScope.launch { createEngine() })
+                mainScope.async { createEngine() }
             app.backgroundEngineLock!!.await()
+            Log.i(TAG, "Created background runner engine!")
         }
 
+        Log.i(TAG, "Registering client to background runner...")
         val client =
             BackgroundManagerRegistrar().getInstance(app.backgroundEngine!!)!!.registerClient()
         NativeBackgroundClientRegistrar().register(
             Manager(), app.backgroundEngine!!, client.toString()
         )
+        Log.i(TAG, "Created client with ID $client!")
 
         return client
     }
@@ -178,19 +215,20 @@ class BackgroundWorker(appContext: Context, workerParams: WorkerParameters) :
             flutterLoader.findAppBundlePath(), "backgroundMain"
         )
 
-        val options = FlutterEngineGroup.Options(applicationContext).run {
-            setAutomaticallyRegisterPlugins(false)
-            setDartEntrypoint(entrypoint)
+        val options = FlutterEngineGroup.Options(applicationContext).apply {
+            automaticallyRegisterPlugins = false
+            dartEntrypoint = entrypoint
         }
 
         val backgroundManager = Manager()
 
+        Log.i(TAG, "Starting background engine and waiting for ready signal...")
         app.backgroundEngine = app.engineGroup.createAndRunEngine(options).apply {
             plugins.add(SharedPreferencesPlugin())
             plugins.add(PermissionHandlerPlugin())
             plugins.add(FlutterLocalNotificationsPlugin())
 
-            val calendarManager = CalendarManager(applicationContext);
+            val calendarManager = CalendarManager(applicationContext)
             val sessionManager = SessionManager(applicationContext, this)
             val loginManager = LoginManager(applicationContext, null)
 
@@ -214,13 +252,14 @@ class BackgroundWorker(appContext: Context, workerParams: WorkerParameters) :
                     )
                     NativeLoginManagerRegistrar().unregister(loginManager, binding)
                     NativeSessionManagerRegistrar().unregister(sessionManager, binding)
-                    NativeBackgroundClientRegistrar().unregister(backgroundManager, binding, "0")
+                    NativeBackgroundClientRegistrar().unregister(backgroundManager, binding, "-1")
                 }
 
             })
         }
 
         backgroundManager.readySignal.await()
+        Log.i(TAG, "Background engine is ready!")
         return
     }
 
@@ -228,13 +267,13 @@ class BackgroundWorker(appContext: Context, workerParams: WorkerParameters) :
         val app = (applicationContext as App)
 
         app.backgroundEngine?.destroy()
-        app.backgroundEngine = null;
+        app.backgroundEngine = null
     }
 
     override suspend fun getForegroundInfo(): ForegroundInfo {
         NotificationManagerCompat.from(applicationContext).createNotificationChannel(
             NotificationChannelCompat.Builder(
-                BACKGROUND_TASK_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_MIN
+                BACKGROUND_TASK_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT
             ).build()
         )
 

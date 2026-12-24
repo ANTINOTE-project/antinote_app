@@ -223,6 +223,20 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                           if (mounted) setState(() {});
                         }
 
+                        Future<void> Function(bool value)? makeToggle(
+                          BackgroundTaskType type,
+                        ) {
+                          if (syncing) return null;
+
+                          if (!BackgroundTask.tasks.any(
+                            (task) => task.type == type,
+                          )) {
+                            return null;
+                          }
+
+                          return (value) => toggle(type, value);
+                        }
+
                         return ListWidget.list(
                           items: [
                             .new(
@@ -239,9 +253,9 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                                       )
                                       ?.enabled ??
                                   false,
-                              onSwitchChanged: (value) => syncing
-                                  ? null
-                                  : toggle(.SYNC_NEWS_NOTIFICATIONS, value),
+                              onSwitchChanged: makeToggle(
+                                .SYNC_NEWS_NOTIFICATIONS,
+                              ),
                             ),
                             .new(
                               title: Text(context.l10n.discussionSync),
@@ -256,10 +270,11 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                                             .instance
                                             .getCache,
                                       )
-                                      ?.enabled,
-                              onSwitchChanged: (value) => syncing
-                                  ? null
-                                  : toggle(.SYNC_DM_NOTIFICATIONS, value),
+                                      ?.enabled ??
+                                  false,
+                              onSwitchChanged: makeToggle(
+                                .SYNC_DM_NOTIFICATIONS,
+                              ),
                             ),
                             .new(
                               title: Text(context.l10n.homeworkSync),
@@ -272,10 +287,11 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                                             .instance
                                             .getCache,
                                       )
-                                      ?.enabled,
-                              onSwitchChanged: (value) => syncing
-                                  ? null
-                                  : toggle(.SYNC_HOMEWORK_NOTIFICATIONS, value),
+                                      ?.enabled ??
+                                  false,
+                              onSwitchChanged: makeToggle(
+                                .SYNC_HOMEWORK_NOTIFICATIONS,
+                              ),
                             ),
                             .new(
                               title: Text(context.l10n.gradeSync),
@@ -289,13 +305,11 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                                             .instance
                                             .getCache,
                                       )
-                                      ?.enabled,
-                              onSwitchChanged: syncing
-                                  ? null
-                                  : (value) => toggle(
-                                      .SYNC_GRADE_NOTIFICATIONS,
-                                      value,
-                                    ),
+                                      ?.enabled ??
+                                  false,
+                              onSwitchChanged: makeToggle(
+                                BackgroundTaskType.SYNC_GRADE_NOTIFICATIONS,
+                              ),
                             ),
                             .new(
                               title: Text(context.l10n.menuSync),
@@ -309,11 +323,11 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                                             .instance
                                             .getCache,
                                       )
-                                      ?.enabled,
-                              onSwitchChanged: syncing
-                                  ? null
-                                  : (value) =>
-                                        toggle(.SYNC_MENU_NOTIFICATIONS, value),
+                                      ?.enabled ??
+                                  false,
+                              onSwitchChanged: makeToggle(
+                                BackgroundTaskType.SYNC_MENU_NOTIFICATIONS,
+                              ),
                             ),
                           ],
                         );

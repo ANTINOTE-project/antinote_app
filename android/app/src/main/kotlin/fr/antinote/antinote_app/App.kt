@@ -16,6 +16,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineGroup
 import io.flutter.embedding.engine.FlutterEngineGroupCache
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Deferred
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -63,7 +64,7 @@ class App : Application(), Configuration.Provider {
     // holder. When the engine exists and the lock isn't held, it means clients can try to register
     // and the BackgroundManager is defined.
     var backgroundEngine: FlutterEngine? = null
-    var backgroundEngineLock: CompletableDeferred<Unit>? = null
+    var backgroundEngineLock: Deferred<Unit>? = null
 
     override fun onCreate() {
         super.onCreate()

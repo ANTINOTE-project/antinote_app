@@ -48,7 +48,8 @@ protobuf {
 @Suppress("DEPRECATION")
 android {
     namespace = "fr.antinote.antinote_app"
-    compileSdk = 37 /*flutter.compileSdkVersion*/
+    compileSdk = 37 // flutter.compileSdkVersion
+    compileSdkMinor = 1
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

@@ -1,4 +1,6 @@
 generate-code:
+	flutter pub get
+
 	sh proto/run.sh
 	sh pigeons/run.sh
 

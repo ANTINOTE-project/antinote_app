@@ -55,7 +55,7 @@ Future<void> backgroundEntrypoint() async {
   await BackgroundRequestManager().initialize();
 }
 
-final NativeCalendarManager _calendarManager = .new();
+final NativeCalendarManager _calendarManager = .createWithNativeInteropApi();
 // final FlutterLocalNotificationsPlugin _notificationPlugin = .new();
 
 Future<BackgroundTaskResponse_Type?> checkPermission(
@@ -157,7 +157,10 @@ final class BackgroundRequestManager extends BackgroundManager {
     return true;
   }
 
-  final Map<String, Queue<({int index, BackgroundTaskRequest request})>>
+  final Map<
+    String,
+    Queue<({int index, int client, BackgroundTaskRequest request})>
+  >
   remainingTasks = {};
   final Set<String> activeRunners = {};
 
@@ -176,6 +179,11 @@ final class BackgroundRequestManager extends BackgroundManager {
         'Tried to run background tasks but the manager is not initialized.',
       );
     }
+
+    assert(
+      registeredClients.contains(client),
+      'Unregistered client requested for tasks to be done...',
+    );
 
     final accounts = await registry.storage.listAccounts();
     final tr = <String, List<int>>{};
@@ -197,10 +205,6 @@ final class BackgroundRequestManager extends BackgroundManager {
             (acc) => acc.uid == candidateAccount,
           );
 
-          for (final acc in curAccounts) {
-            tr[acc.uid] = (tr[acc.uid] ?? []) + [i];
-          }
-
           if (acc == null) {
             logger.warning(
               'Tried to run task for an account that does not exist:'
@@ -209,6 +213,7 @@ final class BackgroundRequestManager extends BackgroundManager {
 
             await _notifyTaskFinished(
               candidateAccount,
+              client,
               i,
               BackgroundTask.failureResponseBuffer,
             );
@@ -216,19 +221,21 @@ final class BackgroundRequestManager extends BackgroundManager {
             continue;
           }
 
+          tr[acc.uid] = (tr[acc.uid] ?? []) + [i];
           curAccounts.add(acc);
         }
       }
 
-      final localRunner = BackgroundTask.tasks.firstWhereOrNull(
+      final hasLocalRunner = BackgroundTask.tasks.any(
         (localRunner) => localRunner.type == req.type,
       );
-      if (localRunner == null) {
+      if (!hasLocalRunner) {
         logger.warning('Tried to run unimplemented task ${req.type}.');
 
         for (final acc in curAccounts) {
           await _notifyTaskFinished(
             acc.uid,
+            client,
             i,
             BackgroundTask.failureResponseBuffer,
           );
@@ -238,26 +245,44 @@ final class BackgroundRequestManager extends BackgroundManager {
       }
 
       for (final acc in curAccounts) {
-        (remainingTasks[acc.uid] ??= Queue()).add((index: i, request: req));
+        (remainingTasks[acc.uid] ??= Queue()).add((
+          index: i,
+          client: client,
+          request: req,
+        ));
         if (activeRunners.add(acc.uid)) {
           unawaited(taskRunner(acc));
         }
       }
     }
 
+    logger.info('Scheduled the following: $tr');
+
     return tr;
   }
 
   Future<void> _notifyTaskFinished(
     String accountUid,
+    int clientId,
     int index,
     Uint8List response,
   ) async {
+    if (!registeredClients.contains(clientId)) {
+      logger.info(
+        'Client $clientId scheduled a task but was unregistered by the time it'
+        ' was finished...',
+      );
+      return;
+    }
+
     try {
-      await baseClient.taskFinished(accountUid, index, response);
+      await NativeBackgroundClient.createWithNativeInteropApi(
+        messageChannelSuffix: clientId.toString(),
+      ).taskFinished(accountUid, index, response);
     } catch (e, st) {
       debugPrintStack(
-        label: 'Failed to send task finished message for $accountUid: $e',
+        label:
+            'Failed to send task finished message for $accountUid to client $clientId: $e',
         stackTrace: st,
       );
     }
@@ -266,8 +291,12 @@ final class BackgroundRequestManager extends BackgroundManager {
   Future<void> taskRunner(AntinoteAccount account) async {
     try {
       while (remainingTasks[account.uid]?.isNotEmpty ?? false) {
-        final (index: i, request: req) = remainingTasks[account.uid]!
-            .removeFirst();
+        final (index: i, client: client, request: req) =
+            remainingTasks[account.uid]!.removeFirst();
+
+        logger.info(
+          'Starting executing task $i/${account.uid} for $client: ${req.type}',
+        );
 
         final timeoutCompleter = Completer<void>();
 
@@ -275,7 +304,7 @@ final class BackgroundRequestManager extends BackgroundManager {
           final newAccount = await registry.storage.getAccount(account.uid);
           if (newAccount == null) {
             throw ConcurrentModificationError(
-              'Account got deleted while a background was being ran.',
+              'Account got deleted while a background task was being ran.',
             );
           }
           account = newAccount;
@@ -299,7 +328,8 @@ final class BackgroundRequestManager extends BackgroundManager {
           }
           final wrapper = registry.specificSession(account.uid)!;
 
-          final cache = account.taskData[req.type.value]?.cache;
+          final data = account.taskData[req.type.value];
+          final cache = data == null ? null : localRunner.getCache(data);
 
           final isAvailable = await wrapper.runTask(
             callback: (session) =>
@@ -308,7 +338,9 @@ final class BackgroundRequestManager extends BackgroundManager {
             options: registry.settings.sessionOptions,
           );
           if (!isAvailable) {
-            throw Exception('The task is unavailable for this account.');
+            throw Exception(
+              'The task ${req.type} is unavailable for this account.',
+            );
           }
 
           final baseRun = localRunner.run(
@@ -321,8 +353,12 @@ final class BackgroundRequestManager extends BackgroundManager {
             ),
           );
 
+          final Duration timeout = req.hasPerAccountTimeRestriction()
+              ? req.perAccountTimeRestriction.toDart()
+              : const .new(minutes: 3);
+
           final result = await baseRun.timeout(
-            req.perAccountTimeRestriction.toDart(),
+            timeout,
             onTimeout: () async {
               if (!timeoutCompleter.isCompleted) {
                 timeoutCompleter.complete();
@@ -350,7 +386,14 @@ final class BackgroundRequestManager extends BackgroundManager {
             timeoutCompleter.complete();
           }
 
-          await _notifyTaskFinished(account.uid, i, result.writeToBuffer());
+          logger.info('Task $i/${account.uid} (${req.type}) finished: $result');
+
+          await _notifyTaskFinished(
+            account.uid,
+            client,
+            i,
+            result.writeToBuffer(),
+          );
         } catch (e, st) {
           if (!timeoutCompleter.isCompleted) timeoutCompleter.complete();
 
@@ -365,6 +408,7 @@ final class BackgroundRequestManager extends BackgroundManager {
 
             await _notifyTaskFinished(
               account.uid,
+              client,
               i,
               BackgroundTask.noopResponseBuffer,
             );
@@ -379,6 +423,7 @@ final class BackgroundRequestManager extends BackgroundManager {
 
           await _notifyTaskFinished(
             account.uid,
+            client,
             i,
             BackgroundTask.failureResponseBuffer,
           );

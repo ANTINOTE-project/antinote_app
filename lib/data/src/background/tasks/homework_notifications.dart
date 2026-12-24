@@ -13,8 +13,7 @@ final class const HomeworkNotificationsTask()
   HomeworkCache? get defaultCache => .new(enabled: false);
 
   @override
-  HomeworkCache? unpack(Any base) =>
-      base.unpackInto(HomeworkCache.getDefault());
+  HomeworkCache? unpack(Any base) => base.unpackInto(HomeworkCache.create());
 
   @override
   bool isAvailable(
