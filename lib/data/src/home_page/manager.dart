@@ -444,6 +444,40 @@ final class const HomeworkHomePageRequest({
   }
 }
 
+final class const GradesHomePageRequest() extends HomePageRequest {
+  @override
+  bool checkIfAvailable(RemoteSession session) =>
+      session.user.hasAccessToTab(LatestGradesPageAccessor.pageId);
+
+  @override
+  List<HomePageModuleRequest>? listModules(RemoteSession session) => null;
+
+  @override
+  Future<void> requestDirectly(
+    RemoteSession session,
+    HomePageCache cache,
+  ) async {
+    final periodData = session.rootResource.tabsForPeriods.firstWhereOrNull(
+      (element) => element.location == LatestGradesPageAccessor.pageId,
+    );
+    final period = session.instance.periods.firstWhere(
+      (element) => element.id == periodData?.defaultPeriod?.id,
+      orElse: () => session.instance.defaultPeriod(cache.anchorTime),
+    );
+
+    await session.ensurePage(LatestGradesPageAccessor.pageId);
+    final page = await session.access(
+      LatestGradesPageAccessor(period: period),
+    );
+
+    cache.latestGrades = page.exams;
+  }
+
+  @override
+  HomePageRequest? merge(RemoteSession session, HomePageRequest other) =>
+      other is GradesHomePageRequest ? this : null;
+}
+
 typedef _SchedulesEntry = ({
   List<Event> events,
   List<Block> blocks,
@@ -466,6 +500,7 @@ final class HomePageCache {
   final Map<Date, _SchedulesEntry> _daySchedules = {};
   final Map<Date, Menu?> _dayMenus = {};
   final Map<Date, List<Homework>> _dayHomeworks = {};
+  List<Exam>? latestGrades;
 
   /// Ensures at least events for the day and the app states are loaded.
   bool hasDayBaseSchedules(Date day) => _daySchedules.containsKey(day);
@@ -556,6 +591,7 @@ final class HomePageCache {
     _daySchedules.addAll(other._daySchedules);
     _dayMenus.addAll(other._dayMenus);
     _dayHomeworks.addAll(other._dayHomeworks);
+    latestGrades = other.latestGrades ?? latestGrades;
   }
 }
 

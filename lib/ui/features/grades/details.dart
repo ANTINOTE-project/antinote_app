@@ -61,13 +61,13 @@ class _DetailsScreen extends StatelessWidget {
                   TextIcon.sliver(label: context.l10n.detailsAllExams),
 
                   SliverPrototypeExtentList(
-                    prototypeItem: _ExamWidget.prototype,
+                    prototypeItem: ExamWidget.prototype,
 
                     delegate: SliverChildBuilderDelegate(
                       childCount: orderedExams.length,
 
                       (context, index) {
-                        return _ExamWidget(exam: orderedExams[index]);
+                        return ExamWidget(exam: orderedExams[index]);
                       },
                     ),
                   ),

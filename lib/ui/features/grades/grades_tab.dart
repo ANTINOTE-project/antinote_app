@@ -515,10 +515,10 @@ class _ServicesGrades extends StatelessWidget {
                 padding: const .symmetric(horizontal: 12),
 
                 sliver: SliverPrototypeExtentList(
-                  prototypeItem: _ExamWidget.prototype,
+                  prototypeItem: ExamWidget.prototype,
 
                   delegate: SliverChildBuilderDelegate(
-                    (context, index) => _ExamWidget(exam: entry.value[index]),
+                    (context, index) => ExamWidget(exam: entry.value[index]),
                     childCount: entry.value.length,
                   ),
                 ),
@@ -612,12 +612,9 @@ class _ServiceHeader extends StatelessWidget {
   }
 }
 
-class _ExamWidget extends StatelessWidget {
-  final Exam? exam;
-
-  const _ExamWidget({required this.exam});
-
-  static const prototype = _ExamWidget(exam: null);
+class const ExamWidget({super.key, required final Exam? exam})
+    extends StatelessWidget {
+  static const prototype = ExamWidget(exam: null);
 
   @override
   Widget build(BuildContext context) {

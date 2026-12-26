@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:antinote_api/antinote_api.dart';
 import 'package:antinote_app/data/src/home_page/manager.dart';
 import 'package:antinote_app/data/src/home_page/widget/parameters.dart';
+import 'package:antinote_app/ui/features/home/widgets/grades.dart';
 import 'package:antinote_app/ui/features/home/widgets/homework.dart';
 import 'package:antinote_app/ui/features/home/widgets/menu.dart';
 import 'package:antinote_app/ui/features/home/widgets/timetable/day.dart';
@@ -12,6 +13,7 @@ import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 
+part 'grades.dart';
 part 'homework/list.dart';
 part 'menu.dart';
 part 'timetable/day.dart';

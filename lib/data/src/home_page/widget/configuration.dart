@@ -6,6 +6,7 @@ import 'package:antinote_app/data/src/home_page/widget/widget.dart';
 import 'package:antinote_app/ui/l10n/app_localizations.dart';
 
 const descriptors = <WidgetDescriptor>[
+  GradesWidget(),
   MenuWidget(),
   HomeworkListWidget(),
   TimetableDayWidget(),
@@ -15,6 +16,7 @@ const defaultDescriptors = <WidgetDescriptor>[
   TimetableDayWidget(),
   HomeworkListWidget(),
   MenuWidget(),
+  GradesWidget(),
 ];
 
 List<HomePageConfiguration> createDefaultConfigurations(
