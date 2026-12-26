@@ -7,16 +7,20 @@ class SubtitleAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.subtitle,
     this.titleStyle,
+    this.bottom,
   });
 
   final String title;
   final String? subtitle;
   final TextStyle? titleStyle;
 
-  static const _height = 72.0;
+  final PreferredSizeWidget? bottom;
+
+  static const _height = 128.0;
 
   @override
-  Size get preferredSize => const .fromHeight(_height);
+  Size get preferredSize =>
+      bottom == null ? const .fromHeight(72.0) : const .fromHeight(_height);
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +51,7 @@ class SubtitleAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
         ],
       ),
+      bottom: bottom,
     );
   }
 }

@@ -112,143 +112,131 @@ class _UrlLoginScreenState extends State<UrlLoginScreen> {
       appBar: SubtitleAppBar(
         title: context.l10n.loginUrl,
         subtitle: context.l10n.loginUrlSubtitle,
+        bottom: PreferredSize(
+          preferredSize: const .fromHeight(64),
+          child: Padding(
+            padding: const .only(bottom: 8, left: 8, right: 8),
+            child: FieldWidget(
+              controller: _controller,
+              hintText: context.l10n.loginUrlHint,
+              leading: const Icon(HugeIconsSolid.link04),
+              onChanged: (_) => _onQueryChanged(),
+            ),
+          ),
+        ),
       ),
 
       body: Padding(
         padding: const .symmetric(horizontal: 12),
 
-        child: Column(
-          crossAxisAlignment: .start,
+        child: CustomScrollView(
+          physics: const ClampingScrollPhysics(),
 
-          children: [
-            Padding(
-              padding: const .only(bottom: 12),
+          slivers: [
+            FutureBuilder(
+              future: lastApplicableParameters?.future,
 
-              // TODO: Make it so it doesn't overflow
-              child: FieldWidget(
-                controller: _controller,
-                hintText: context.l10n.loginUrlHint,
-                leading: const Icon(HugeIconsSolid.link04),
-                onChanged: (_) => _onQueryChanged(),
-              ),
-            ),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == .none) {
+                  return const SliverToBoxAdapter(child: SizedBox.shrink());
+                }
 
-            Expanded(
-              child: CustomScrollView(
-                physics: const ClampingScrollPhysics(),
+                if (snapshot.connectionState != .done) {
+                  return const SliverFillRemaining(child: LoadingWidget());
+                }
 
-                slivers: [
-                  FutureBuilder(
-                    future: lastApplicableParameters?.future,
+                if (!snapshot.hasData) {
+                  return SliverFillRemaining(
+                    child: Center(child: Text(context.l10n.couldNotLoad)),
+                  );
+                }
 
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == .none) {
-                        return const SliverToBoxAdapter(
-                          child: SizedBox.shrink(),
-                        );
-                      }
+                final instance = snapshot.requireData!;
 
-                      if (snapshot.connectionState != .done) {
-                        return const SliverFillRemaining(
-                          child: LoadingWidget(),
-                        );
-                      }
+                return SliverToBoxAdapter(
+                  child: Column(
+                    spacing: 8,
 
-                      if (!snapshot.hasData) {
-                        return SliverFillRemaining(
-                          child: Center(child: Text(context.l10n.couldNotLoad)),
-                        );
-                      }
+                    children: [
+                      ListWidget.list(
+                        physics: const NeverScrollableScrollPhysics(),
+                        shrinkWrap: true,
+                        isSliver: false,
 
-                      final instance = snapshot.requireData!;
-
-                      return SliverToBoxAdapter(
-                        child: Column(
-                          spacing: 8,
-
-                          children: [
-                            ListWidget.list(
-                              physics: const NeverScrollableScrollPhysics(),
-                              shrinkWrap: true,
-                              isSliver: false,
-
-                              items: [
-                                .new(
-                                  title: Text(context.l10n.instanceName),
-                                  subtitle: Text(
-                                    context.l10n.instanceNameValue(
-                                      instance.establishmentName,
-                                      instance.loginEstablishmentName,
-                                    ),
-                                  ),
-                                ),
-                                .new(
-                                  title: Text(context.l10n.remoteVersion),
-                                  subtitle: Text(instance.version.toString()),
-                                ),
-                                .new(
-                                  title: Text(context.l10n.remoteYear),
-                                  subtitle: Text(
-                                    context.l10n.remoteYearSubtitle(
-                                      instance.firstDate,
-                                      instance.lastDate,
-                                    ),
-                                  ),
-                                ),
-                                .new(
-                                  title: Text(context.l10n.remotePeriods),
-                                  subtitle: Text(
-                                    instance.periods
-                                        .map(
-                                          (e) =>
-                                              '- ${e.name} (${e.startDate} → ${e.endDate})',
-                                        )
-                                        .join('\n'),
-                                  ),
-                                ),
-                              ],
+                        items: [
+                          .new(
+                            title: Text(context.l10n.instanceName),
+                            subtitle: Text(
+                              context.l10n.instanceNameValue(
+                                instance.establishmentName,
+                                instance.loginEstablishmentName,
+                              ),
                             ),
-
-                            ButtonWidget(
-                              onPressed: () async {
-                                try {
-                                  final parameters =
-                                      await MobileInstanceParameters.fetch(
-                                        instanceUrl!,
-                                      );
-
-                                  if (!context.mounted) return;
-
-                                  final result = await showCasModal(
-                                    context,
-                                    parameters: parameters!,
-                                    accountType: widget.accountType,
-                                  );
-
-                                  if (result != null && context.mounted) {
-                                    Navigator.pop(context, result);
-                                  }
-                                } catch (e, st) {
-                                  logger.severe(
-                                    'Error during fetch of parameters',
-                                    e,
-                                    st,
-                                  );
-                                }
-                              },
-
-                              label: context.l10n.loginButton,
+                          ),
+                          .new(
+                            title: Text(context.l10n.remoteVersion),
+                            subtitle: Text(instance.version.toString()),
+                          ),
+                          .new(
+                            title: Text(context.l10n.remoteYear),
+                            subtitle: Text(
+                              context.l10n.remoteYearSubtitle(
+                                instance.firstDate,
+                                instance.lastDate,
+                              ),
                             ),
-                          ],
-                        ),
-                      );
-                    },
+                          ),
+                          .new(
+                            title: Text(context.l10n.remotePeriods),
+                            subtitle: Text(
+                              instance.periods
+                                  .map(
+                                    (e) =>
+                                        '- ${e.name} (${e.startDate} → ${e.endDate})',
+                                  )
+                                  .join('\n'),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      ButtonWidget(
+                        onPressed: () async {
+                          try {
+                            final parameters =
+                                await MobileInstanceParameters.fetch(
+                                  instanceUrl!,
+                                );
+
+                            if (!context.mounted) return;
+
+                            final result = await showCasModal(
+                              context,
+                              parameters: parameters!,
+                              accountType: widget.accountType,
+                            );
+
+                            if (result != null && context.mounted) {
+                              Navigator.pop(context, result);
+                            }
+                          } catch (e, st) {
+                            logger.severe(
+                              'Error during fetch of parameters',
+                              e,
+                              st,
+                            );
+                          }
+                        },
+
+                        label: context.l10n.loginButton,
+                      ),
+                    ],
                   ),
-
-                  const BottomPadding(padding: 16),
-                ],
-              ),
+                );
+              },
             ),
+
+            const BottomPadding(padding: 16),
           ],
         ),
       ),

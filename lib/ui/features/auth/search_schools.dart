@@ -55,6 +55,8 @@ class _SearchSchoolsScreenState extends State<SearchSchoolsScreen> {
   Future<void> _geolocateInstances() async {
     final instances = await findNearbyInstances(widget.lat, widget.long);
 
+    if (!mounted) return;
+
     setState(() {
       _filteredInstances = instances;
       _instances = instances;
