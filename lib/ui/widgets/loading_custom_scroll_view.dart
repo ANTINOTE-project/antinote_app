@@ -257,5 +257,26 @@ class _PullToRefreshScrollPhysics extends BouncingScrollPhysics {
   }
 
   @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) {
+    final tolerance = toleranceFor(position);
+
+    if (velocity.abs() < tolerance.velocity && !position.outOfRange) {
+      return null;
+    }
+
+    return BouncingScrollSimulation(
+      spring: spring,
+      position: position.pixels,
+      velocity: velocity,
+      leadingExtent: position.minScrollExtent,
+      trailingExtent: position.maxScrollExtent,
+      tolerance: tolerance,
+    );
+  }
+
+  @override
   SpringDescription get spring => Springs.expressiveFastSpatial;
 }
