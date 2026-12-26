@@ -12,6 +12,8 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    - lib/data/protos/**
+    - lib/data/src/pigeon_posts/**
 
 linter:
   rules:

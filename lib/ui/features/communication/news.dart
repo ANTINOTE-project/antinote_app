@@ -27,7 +27,7 @@ class NewsScreen extends StatefulWidget {
 
 class _NewsScreenState extends State<NewsScreen>
     with PageMixin<NewsScreen>, TabMixin<NewsScreen> {
-  final Map<String, NewsQuestionAnswer> _overriddenAnswers = {};
+  // final Map<String, NewsQuestionAnswer> _overriddenAnswers = {};
 
   Future<void> _toggleReadStatus() async {
     throw UnimplementedError();
