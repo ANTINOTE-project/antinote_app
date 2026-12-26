@@ -33,6 +33,7 @@ abstract class const NotificationTask<
 
   FutureOr<bool> updateItem(
     TaskContext<NotificationCache, Any> context,
+    String key,
     M? prevMetadata,
     D? data,
     M? curMetadata,
@@ -143,6 +144,7 @@ abstract class const NotificationTask<
 
         final keep = await updateItem(
           context,
+          base64Encode(key),
           prev[key],
           cur[key]?.$1,
           newMetadata,

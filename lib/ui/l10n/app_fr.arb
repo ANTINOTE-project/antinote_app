@@ -390,7 +390,7 @@
 
   "loginLocate": "Localise ton établissement",
   "loginLocateSubtitle": "Nous suggérerons les écoles environnantes",
-  "loginLocateHint": "Rentre l'adresse de ton établissement",
+  "loginLocateHint": "Rentre l'adresse de sa ville",
 
   "loginSchool": "Choisis ton établissement",
   "loginSchoolSubtitle": "Voici les établissements les plus proches",

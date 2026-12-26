@@ -1212,7 +1212,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginLocateHint.
   ///
   /// In fr, this message translates to:
-  /// **'Rentre l\'adresse de ton établissement'**
+  /// **'Rentre l\'adresse de sa ville'**
   String get loginLocateHint;
 
   /// No description provided for @loginSchool.

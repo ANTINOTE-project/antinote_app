@@ -89,46 +89,35 @@ class _SearchCitiesScreenState extends State<SearchCitiesScreen> {
       appBar: AppBar(
         title: Text(context.l10n.loginLocate),
         bottom: PreferredSize(
-          preferredSize: const .fromHeight(16),
-          child: Text(context.l10n.loginLocateSubtitle),
-        ),
-      ),
-
-      body: Padding(
-        padding: const .symmetric(horizontal: 12),
-
-        child: Column(
-          crossAxisAlignment: .start,
-
-          children: [
-            Padding(
-              padding: const .only(bottom: 8),
-              child: Row(
-                spacing: 4,
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: FieldWidget(
-                      controller: _controller,
-                      hintText: context.l10n.loginLocateHint,
-                      onChanged: (_) => _onQueryChanged(),
-                      leading: const Icon(HugeIconsSolid.globalSearch),
-                      autofocus: true,
-                    ),
+          preferredSize: const .fromHeight(64),
+          child: Padding(
+            padding: const .only(left: 8, right: 4, bottom: 8),
+            child: Row(
+              spacing: 4,
+              children: [
+                Expanded(
+                  child: FieldWidget(
+                    controller: _controller,
+                    hintText: context.l10n.loginLocateHint,
+                    onChanged: (_) => _onQueryChanged(),
+                    leading: const Icon(HugeIconsSolid.globalSearch),
+                    autofocus: true,
                   ),
+                ),
 
-                  LocationButton(
-                    style: .new(
-                      height: 48,
-                      width: 48,
-                      textType: .none,
-                      backgroundColor: context.c.surfaceContainer,
-                      textColor: context.c.onSurface,
-                      iconTintColor: context.c.onSurface,
-                      cornerRadius: 24,
-                      pressedCornerRadius: 24,
-                    ),
-                    onPermissionGranted: (onlyGrantedForSession) async {
+                LocationButton(
+                  style: .new(
+                    height: 48,
+                    width: 48,
+                    textType: .none,
+                    backgroundColor: context.c.surfaceContainer,
+                    textColor: context.c.onSurface,
+                    iconTintColor: context.c.onSurface,
+                    cornerRadius: 16,
+                    pressedCornerRadius: 16,
+                  ),
+                  onPermissionGranted: (onlyGrantedForSession) {
+                    unawaited(() async {
                       final position = await Geolocator.getCurrentPosition(
                         locationSettings: const .new(
                           timeLimit: .new(seconds: 15),
@@ -153,20 +142,29 @@ class _SearchCitiesScreenState extends State<SearchCitiesScreen> {
                       if (result != null && context.mounted) {
                         Navigator.pop(context, result);
                       }
-                    },
-                    askForBroaderPermission: () async {
-                      return !<LocationPermission>[
-                        .denied,
-                        .deniedForever,
-                        .unableToDetermine,
-                      ].contains(await Geolocator.requestPermission());
-                    },
-                    renderingStrategy: .always,
-                  ),
-                ],
-              ),
+                    }());
+                  },
+                  askForBroaderPermission: () async {
+                    return !<LocationPermission>[
+                      .denied,
+                      .deniedForever,
+                      .unableToDetermine,
+                    ].contains(await Geolocator.requestPermission());
+                  },
+                ),
+              ],
             ),
+          ),
+        ),
+      ),
 
+      body: Padding(
+        padding: const .symmetric(horizontal: 12),
+
+        child: Column(
+          crossAxisAlignment: .start,
+
+          children: [
             Expanded(
               child: FutureBuilder(
                 future: _cities,

@@ -109,10 +109,6 @@
             android:authorities="${applicationId}.androidx-startup"
             tools:node="remove" />
 
-        <receiver
-            android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"
-            android:exported="false" />
-
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

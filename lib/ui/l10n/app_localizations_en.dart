@@ -723,7 +723,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginLocateSubtitle => 'We\'ll suggest nearby schools';
 
   @override
-  String get loginLocateHint => 'Search for your school\'s address';
+  String get loginLocateHint => 'Search for your school\'s city';
 
   @override
   String get loginSchool => 'Pick your school';

@@ -383,7 +383,7 @@
 
   "loginLocate": "Locate your school",
   "loginLocateSubtitle": "We'll suggest nearby schools",
-  "loginLocateHint": "Search for your school's address",
+  "loginLocateHint": "Search for your school's city",
 
   "loginSchool": "Pick your school",
   "loginSchoolSubtitle": "Here are the closest schools",
