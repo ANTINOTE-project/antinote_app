@@ -34,6 +34,8 @@ class _PasswordLoginScreenState extends State<PasswordLoginScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.loginToAccount),
+        titleTextStyle: context.tt.titleLargeEmphasized,
+
         bottom: PreferredSize(
           preferredSize: const .fromHeight(16),
           child: Text(context.l10n.loginPasswordSubtitle),

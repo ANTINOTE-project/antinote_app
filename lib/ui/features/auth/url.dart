@@ -110,6 +110,8 @@ class _UrlLoginScreenState extends State<UrlLoginScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.loginUrl),
+        titleTextStyle: context.tt.titleLargeEmphasized,
+
         bottom: PreferredSize(
           preferredSize: const .fromHeight(16),
           child: Text(context.l10n.loginUrlSubtitle),

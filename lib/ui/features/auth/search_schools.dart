@@ -83,6 +83,8 @@ class _SearchSchoolsScreenState extends State<SearchSchoolsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.loginSchool),
+        titleTextStyle: context.tt.titleLargeEmphasized,
+
         bottom: PreferredSize(
           preferredSize: const .fromHeight(16),
           child: Text(context.l10n.loginSchoolSubtitle),

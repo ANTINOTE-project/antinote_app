@@ -88,6 +88,8 @@ class _SearchCitiesScreenState extends State<SearchCitiesScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.loginLocate),
+        titleTextStyle: context.tt.titleLargeEmphasized,
+
         bottom: PreferredSize(
           preferredSize: const .fromHeight(64),
           child: Padding(
