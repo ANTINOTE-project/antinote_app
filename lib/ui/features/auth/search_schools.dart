@@ -6,6 +6,7 @@ import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:antinote_app/ui/widgets/bottom_padding.dart';
 import 'package:antinote_app/ui/widgets/field.dart';
 import 'package:antinote_app/ui/widgets/list.dart';
+import 'package:antinote_app/ui/widgets/subtitle_app_bar.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -81,14 +82,9 @@ class _SearchSchoolsScreenState extends State<SearchSchoolsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.loginSchool),
-        titleTextStyle: context.tt.titleLargeEmphasized,
-
-        bottom: PreferredSize(
-          preferredSize: const .fromHeight(16),
-          child: Text(context.l10n.loginSchoolSubtitle),
-        ),
+      appBar: SubtitleAppBar(
+        title: context.l10n.loginSchool,
+        subtitle: context.l10n.loginSchoolSubtitle,
       ),
 
       body: Padding(

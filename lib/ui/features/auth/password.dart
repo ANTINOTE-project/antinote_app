@@ -4,6 +4,7 @@ import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:antinote_app/ui/widgets/animated_icon.dart';
 import 'package:antinote_app/ui/widgets/button.dart';
 import 'package:antinote_app/ui/widgets/field.dart';
+import 'package:antinote_app/ui/widgets/subtitle_app_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,14 +33,9 @@ class _PasswordLoginScreenState extends State<PasswordLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.loginToAccount),
-        titleTextStyle: context.tt.titleLargeEmphasized,
-
-        bottom: PreferredSize(
-          preferredSize: const .fromHeight(16),
-          child: Text(context.l10n.loginPasswordSubtitle),
-        ),
+      appBar: SubtitleAppBar(
+        title: context.l10n.loginToAccount,
+        subtitle: context.l10n.loginPasswordSubtitle,
       ),
 
       floatingActionButtonAnimator: .noAnimation,

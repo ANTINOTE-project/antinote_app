@@ -3,6 +3,7 @@ import 'package:antinote_app/data/src/session/wrapper.dart';
 import 'package:antinote_app/ui/features/auth/methods.dart';
 import 'package:antinote_app/ui/utils/src/context.dart';
 import 'package:antinote_app/ui/widgets/list.dart';
+import 'package:antinote_app/ui/widgets/subtitle_app_bar.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,14 +33,9 @@ class AccountTypeLoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.whoAreYou),
-        titleTextStyle: context.tt.titleLargeEmphasized,
-
-        bottom: PreferredSize(
-          preferredSize: const .fromHeight(16),
-          child: Text(context.l10n.whoAreYouSubtitle),
-        ),
+      appBar: SubtitleAppBar(
+        title: context.l10n.whoAreYou,
+        subtitle: context.l10n.whoAreYouSubtitle,
       ),
 
       body: CustomScrollView(

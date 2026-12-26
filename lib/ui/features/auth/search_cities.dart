@@ -89,6 +89,7 @@ class _SearchCitiesScreenState extends State<SearchCitiesScreen> {
       appBar: AppBar(
         title: Text(context.l10n.loginLocate),
         titleTextStyle: context.tt.titleLargeEmphasized,
+        titleSpacing: 0,
 
         bottom: PreferredSize(
           preferredSize: const .fromHeight(64),

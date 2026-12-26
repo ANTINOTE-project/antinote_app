@@ -5,6 +5,7 @@ import 'package:antinote_app/ui/widgets/attachment.dart';
 import 'package:antinote_app/ui/widgets/bottom_padding.dart';
 import 'package:antinote_app/ui/widgets/list.dart';
 import 'package:antinote_app/ui/widgets/remote_html.dart';
+import 'package:antinote_app/ui/widgets/subtitle_app_bar.dart';
 import 'package:antinote_app/ui/widgets/text_icon.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,19 +30,14 @@ class HomeworkDetailsScreen extends StatelessWidget {
     final scheme = Utils.buildColorScheme(context, homework.backgroundColor);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          homework.subject.name ?? context.l10n.noSubject,
-          style: TextStyle(color: scheme.primary, fontWeight: .w800),
+      appBar: SubtitleAppBar(
+        title: homework.subject.name ?? context.l10n.noSubject,
+        titleStyle: context.tt.titleLargeEmphasized?.copyWith(
+          color: scheme.primary,
         ),
-        bottom: PreferredSize(
-          preferredSize: const .fromHeight(16),
-          child: Text(
-            context.l10n.givenTheForThe(
-              homework.givenDate,
-              homework.deadlineDate,
-            ),
-          ),
+        subtitle: context.l10n.givenTheForThe(
+          homework.givenDate,
+          homework.deadlineDate,
         ),
       ),
 

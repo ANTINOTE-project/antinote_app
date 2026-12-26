@@ -7,6 +7,7 @@ import 'package:antinote_app/ui/widgets/button.dart';
 import 'package:antinote_app/ui/widgets/field.dart';
 import 'package:antinote_app/ui/widgets/list.dart';
 import 'package:antinote_app/ui/widgets/loading.dart';
+import 'package:antinote_app/ui/widgets/subtitle_app_bar.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -108,14 +109,9 @@ class _UrlLoginScreenState extends State<UrlLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.loginUrl),
-        titleTextStyle: context.tt.titleLargeEmphasized,
-
-        bottom: PreferredSize(
-          preferredSize: const .fromHeight(16),
-          child: Text(context.l10n.loginUrlSubtitle),
-        ),
+      appBar: SubtitleAppBar(
+        title: context.l10n.loginUrl,
+        subtitle: context.l10n.loginUrlSubtitle,
       ),
 
       body: Padding(

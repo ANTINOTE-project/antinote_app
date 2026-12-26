@@ -6,6 +6,7 @@ import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:antinote_app/ui/widgets/button.dart';
 import 'package:antinote_app/ui/widgets/field.dart';
 import 'package:antinote_app/ui/widgets/loading.dart';
+import 'package:antinote_app/ui/widgets/subtitle_app_bar.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,14 +70,9 @@ class _QRCodeLoginScreenState extends State<QRCodeLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.loginQrCode),
-        titleTextStyle: context.tt.titleLargeEmphasized,
-
-        bottom: PreferredSize(
-          preferredSize: const .fromHeight(16),
-          child: Text(context.l10n.loginQrCodeSubtitle),
-        ),
+      appBar: SubtitleAppBar(
+        title: context.l10n.loginQrCode,
+        subtitle: context.l10n.loginQrCodeSubtitle,
       ),
 
       body: SafeArea(

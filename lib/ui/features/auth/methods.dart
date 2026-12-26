@@ -8,6 +8,7 @@ import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:antinote_app/ui/widgets/bottom_padding.dart';
 import 'package:antinote_app/ui/widgets/list.dart';
 import 'package:antinote_app/ui/widgets/loading.dart';
+import 'package:antinote_app/ui/widgets/subtitle_app_bar.dart';
 import 'package:antinote_app/ui/widgets/text_icon.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -136,14 +137,9 @@ class LoginMethodsScreen extends StatelessWidget {
     final alternativeOptions = buildAlternativeOptions(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.loginMethodsTitle),
-        titleTextStyle: context.tt.titleLargeEmphasized,
-
-        bottom: PreferredSize(
-          preferredSize: const .fromHeight(16),
-          child: Text(context.l10n.loginMethodsSubtitle),
-        ),
+      appBar: SubtitleAppBar(
+        title: context.l10n.loginMethodsTitle,
+        subtitle: context.l10n.loginMethodsSubtitle,
       ),
 
       body: CustomScrollView(
