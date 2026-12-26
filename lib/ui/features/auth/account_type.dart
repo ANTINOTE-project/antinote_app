@@ -34,6 +34,8 @@ class AccountTypeLoginScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.whoAreYou),
+        titleTextStyle: context.tt.titleLargeEmphasized,
+
         bottom: PreferredSize(
           preferredSize: const .fromHeight(16),
           child: Text(context.l10n.whoAreYouSubtitle),

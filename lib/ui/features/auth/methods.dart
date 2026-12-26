@@ -138,6 +138,8 @@ class LoginMethodsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.loginMethodsTitle),
+        titleTextStyle: context.tt.titleLargeEmphasized,
+
         bottom: PreferredSize(
           preferredSize: const .fromHeight(16),
           child: Text(context.l10n.loginMethodsSubtitle),

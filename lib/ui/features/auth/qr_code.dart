@@ -71,6 +71,8 @@ class _QRCodeLoginScreenState extends State<QRCodeLoginScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.loginQrCode),
+        titleTextStyle: context.tt.titleLargeEmphasized,
+
         bottom: PreferredSize(
           preferredSize: const .fromHeight(16),
           child: Text(context.l10n.loginQrCodeSubtitle),
