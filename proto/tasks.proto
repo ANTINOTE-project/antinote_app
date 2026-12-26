@@ -5,7 +5,7 @@ option java_package = "fr.antinote.antinote_app.proto";
 import 'google/protobuf/any.proto';
 import 'google/protobuf/duration.proto';
 
-enum BackgroundTaskType {
+enum TaskType {
   // Used to sync the events of an account to the device calendar. No parameters are required.
   SYNC_CALENDAR = 0;
 
@@ -28,7 +28,6 @@ enum BackgroundTaskType {
   // Used to send a notification for today's menu. No parameters are required.
   SYNC_MENU_NOTIFICATIONS = 6;
 
-
   // Used to update the state of a homework. An attached [HomeworkStateTaskParameters] is required
   // to perform a request.
   SET_HOMEWORK_STATE = 7;
@@ -38,14 +37,14 @@ enum BackgroundTaskType {
   SEND_REPLY = 8;
 }
 
-message BackgroundTaskRequest {
+message TaskRequest {
   message Bundle {
-    // A chain of [BackgroundTaskRequest]s.
-    repeated BackgroundTaskRequest requests = 1;
+    // A chain of [TaskRequest]s.
+    repeated TaskRequest requests = 1;
   }
 
   // The type of request to perform.
-  BackgroundTaskType type = 1;
+  TaskType type = 1;
 
   // The parameters associated with the request type, if requested. A different object type is expected
   // depending on the request type (check the enum documentation to know which to use).
@@ -58,7 +57,7 @@ message BackgroundTaskRequest {
   google.protobuf.Duration per_account_time_restriction = 4;
 }
 
-// Task parameters associated with [BackgroundTaskType.SET_HOMEWORK_STATE].
+// Task parameters associated with [TaskType.SET_HOMEWORK_STATE].
 message HomeworkStateTaskParameters {
   // The visual ID of the homework whose state needs to be updated.
   string homework_visual_id = 1;
@@ -67,9 +66,9 @@ message HomeworkStateTaskParameters {
   bool new_state = 2;
 }
 
-message BackgroundTaskResponse {
+message TaskResponse {
   message Bundle {
-    // A map of [BackgroundTaskResponse] keyed by the index of the task in the request bundle.
+    // A map of [TaskResponse] keyed by the index of the task in the request bundle.
     map<uint64, bytes> responses = 1;
   }
 
@@ -88,6 +87,24 @@ message BackgroundTaskResponse {
 
   // The type of result for the task.
   Type result_type = 1;
+
+  message ExceptionPayload {
+    enum Type {
+      GENERIC = 0;
+      ACCOUNT_NOT_FOUND = 1;
+      COULD_NOT_LOAD_ACCOUNT = 2;
+      TASK_UNAVAILABLE = 3;
+      INVALID_PARAMETERS = 4;
+      TIMEOUT = 5;
+      INVALID_ENVIRONMENT = 6;
+    }
+
+    // The general type of the error.
+    Type error_type = 1;
+
+    // The technical description of the exception.
+    string message = 2;
+  }
 
   // The response payload associated with the task. May be unset for certain task types and failed
   // tasks.

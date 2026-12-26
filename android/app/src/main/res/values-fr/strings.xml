@@ -8,4 +8,18 @@
     <string name="syncing">Synchronisation…</string>
     <string name="calendar_permission_message">La permission de calendrier est nécéssaire pour effectuer la synchronisation</string>
     <string name="notification_permission_message">La notification des permissions est nécéssaire pour en envoyer</string>
+    <string name="homework_channel_name">Travaux à faire</string>
+    <string name="homework_channel_description">À la publication de nouveaux travaux à faire</string>
+    <string name="discussion_channel_name">Messages privés</string>
+    <string name="discussion_channel_description">Dès la réception d\'un message de discussion</string>
+    <string name="news_channel_name">Annonces</string>
+    <string name="news_channel_description">Quand vous recevez une information ou un sondage</string>
+    <string name="grade_channel_name">Notes</string>
+    <string name="grade_channel_description">Quand une nouvelle note est publiée</string>
+    <string name="menu_channel_name">Menus</string>
+    <string name="menu_channel_description">Envoyée au temps du midi pour vous informer du menu du jour</string>
+    <string name="timetable_channel_name">Modifications dans l\'emploi du temps</string>
+    <string name="timetable_channel_description">Informe lorsque des modifications sont faites sur l\'emploi du temps</string>
+    <string name="notification_group_description">Notifications qui sont envoyées pendant que l\'application est en arrière-plan pour ce compte</string>
+
 </resources>

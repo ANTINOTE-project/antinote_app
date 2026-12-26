@@ -7,27 +7,32 @@ import "google/protobuf/timestamp.proto";
 
 import "tasks.proto";
 
-message BackgroundTaskData {
+message TaskData {
   // The type of sync task this message annotates.
-  BackgroundTaskType type = 1;
+  TaskType type = 1;
   // The last time this task was successfully completed.
   google.protobuf.Timestamp last_success = 2;
 
-  // This is used to store additional that is specific to the task type.
+  // This is used to store additional data that is specific to the task type.
   google.protobuf.Any cache = 4;
-
-  // Cache object for the calendar task.
-  message CalendarCache {
-    // Whether the task type is enabled.
-    bool enabled = 1;
-
-  }
 
   // The shared cache object for tasks that send notifications.
   message NotificationCache {
-    // Whether the task type is enabled.
+    message ItemEntry {
+      bytes visual_id = 1;
+      google.protobuf.Any metadata = 2;
+
+      message EmptyMetadata {}
+    }
+
+    message ResourceEntry {
+      bytes resource_visual_id = 1;
+      repeated ItemEntry items = 2;
+    }
+
     bool enabled = 1;
 
+    repeated ResourceEntry entries = 2;
   }
 }
 
@@ -69,14 +74,11 @@ message AntinoteAccount {
   // Whether the account is from a demo instance that does not store any data.
   bool is_demo = 13;
 
-  // The old list of sync data, we now fill each field individually
-  reserved 10;
-
-  // Old sync task data.
-  reserved 11 to 12;
+  // Old sync fields, replaced with tasks.
+  reserved 10 to 12;
 
   // Relevant task data. It contains cached data for the task types that need it.
-  map<uint32, BackgroundTaskData> task_data = 14;
+  map<uint32, TaskData> task_data = 14;
 }
 
 message SerializedAccountRegistry {

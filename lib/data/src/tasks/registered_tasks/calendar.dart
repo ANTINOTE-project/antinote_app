@@ -1,34 +1,39 @@
-part of '../background_manager.dart';
+part of '../tasks.dart';
 
-typedef CalendarCache = BackgroundTaskData_CalendarCache;
-
-final class const CalendarTask() extends BackgroundTask<CalendarCache> {
+final class const CalendarTask() extends RegisteredTask {
   static const instance = CalendarTask();
+  static final NativeCalendarManager _calendarManager =
+      .createWithNativeInteropApi();
 
   @override
-  BackgroundTaskType get type => .SYNC_CALENDAR;
+  TaskType get type => .SYNC_CALENDAR;
 
   @override
-  CalendarCache? get defaultCache => CalendarCache(enabled: false);
+  GeneratedMessage? get defaultCache => null;
 
   @override
-  CalendarCache? unpack(Any base) => base.unpackInto(CalendarCache.create());
+  GeneratedMessage? unpackCache(Any base) => null;
 
   @override
-  bool isAvailable(
+  GeneratedMessage? unpackParameters(Any base) => null;
+
+  @override
+  FutureOr<bool> isAvailable(
     AntinoteAccount account,
+    AccountRegistry registry,
     RemoteSession session,
-    CalendarCache? cache,
-  ) =>
+    GeneratedMessage? _,
+  ) async =>
       session.user.hasAccessToTab(TimetableAccessor.pageId) &&
-      cache?.enabled == true;
+      await registry.storage.getCalendarSyncState(account.uid);
 
   @override
-  Future<BackgroundTaskResponse> run(TaskContext context) async {
+  Future<TaskResponse> run(TaskContext context) async {
     final errorResp = await checkPermission(
       () => Permission.calendarFullAccess.status,
       Permission.calendarFullAccess.request,
       .missingCalendarPermission,
+      context.bridge,
     );
     if (errorResp != null) return .new(resultType: errorResp);
 
@@ -64,7 +69,7 @@ final class const CalendarTask() extends BackgroundTask<CalendarCache> {
           },
           storage: context.registry.storage,
           options: context.registry.settings.sessionOptions,
-          debugLabel: 'Run background calendar task',
+          debugLabel: 'Run tasks calendar task',
           retry: true,
         );
 

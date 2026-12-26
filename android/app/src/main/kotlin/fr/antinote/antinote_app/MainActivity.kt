@@ -10,7 +10,10 @@ import fr.antinote.antinote_app.pigeon_posts.NativeLoginManager
 import fr.antinote.antinote_app.pigeon_posts.NativeLoginManagerRegistrar
 import fr.antinote.antinote_app.pigeon_posts.NativeSessionManager
 import fr.antinote.antinote_app.pigeon_posts.NativeSessionManagerRegistrar
+import fr.antinote.antinote_app.pigeon_posts.NativeTaskBridge
+import fr.antinote.antinote_app.pigeon_posts.NativeTaskBridgeRegistrar
 import fr.antinote.antinote_app.session.SessionManager
+import fr.antinote.antinote_app.tasks.Bridge
 import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : GroupedFlutterFragmentActivity() {
@@ -18,30 +21,34 @@ class MainActivity : GroupedFlutterFragmentActivity() {
         private const val TAG = "StudiesManagement"
     }
 
+    lateinit var loginManager: LoginManager
     lateinit var sessionManager: SessionManager
+    lateinit var calendarManager: CalendarManager
+    lateinit var taskBridge: Bridge
     private var isFirstLaunch = true
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+
+        loginManager = LoginManager(applicationContext, this)
+        NativeLoginManagerRegistrar().register(
+            loginManager, flutterEngine
+        )
         sessionManager =
             SessionManager(applicationContext, flutterEngine)
-        NativeLoginManagerRegistrar().register(
-            LoginManager(applicationContext, this), flutterEngine
-        )
-//        NativeLoginManager.setUp(
-//            flutterEngine.dartExecutor.binaryMessenger,
-//        )
         NativeSessionManagerRegistrar().register(
             sessionManager, flutterEngine
         )
-//        NativeSessionManager.setUp(flutterEngine.dartExecutor.binaryMessenger, sessionManager)
+        calendarManager = CalendarManager(applicationContext)
         NativeCalendarManagerRegistrar().register(
-            CalendarManager(applicationContext),
+            calendarManager,
             flutterEngine
         )
-//        NativeCalendarManager.setUp(
-//            flutterEngine.dartExecutor.binaryMessenger,
-//            CalendarManager(applicationContext)
-//        )
+        taskBridge = Bridge(applicationContext)
+        NativeTaskBridgeRegistrar().register(
+            taskBridge,
+            flutterEngine
+        )
 
         // Is in debug mode
         if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
@@ -57,8 +64,13 @@ class MainActivity : GroupedFlutterFragmentActivity() {
                 }
             }
         }
+    }
 
-        super.configureFlutterEngine(flutterEngine)
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        NativeLoginManagerRegistrar().unregister(loginManager, flutterEngine)
+        NativeSessionManagerRegistrar().unregister(sessionManager, flutterEngine)
+        NativeCalendarManagerRegistrar().unregister(calendarManager, flutterEngine)
+        NativeTaskBridgeRegistrar().unregister(taskBridge, flutterEngine)
     }
 
     override fun onDestroy() {

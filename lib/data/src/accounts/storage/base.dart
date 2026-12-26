@@ -43,4 +43,7 @@ abstract class AccountStorage {
 
   Future<bool> manuallySync(String uid);
   Future<void> cancelManualSync(String uid);
+
+  Future<bool> getCalendarSyncState(String uid);
+  Future<bool> setCalendarSyncState(String uid, bool value);
 }

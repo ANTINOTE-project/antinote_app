@@ -439,7 +439,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeworkUpdateFailed => 'Impossible de mettre à jour le devoir';
+  String get homeworkUpdateFailed => 'Homework update failed';
 
   @override
   String get appSettings => 'App settings';
@@ -626,6 +626,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Syncs your timetable with your phone\'s calendar and updates it in the backgorund';
 
   @override
+  String get timetableSync => 'Changes in timetable';
+
+  @override
+  String get timetableSyncSubtitle =>
+      'Notifies you when edits are performed on your timetable';
+
+  @override
   String get newsSync => 'News';
 
   @override
@@ -713,7 +720,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginLocateSubtitle => 'We\'ll suggest nearby schools';
 
   @override
-  String get loginLocateHint => 'Rentre l\'adresse de ton établissement';
+  String get loginLocateHint => 'Search for your school\'s address';
 
   @override
   String get loginSchool => 'Pick your school';
@@ -857,6 +864,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String resourceTimetable(String resource) {
-    return 'Cours ($resource)';
+    return 'Timetable ($resource)';
   }
 }

@@ -3,9 +3,8 @@ import 'dart:convert';
 import 'package:antinote_app/data/src/accounts/registry.dart';
 import 'package:antinote_app/data/src/pigeon_posts/native_session.g.dart';
 
-class SyncPollingManager extends PollingManager {
-  SyncPollingManager({required this.registry});
-
+class BackgroundPollingManager({required this.registry})
+    extends PollingManager {
   final AccountRegistry registry;
 
   @override

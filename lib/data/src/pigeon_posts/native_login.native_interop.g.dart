@@ -518,4 +518,40 @@ class _NativeLoginManagerForNativeInterop implements NativeLoginManagerForNative
     }
   }
 
+  @override
+  bool getCalendarSyncState(String uid) {
+    try {
+      if (_jniApi != null) {
+        final JString pigeonVar_arg_uid = uid.toJString();
+        try {
+          return _jniApi.getCalendarSyncState(pigeonVar_arg_uid);
+        } finally {
+          pigeonVar_arg_uid.release();
+        }
+      } else {
+        throw Exception('No JNI or FFI api available');
+      }
+    } on JThrowable catch (e) {
+      throw _wrapJniException(e);
+    }
+  }
+
+  @override
+  bool setCalendarSyncState(String uid, bool value) {
+    try {
+      if (_jniApi != null) {
+        final JString pigeonVar_arg_uid = uid.toJString();
+        try {
+          return _jniApi.setCalendarSyncState(pigeonVar_arg_uid, value);
+        } finally {
+          pigeonVar_arg_uid.release();
+        }
+      } else {
+        throw Exception('No JNI or FFI api available');
+      }
+    } on JThrowable catch (e) {
+      throw _wrapJniException(e);
+    }
+  }
+
 }

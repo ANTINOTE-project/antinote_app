@@ -219,6 +219,8 @@
     }
   },
 
+  "homeworkUpdateFailed": "Homework update failed",
+
   "appSettings": "App settings",
   "goToAppSettings": "Go to app settings",
 
@@ -338,6 +340,9 @@
   "calendarSync": "Calendar",
   "calendarSyncSubtitle": "Syncs your timetable with your phone's calendar and updates it in the backgorund",
 
+  "timetableSync": "Changes in timetable",
+  "timetableSyncSubtitle": "Notifies you when edits are performed on your timetable",
+
   "newsSync": "News",
   "newsSyncSubtitle": "When you receive an announcement or a poll",
 
@@ -377,7 +382,7 @@
 
   "loginLocate": "Locate your school",
   "loginLocateSubtitle": "We'll suggest nearby schools",
-  "loginCityHint": "Search for your school's address",
+  "loginLocateHint": "Search for your school's address",
 
   "loginSchool": "Pick your school",
   "loginSchoolSubtitle": "Here are the closest schools",
@@ -435,5 +440,7 @@
   "given": "Given {date}",
 
   "pullToRefresh": "Pull to refresh",
-  "refreshing": "Refreshing…"
+  "refreshing": "Refreshing…",
+
+  "resourceTimetable": "Timetable ({resource})"
 }

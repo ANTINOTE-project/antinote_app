@@ -1469,6 +1469,72 @@ extension NativeLoginManagerRegistrar$$Methods on NativeLoginManagerRegistrar {
     }
     return;
   }
+
+  static final _id_getCalendarSyncState = NativeLoginManagerRegistrar._class
+      .instanceMethodId(r'getCalendarSyncState', r'(Ljava/lang/String;)Z');
+
+  static final _getCalendarSyncState =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallBooleanMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun getCalendarSyncState(uid: kotlin.String): kotlin.Boolean`
+  core$_.bool getCalendarSyncState(jni$_.JString string) {
+    final _$$selfRef = reference;
+    final _$string = string.reference;
+    return _getCalendarSyncState(
+      _$$selfRef.nonNullPointer,
+      _id_getCalendarSyncState.pointer,
+      _$string.pointer,
+    ).boolean;
+  }
+
+  static final _id_setCalendarSyncState = NativeLoginManagerRegistrar._class
+      .instanceMethodId(r'setCalendarSyncState', r'(Ljava/lang/String;Z)Z');
+
+  static final _setCalendarSyncState =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>, jni$_.Int32)>,
+              )
+            >
+          >('globalEnv_CallBooleanMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              core$_.int,
+            )
+          >();
+
+  /// from: `public fun setCalendarSyncState(uid: kotlin.String, value: kotlin.Boolean): kotlin.Boolean`
+  core$_.bool setCalendarSyncState(jni$_.JString string, core$_.bool z) {
+    final _$$selfRef = reference;
+    final _$string = string.reference;
+    return _setCalendarSyncState(
+      _$$selfRef.nonNullPointer,
+      _id_setCalendarSyncState.pointer,
+      _$string.pointer,
+      z ? 1 : 0,
+    ).boolean;
+  }
 }
 
 final class $NativeLoginManagerRegistrar$Type$

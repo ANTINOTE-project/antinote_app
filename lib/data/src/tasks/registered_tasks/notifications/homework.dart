@@ -1,32 +1,81 @@
-part of '../background_manager.dart';
+part of '../../tasks.dart';
 
-typedef HomeworkCache = BackgroundTaskData_NotificationCache;
+typedef HomeworkCache = TaskData_NotificationCache;
+typedef HomeworkMetadata = TaskData_NotificationCache_ItemEntry_EmptyMetadata;
 
 final class const HomeworkNotificationsTask()
-    extends BackgroundTask<HomeworkCache> {
+    extends NotificationTask<Homework, HomeworkMetadata> {
   static const instance = HomeworkNotificationsTask();
+  static const weeksBefore = 2;
+  static const weeksAfter = 3;
 
   @override
-  BackgroundTaskType get type => .SYNC_HOMEWORK_NOTIFICATIONS;
+  TaskType get type => .SYNC_HOMEWORK_NOTIFICATIONS;
 
   @override
-  HomeworkCache? get defaultCache => .new(enabled: false);
+  HomeworkMetadata? createMetadata(
+    TaskContext<NotificationCache, Any> context,
+    HomeworkMetadata? prevMetadata,
+    Homework? data,
+  ) => data == null ? null : HomeworkMetadata.getDefault();
 
   @override
-  HomeworkCache? unpack(Any base) => base.unpackInto(HomeworkCache.create());
-
-  @override
-  bool isAvailable(
+  FutureOr<bool> isAvailable(
     AntinoteAccount account,
+    AccountRegistry registry,
     RemoteSession session,
     HomeworkCache? cache,
-  ) =>
-      session.user.hasAccessToTab(NotebookSection.homework.pageId) &&
-      cache?.enabled == true;
+  ) async => session.user.hasAccessToTab(NotebookSection.homework.pageId);
 
   @override
-  Future<BackgroundTaskResponse> run(TaskContext context) {
-    // TODO: implement run
+  Future<Iterable<Homework>> fetchData(
+    TaskContext<NotificationCache, Any> context,
+    RemoteSession session,
+  ) async {
+    final startDay = (session.instance.demoDateTime ?? DateTime.now())
+        .subtract(const .new(days: weeksBefore * DateTime.daysPerWeek))
+        .toDay(true);
+    final endDay = startDay
+        .add(
+          const .new(days: (weeksBefore + weeksAfter) * DateTime.daysPerWeek),
+        )
+        .toDay();
+    final range = DateRange(start: startDay, end: endDay);
+    final baseWeekNumber = session.instance.getWeekNumberForDate(startDay);
+    final endWeekNumber = session.instance.getWeekNumberForDate(endDay);
+    final page = await session.access(
+      NotebookPageAccessor(
+        section: .homework,
+        weeks: {
+          for (int i = baseWeekNumber; i <= endWeekNumber; i++)
+            i.clamp(
+              session.instance.firstWeekNumber,
+              session.instance.getWeekNumberForDate(session.instance.lastDate),
+            ),
+        },
+      ),
+    );
+
+    return (page.homeworkSet?.homeworks ?? []).where(
+      (element) => range.contains(element.deadlineDate),
+    );
+  }
+
+  @override
+  FutureOr<bool> updateItem(
+    TaskContext<NotificationCache, Any> context,
+    HomeworkMetadata? prevMetadata,
+    Homework? data,
+    HomeworkMetadata? curMetadata,
+  ) {
+    /*
+    * Here's the rule for the notification importance:
+    * - When a new homework is published, importance is set to high
+    * - When a homework is deleted, the notification is cancelled
+    * - When the homework is marked as done, the notification is cancelled
+    * */
+
+    // TODO: implement updateItem
     throw UnimplementedError();
   }
 }
@@ -39,167 +88,6 @@ final class const HomeworkNotificationsTask()
 //
 // typedef _NotificationExistingEntryData =
 //     Map<SyncTaskData_Notification_EntryType, Map<List<int>, List<List<int>>>>;
-//
-// extension EntryTypeAvailability on SyncTaskData_Notification_EntryType {
-//   bool available(RemoteSession session) {
-//     return switch (this) {
-//       .INFORMATION => session.user.hasAccessToTab(NewsPageAccessor.pageId),
-//       .DISCUSSION => session.user.hasAccessToTab(DiscussionPageAccessor.pageId),
-//       .HOMEWORK => session.user.hasAccessToTab(NotebookSection.homework.pageId),
-//       .GRADE => session.user.hasAccessToTab(LatestGradesPageAccessor.pageId),
-//       .MENU => session.user.hasAccessToTab(MenuPageAccessor.pageId),
-//
-//       _ => throw UnimplementedError('Unknown entry type: $name ($value)'),
-//     };
-//   }
-// }
-//
-// Future<TaskReturnData> _syncNotifications(
-//   AccountRegistry registry,
-//   SessionWrapper wrapper,
-//   SyncTaskData_Notification rawData,
-// ) async {
-//   final data = rawData.deepCopy();
-//
-//   final errorResp = await checkPermission(
-//     () => Permission.notification.status,
-//     Permission.notification.request,
-//     .missingNotificationPermission,
-//   );
-//   if (errorResp != null) return .new(response: errorResp);
-//
-//   final (
-//     _NotificationFetchResult entries,
-//     List<UserResource> resources,
-//   ) = await wrapper.runTask(
-//     callback: (session) async {
-//       _NotificationFetchResult result = {};
-//
-//       final enabledEntries = data.enabledTypes.toSet();
-//       for (final entryType in enabledEntries) {
-//         if (!entryType.available(session)) {
-//           data.enabledTypes.removeWhere((element) => element == entryType);
-//           continue;
-//         }
-//
-//         final _NotificationTypeFetchResult entryResult = {
-//           for (final resource in session.user.requestableResources)
-//             resource: [],
-//         };
-//         switch (entryType) {
-//           case SyncTaskData_Notification_EntryType.DISCUSSION:
-//             for (final resource in session.user.requestableResources) {
-//               session.changeUserResource(resource);
-//
-//               final page = await session.access(
-//                 const DiscussionPageAccessor(
-//                   showRead: true,
-//                   withMessages: false,
-//                 ),
-//               );
-//
-//               entryResult[resource]!.addAll(page.discussions);
-//             }
-//             break;
-//           case SyncTaskData_Notification_EntryType.GRADE:
-//             for (final resource in session.user.requestableResources) {
-//               session.changeUserResource(resource);
-//               final page = await session.access(
-//                 LatestGradesPageAccessor(
-//                   period:
-//                       resource.tabsForPeriods
-//                           .firstWhere(
-//                             (element) =>
-//                                 element.location ==
-//                                 LatestGradesPageAccessor.pageId,
-//                           )
-//                           .defaultPeriod ??
-//                       session.instance.defaultPeriod(
-//                         DateTime.now().toDay(true),
-//                       ),
-//                 ),
-//               );
-//
-//               entryResult[resource]!.addAll(page.exams);
-//             }
-//             break;
-//           case SyncTaskData_Notification_EntryType.HOMEWORK:
-//             for (final resource in session.user.requestableResources) {
-//               session.changeUserResource(resource);
-//               final startDay = (session.instance.demoDateTime ?? DateTime.now())
-//                   .subtract(const .new(days: 2 * DateTime.daysPerWeek))
-//                   .toDay(true);
-//               final endDay = startDay
-//                   .add(const .new(days: 5 * DateTime.daysPerWeek))
-//                   .toDay();
-//               final range = DateRange(start: startDay, end: endDay);
-//               final baseWeekNumber = session.instance.getWeekNumberForDate(
-//                 startDay,
-//               );
-//               final endWeekNumber = session.instance.getWeekNumberForDate(
-//                 endDay,
-//               );
-//
-//               final page = await session.access(
-//                 NotebookPageAccessor(
-//                   section: .homework,
-//                   weeks: {
-//                     for (int i = baseWeekNumber; i <= endWeekNumber; i++)
-//                       max(
-//                         min(
-//                           i,
-//                           session.instance.getWeekNumberForDate(
-//                             session.instance.lastDate,
-//                           ),
-//                         ),
-//                         session.instance.firstWeekNumber,
-//                       ),
-//                   },
-//                 ),
-//               );
-//
-//               entryResult[resource]!.addAll(
-//                 (page.homeworkSet?.homeworks ?? []).where(
-//                   (element) => range.contains(element.deadlineDate),
-//                 ),
-//               );
-//             }
-//             break;
-//           case SyncTaskData_Notification_EntryType.INFORMATION:
-//             for (final resource in session.user.requestableResources) {
-//               session.changeUserResource(resource);
-//               final page = await session.access(
-//                 const NewsPageAccessor.defaultMode(),
-//               );
-//
-//               for (final collection in page.collections) {
-//                 entryResult[resource]!.addAll(collection.news);
-//               }
-//             }
-//             break;
-//           case SyncTaskData_Notification_EntryType.MENU:
-//             session.changeUserResource(session.rootResource);
-//             final page = await session.access(
-//               MenuPageAccessor(date: DateTime.now().toDay(true)),
-//             );
-//
-//             for (final resource in session.user.requestableResources) {
-//               entryResult[resource]!.add(page);
-//             }
-//             break;
-//         }
-//
-//         result[entryType] = entryResult;
-//       }
-//
-//       return (result, session.user.requestableResources);
-//     },
-//     storage: registry.storage,
-//     options: registry.settings.sessionOptions,
-//     debugLabel: 'Run background notification task',
-//     retry: true,
-//   );
-//
 //   final cachedResources = {
 //     for (final resource in resources) resource.visualIdBytes: resource,
 //   };

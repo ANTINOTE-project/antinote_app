@@ -17,17 +17,24 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
-private object NativeBackgroundPigeonUtils {
 
-  fun createConnectionError(channelName: String): BackgroundManagerError {
-    return BackgroundManagerError("channel-error",  "Unable to establish connection on channel: '$channelName'.", "")  }
+const val timetableNotificationChannel: String = "fr.antinote.antinote_app.timetable"
+const val newsNotificationChannel: String = "fr.antinote.antinote_app.news"
+const val dmNotificationChannel: String = "fr.antinote.antinote_app.dm"
+const val homeworkNotificationChannel: String = "fr.antinote.antinote_app.homeworks"
+const val gradesNotificationChannel: String = "fr.antinote.antinote_app.grades"
+const val menusNotificationChannel: String = "fr.antinote.antinote_app.menus"
+private object NativeTasksPigeonUtils {
+
+  fun createConnectionError(channelName: String): TasksManagerError {
+    return TasksManagerError("channel-error",  "Unable to establish connection on channel: '$channelName'.", "")  }
 
   fun wrapResult(result: Any?): List<Any?> {
     return listOf(result)
   }
 
   fun wrapError(exception: Throwable): List<Any?> {
-    return if (exception is BackgroundManagerError) {
+    return if (exception is TasksManagerError) {
       listOf(
         exception.code,
         exception.message,
@@ -50,7 +57,7 @@ private object NativeBackgroundPigeonUtils {
  * @property details The error details. Must be a datatype supported by the api codec.
  */
 @Keep
-class BackgroundManagerError (
+class TasksManagerError (
   val code: String,
   override val message: String? = null,
   val details: Any? = null
@@ -58,7 +65,7 @@ class BackgroundManagerError (
 private const val defaultInstanceName = "PigeonDefaultClassName32uh4ui3lh445uh4h3l2l455g4y34u"
 
 /** Computes keys that identify the Flutter engine a registration belongs to. */
-private object NativeBackgroundPigeonEngineKeys {
+private object NativeTasksPigeonEngineKeys {
   /** Sentinel meaning that no engine key is known. */
   const val NO_KEY: Long = Long.MIN_VALUE
 
@@ -145,7 +152,7 @@ enum class TaskMessageType(val raw: Int) {
     }
   }
 }
-private open class NativeBackgroundPigeonCodec : StandardMessageCodec() {
+private open class NativeTasksPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
       129.toByte() -> {
@@ -171,7 +178,7 @@ private open class NativeBackgroundPigeonCodec : StandardMessageCodec() {
  * Encodes and decodes the buffers that native interop calls pass to and from
  * Dart, in the same format as the message codec.
  */
-private object NativeBackgroundPigeonInteropCodec : NativeBackgroundPigeonCodec() {
+private object NativeTasksPigeonInteropCodec : NativeTasksPigeonCodec() {
   fun encode(value: Any?): ByteArray {
     val stream = ByteArrayOutputStream()
     writeValue(stream, value)
@@ -255,7 +262,7 @@ class BackgroundManagerRegistrar() {
    */
   @Keep
   fun getInstance(binding: FlutterPlugin.FlutterPluginBinding, name: String = defaultInstanceName): BackgroundManager? {
-    return getInstanceWithKey(NativeBackgroundPigeonEngineKeys.keyOf(binding), name)
+    return getInstanceWithKey(NativeTasksPigeonEngineKeys.keyOf(binding), name)
   }
 
   /**
@@ -267,13 +274,13 @@ class BackgroundManagerRegistrar() {
    */
   @Keep
   fun getInstance(engine: FlutterEngine, name: String = defaultInstanceName): BackgroundManager? {
-    return getInstanceWithKey(NativeBackgroundPigeonEngineKeys.keyOf(engine), name)
+    return getInstanceWithKey(NativeTasksPigeonEngineKeys.keyOf(engine), name)
   }
 
   private fun getInstanceWithKey(engineKey: Long, name: String): BackgroundManager? {
     kotlin.synchronized(registeredBackgroundManager) {
       val list = registeredBackgroundManager[name] ?: return null
-      if (engineKey != NativeBackgroundPigeonEngineKeys.NO_KEY) {
+      if (engineKey != NativeTasksPigeonEngineKeys.NO_KEY) {
         // Prefer the isolate running on the engine over isolates that only
         // learned an affinity for it.
         val match = list.lastOrNull { it.engineId == engineKey } ?: list.lastOrNull { it.affinityKey == engineKey }
@@ -327,26 +334,182 @@ private class BackgroundManagerBridgeAdapter(val bridge: BackgroundManagerBridge
   }
   override suspend fun runTasks(requests: Map<Long, ByteArray>, client: Long): Map<String, List<Long>>
  {
-    val pigeonVar_result = this.bridge.runTasks(client, NativeBackgroundPigeonInteropCodec.encode(listOf<Any?>(requests)))
-    val pigeonVar_decoded = if (pigeonVar_result == null) null else NativeBackgroundPigeonInteropCodec.decode(pigeonVar_result)
+    val pigeonVar_result = this.bridge.runTasks(client, NativeTasksPigeonInteropCodec.encode(listOf<Any?>(requests)))
+    val pigeonVar_decoded = if (pigeonVar_result == null) null else NativeTasksPigeonInteropCodec.decode(pigeonVar_result)
     return pigeonVar_decoded as Map<String, List<Long>>
   }
 }
-val NativeBackgroundClientInstances: MutableMap<String, MutableList<NativeBackgroundClientRegistrar>> = mutableMapOf()
+val NativeTaskBridgeInstances: MutableMap<String, MutableList<NativeTaskBridgeRegistrar>> = mutableMapOf()
 @Keep
-interface NativeBackgroundClient {
+interface NativeTaskBridge {
+  /** We use toasts as those can be seen whatever the context is (almost). */
+  fun displayMessage(messageType: TaskMessageType)
+  /** Creates the different notifications channels for a specific account. */
+  fun initNotificationChannels(accountUid: String, accountName: String)
+}
+@Keep
+class NativeTaskBridgeRegistrar private constructor(private val engineKey: Long) {
+  @Volatile private var api: NativeTaskBridge? = null
+
+  constructor() : this(NativeTasksPigeonEngineKeys.NO_KEY)
+
+  /**
+   * Registers [api] under [name] (or the default instance when [name] is
+   * omitted) for the engine of the plugin binding [binding].
+   *
+   * The registration is tied to that engine: unregistering it for this engine
+   * leaves other engines' registrations in place, and Dart code running on an
+   * engine uses the instance registered for that engine when it is known.
+   */
+  @Keep
+  fun register(api: NativeTaskBridge, binding: FlutterPlugin.FlutterPluginBinding, name: String = defaultInstanceName) {
+    registerWithKey(api, NativeTasksPigeonEngineKeys.keyOf(binding), name)
+  }
+
+  /**
+   * Registers [api] under [name] (or the default instance when [name] is
+   * omitted) for the engine of [engine].
+   *
+   * The registration is tied to that engine: unregistering it for this engine
+   * leaves other engines' registrations in place, and Dart code running on an
+   * engine uses the instance registered for that engine when it is known.
+   */
+  @Keep
+  fun register(api: NativeTaskBridge, engine: FlutterEngine, name: String = defaultInstanceName) {
+    registerWithKey(api, NativeTasksPigeonEngineKeys.keyOf(engine), name)
+  }
+
+  /**
+   * Removes [api] from the registrations under [name] (or the default instance
+   * when [name] is omitted) for the engine of the plugin binding [binding], leaving other
+   * registrations in place.
+   *
+   * Instances are matched by identity. If [api] is not registered for that
+   * engine but is registered for exactly one other engine, that registration is
+   * removed. Does nothing if [api] is not registered, or is only registered for
+   * several other engines.
+   */
+  @Keep
+  fun unregister(api: NativeTaskBridge, binding: FlutterPlugin.FlutterPluginBinding, name: String = defaultInstanceName) {
+    unregisterWithKey(api, NativeTasksPigeonEngineKeys.keyOf(binding), name)
+  }
+
+  /**
+   * Removes [api] from the registrations under [name] (or the default instance
+   * when [name] is omitted) for the engine of [engine], leaving other
+   * registrations in place.
+   *
+   * Instances are matched by identity. If [api] is not registered for that
+   * engine but is registered for exactly one other engine, that registration is
+   * removed. Does nothing if [api] is not registered, or is only registered for
+   * several other engines.
+   */
+  @Keep
+  fun unregister(api: NativeTaskBridge, engine: FlutterEngine, name: String = defaultInstanceName) {
+    unregisterWithKey(api, NativeTasksPigeonEngineKeys.keyOf(engine), name)
+  }
+
+  private fun registerWithKey(api: NativeTaskBridge, engineKey: Long, name: String) {
+    kotlin.synchronized(NativeTaskBridgeInstances) {
+      val list = NativeTaskBridgeInstances.getOrPut(name) { mutableListOf() }
+      val index = list.indexOfFirst { it.api === api && it.engineKey == engineKey }
+      if (index >= 0) {
+        list.add(list.removeAt(index))
+      } else {
+        val wrapper = NativeTaskBridgeRegistrar(engineKey)
+        wrapper.api = api
+        list.add(wrapper)
+      }
+    }
+  }
+
+  private fun unregisterWithKey(api: NativeTaskBridge, engineKey: Long, name: String) {
+    kotlin.synchronized(NativeTaskBridgeInstances) {
+      val list = NativeTaskBridgeInstances[name] ?: return
+      val removeKey =
+        if (list.any { it.api === api && it.engineKey == engineKey }) {
+          engineKey
+        } else {
+          list.filter { it.api === api }.map { it.engineKey }.distinct().singleOrNull() ?: return
+        }
+      val iterator = list.iterator()
+      while (iterator.hasNext()) {
+        val entry = iterator.next()
+        if (entry.api === api && entry.engineKey == removeKey) {
+          entry.api = null
+          iterator.remove()
+        }
+      }
+      if (list.isEmpty()) {
+        NativeTaskBridgeInstances.remove(name)
+      }
+    }
+  }
+
+  companion object {
+    /**
+     * Returns the instance registered under [name] for the engine identified by
+     * [engineId].
+     *
+     * Falls back to the most recent instance registered for [affinityKey], then to
+     * the most recent instance overall. Either key may be `Long.MIN_VALUE` when it
+     * is unknown.
+     *
+     * This is called by the generated Dart code and is not intended for direct use.
+     */
+    @JvmStatic
+    @Keep
+    fun pigeonResolveInstance(engineId: Long, affinityKey: Long, name: String = defaultInstanceName): NativeTaskBridgeRegistrar? {
+      return kotlin.synchronized(NativeTaskBridgeInstances) {
+        val list = NativeTaskBridgeInstances[name] ?: return null
+        val exact = if (engineId != NativeTasksPigeonEngineKeys.NO_KEY) list.lastOrNull { it.engineKey == engineId } else null
+        val affine = if (affinityKey != NativeTasksPigeonEngineKeys.NO_KEY) list.lastOrNull { it.engineKey == affinityKey } else null
+        exact ?: affine ?: list.lastOrNull()
+      }
+    }
+
+    /**
+     * Returns the engine key that [instance] was registered with, or
+     * `Long.MIN_VALUE` if it is unknown.
+     *
+     * This is called by the generated Dart code and is not intended for direct use.
+     */
+    @JvmStatic
+    @Keep
+    fun pigeonEngineKeyOf(instance: NativeTaskBridgeRegistrar): Long {
+      return instance.engineKey
+    }
+  }
+
+  fun displayMessage(messageType: Long) {
+    val pigeonVar_api = this.api ?: throw TasksManagerError("unregistered-instance", "NativeTaskBridge has not been registered.")
+    try {
+      pigeonVar_api.displayMessage(TaskMessageType.ofRaw(messageType.toInt())!!)
+    } catch (e: TasksManagerError) {
+      throw TasksManagerError(e.code, e.message, NativeTasksPigeonInteropCodec.encodeOrNull(e.details)).apply {
+        stackTrace = e.stackTrace
+      }
+    }
+  }
+  fun initNotificationChannels(accountUid: String, accountName: String) {
+    val pigeonVar_api = this.api ?: throw TasksManagerError("unregistered-instance", "NativeTaskBridge has not been registered.")
+    try {
+      pigeonVar_api.initNotificationChannels(accountUid, accountName)
+    } catch (e: TasksManagerError) {
+      throw TasksManagerError(e.code, e.message, NativeTasksPigeonInteropCodec.encodeOrNull(e.details)).apply {
+        stackTrace = e.stackTrace
+      }
+    }
+  }
+}
+val NativeBackgroundManagerInstances: MutableMap<String, MutableList<NativeBackgroundManagerRegistrar>> = mutableMapOf()
+@Keep
+interface NativeBackgroundManager {
   /**
    * Called once the Flutter-side [BackgroundManager] is set up (or has failed
    * to set up).
    */
   fun onReady(success: Boolean)
-  /**
-   * Called when a task is finished. Other packets with the same index may be
-   * sent because the task may still be running on other accounts.
-   */
-  fun taskFinished(accountUid: String, index: Long, response: ByteArray)
-  /** We use toasts as those can be seen whatever the context is (almost). */
-  fun displayMessage(messageType: TaskMessageType)
   /**
    * Sent when all clients have been disconnected. The base client may ignore
    * this call and keep the runner working as usual if it wants to reuse it.
@@ -354,10 +517,174 @@ interface NativeBackgroundClient {
   suspend fun killRunner()
 }
 @Keep
+class NativeBackgroundManagerRegistrar private constructor(private val engineKey: Long) {
+  @Volatile private var api: NativeBackgroundManager? = null
+
+  constructor() : this(NativeTasksPigeonEngineKeys.NO_KEY)
+
+  /**
+   * Registers [api] under [name] (or the default instance when [name] is
+   * omitted) for the engine of the plugin binding [binding].
+   *
+   * The registration is tied to that engine: unregistering it for this engine
+   * leaves other engines' registrations in place, and Dart code running on an
+   * engine uses the instance registered for that engine when it is known.
+   */
+  @Keep
+  fun register(api: NativeBackgroundManager, binding: FlutterPlugin.FlutterPluginBinding, name: String = defaultInstanceName) {
+    registerWithKey(api, NativeTasksPigeonEngineKeys.keyOf(binding), name)
+  }
+
+  /**
+   * Registers [api] under [name] (or the default instance when [name] is
+   * omitted) for the engine of [engine].
+   *
+   * The registration is tied to that engine: unregistering it for this engine
+   * leaves other engines' registrations in place, and Dart code running on an
+   * engine uses the instance registered for that engine when it is known.
+   */
+  @Keep
+  fun register(api: NativeBackgroundManager, engine: FlutterEngine, name: String = defaultInstanceName) {
+    registerWithKey(api, NativeTasksPigeonEngineKeys.keyOf(engine), name)
+  }
+
+  /**
+   * Removes [api] from the registrations under [name] (or the default instance
+   * when [name] is omitted) for the engine of the plugin binding [binding], leaving other
+   * registrations in place.
+   *
+   * Instances are matched by identity. If [api] is not registered for that
+   * engine but is registered for exactly one other engine, that registration is
+   * removed. Does nothing if [api] is not registered, or is only registered for
+   * several other engines.
+   */
+  @Keep
+  fun unregister(api: NativeBackgroundManager, binding: FlutterPlugin.FlutterPluginBinding, name: String = defaultInstanceName) {
+    unregisterWithKey(api, NativeTasksPigeonEngineKeys.keyOf(binding), name)
+  }
+
+  /**
+   * Removes [api] from the registrations under [name] (or the default instance
+   * when [name] is omitted) for the engine of [engine], leaving other
+   * registrations in place.
+   *
+   * Instances are matched by identity. If [api] is not registered for that
+   * engine but is registered for exactly one other engine, that registration is
+   * removed. Does nothing if [api] is not registered, or is only registered for
+   * several other engines.
+   */
+  @Keep
+  fun unregister(api: NativeBackgroundManager, engine: FlutterEngine, name: String = defaultInstanceName) {
+    unregisterWithKey(api, NativeTasksPigeonEngineKeys.keyOf(engine), name)
+  }
+
+  private fun registerWithKey(api: NativeBackgroundManager, engineKey: Long, name: String) {
+    kotlin.synchronized(NativeBackgroundManagerInstances) {
+      val list = NativeBackgroundManagerInstances.getOrPut(name) { mutableListOf() }
+      val index = list.indexOfFirst { it.api === api && it.engineKey == engineKey }
+      if (index >= 0) {
+        list.add(list.removeAt(index))
+      } else {
+        val wrapper = NativeBackgroundManagerRegistrar(engineKey)
+        wrapper.api = api
+        list.add(wrapper)
+      }
+    }
+  }
+
+  private fun unregisterWithKey(api: NativeBackgroundManager, engineKey: Long, name: String) {
+    kotlin.synchronized(NativeBackgroundManagerInstances) {
+      val list = NativeBackgroundManagerInstances[name] ?: return
+      val removeKey =
+        if (list.any { it.api === api && it.engineKey == engineKey }) {
+          engineKey
+        } else {
+          list.filter { it.api === api }.map { it.engineKey }.distinct().singleOrNull() ?: return
+        }
+      val iterator = list.iterator()
+      while (iterator.hasNext()) {
+        val entry = iterator.next()
+        if (entry.api === api && entry.engineKey == removeKey) {
+          entry.api = null
+          iterator.remove()
+        }
+      }
+      if (list.isEmpty()) {
+        NativeBackgroundManagerInstances.remove(name)
+      }
+    }
+  }
+
+  companion object {
+    /**
+     * Returns the instance registered under [name] for the engine identified by
+     * [engineId].
+     *
+     * Falls back to the most recent instance registered for [affinityKey], then to
+     * the most recent instance overall. Either key may be `Long.MIN_VALUE` when it
+     * is unknown.
+     *
+     * This is called by the generated Dart code and is not intended for direct use.
+     */
+    @JvmStatic
+    @Keep
+    fun pigeonResolveInstance(engineId: Long, affinityKey: Long, name: String = defaultInstanceName): NativeBackgroundManagerRegistrar? {
+      return kotlin.synchronized(NativeBackgroundManagerInstances) {
+        val list = NativeBackgroundManagerInstances[name] ?: return null
+        val exact = if (engineId != NativeTasksPigeonEngineKeys.NO_KEY) list.lastOrNull { it.engineKey == engineId } else null
+        val affine = if (affinityKey != NativeTasksPigeonEngineKeys.NO_KEY) list.lastOrNull { it.engineKey == affinityKey } else null
+        exact ?: affine ?: list.lastOrNull()
+      }
+    }
+
+    /**
+     * Returns the engine key that [instance] was registered with, or
+     * `Long.MIN_VALUE` if it is unknown.
+     *
+     * This is called by the generated Dart code and is not intended for direct use.
+     */
+    @JvmStatic
+    @Keep
+    fun pigeonEngineKeyOf(instance: NativeBackgroundManagerRegistrar): Long {
+      return instance.engineKey
+    }
+  }
+
+  fun onReady(success: Boolean) {
+    val pigeonVar_api = this.api ?: throw TasksManagerError("unregistered-instance", "NativeBackgroundManager has not been registered.")
+    try {
+      pigeonVar_api.onReady(success)
+    } catch (e: TasksManagerError) {
+      throw TasksManagerError(e.code, e.message, NativeTasksPigeonInteropCodec.encodeOrNull(e.details)).apply {
+        stackTrace = e.stackTrace
+      }
+    }
+  }
+  suspend fun killRunner() {
+    val pigeonVar_api = this.api ?: throw TasksManagerError("unregistered-instance", "NativeBackgroundManager has not been registered.")
+    try {
+      pigeonVar_api.killRunner()
+    } catch (e: TasksManagerError) {
+      throw TasksManagerError(e.code, e.message, NativeTasksPigeonInteropCodec.encodeOrNull(e.details)).apply {
+        stackTrace = e.stackTrace
+      }
+    }
+  }
+}
+val NativeBackgroundClientInstances: MutableMap<String, MutableList<NativeBackgroundClientRegistrar>> = mutableMapOf()
+@Keep
+interface NativeBackgroundClient {
+  /**
+   * Called when a task is finished. Other packets with the same index may be
+   * sent because the task may still be running on other accounts.
+   */
+  fun taskFinished(accountUid: String, index: Long, response: ByteArray)
+}
+@Keep
 class NativeBackgroundClientRegistrar private constructor(private val engineKey: Long) {
   @Volatile private var api: NativeBackgroundClient? = null
 
-  constructor() : this(NativeBackgroundPigeonEngineKeys.NO_KEY)
+  constructor() : this(NativeTasksPigeonEngineKeys.NO_KEY)
 
   /**
    * Registers [api] under [name] (or the default instance when [name] is
@@ -369,7 +696,7 @@ class NativeBackgroundClientRegistrar private constructor(private val engineKey:
    */
   @Keep
   fun register(api: NativeBackgroundClient, binding: FlutterPlugin.FlutterPluginBinding, name: String = defaultInstanceName) {
-    registerWithKey(api, NativeBackgroundPigeonEngineKeys.keyOf(binding), name)
+    registerWithKey(api, NativeTasksPigeonEngineKeys.keyOf(binding), name)
   }
 
   /**
@@ -382,7 +709,7 @@ class NativeBackgroundClientRegistrar private constructor(private val engineKey:
    */
   @Keep
   fun register(api: NativeBackgroundClient, engine: FlutterEngine, name: String = defaultInstanceName) {
-    registerWithKey(api, NativeBackgroundPigeonEngineKeys.keyOf(engine), name)
+    registerWithKey(api, NativeTasksPigeonEngineKeys.keyOf(engine), name)
   }
 
   /**
@@ -397,7 +724,7 @@ class NativeBackgroundClientRegistrar private constructor(private val engineKey:
    */
   @Keep
   fun unregister(api: NativeBackgroundClient, binding: FlutterPlugin.FlutterPluginBinding, name: String = defaultInstanceName) {
-    unregisterWithKey(api, NativeBackgroundPigeonEngineKeys.keyOf(binding), name)
+    unregisterWithKey(api, NativeTasksPigeonEngineKeys.keyOf(binding), name)
   }
 
   /**
@@ -412,7 +739,7 @@ class NativeBackgroundClientRegistrar private constructor(private val engineKey:
    */
   @Keep
   fun unregister(api: NativeBackgroundClient, engine: FlutterEngine, name: String = defaultInstanceName) {
-    unregisterWithKey(api, NativeBackgroundPigeonEngineKeys.keyOf(engine), name)
+    unregisterWithKey(api, NativeTasksPigeonEngineKeys.keyOf(engine), name)
   }
 
   private fun registerWithKey(api: NativeBackgroundClient, engineKey: Long, name: String) {
@@ -468,8 +795,8 @@ class NativeBackgroundClientRegistrar private constructor(private val engineKey:
     fun pigeonResolveInstance(engineId: Long, affinityKey: Long, name: String = defaultInstanceName): NativeBackgroundClientRegistrar? {
       return kotlin.synchronized(NativeBackgroundClientInstances) {
         val list = NativeBackgroundClientInstances[name] ?: return null
-        val exact = if (engineId != NativeBackgroundPigeonEngineKeys.NO_KEY) list.lastOrNull { it.engineKey == engineId } else null
-        val affine = if (affinityKey != NativeBackgroundPigeonEngineKeys.NO_KEY) list.lastOrNull { it.engineKey == affinityKey } else null
+        val exact = if (engineId != NativeTasksPigeonEngineKeys.NO_KEY) list.lastOrNull { it.engineKey == engineId } else null
+        val affine = if (affinityKey != NativeTasksPigeonEngineKeys.NO_KEY) list.lastOrNull { it.engineKey == affinityKey } else null
         exact ?: affine ?: list.lastOrNull()
       }
     }
@@ -487,42 +814,12 @@ class NativeBackgroundClientRegistrar private constructor(private val engineKey:
     }
   }
 
-  fun onReady(success: Boolean) {
-    val pigeonVar_api = this.api ?: throw BackgroundManagerError("unregistered-instance", "NativeBackgroundClient has not been registered.")
-    try {
-      pigeonVar_api.onReady(success)
-    } catch (e: BackgroundManagerError) {
-      throw BackgroundManagerError(e.code, e.message, NativeBackgroundPigeonInteropCodec.encodeOrNull(e.details)).apply {
-        stackTrace = e.stackTrace
-      }
-    }
-  }
   fun taskFinished(accountUid: String, index: Long, response: ByteArray) {
-    val pigeonVar_api = this.api ?: throw BackgroundManagerError("unregistered-instance", "NativeBackgroundClient has not been registered.")
+    val pigeonVar_api = this.api ?: throw TasksManagerError("unregistered-instance", "NativeBackgroundClient has not been registered.")
     try {
       pigeonVar_api.taskFinished(accountUid, index, response)
-    } catch (e: BackgroundManagerError) {
-      throw BackgroundManagerError(e.code, e.message, NativeBackgroundPigeonInteropCodec.encodeOrNull(e.details)).apply {
-        stackTrace = e.stackTrace
-      }
-    }
-  }
-  fun displayMessage(messageType: Long) {
-    val pigeonVar_api = this.api ?: throw BackgroundManagerError("unregistered-instance", "NativeBackgroundClient has not been registered.")
-    try {
-      pigeonVar_api.displayMessage(TaskMessageType.ofRaw(messageType.toInt())!!)
-    } catch (e: BackgroundManagerError) {
-      throw BackgroundManagerError(e.code, e.message, NativeBackgroundPigeonInteropCodec.encodeOrNull(e.details)).apply {
-        stackTrace = e.stackTrace
-      }
-    }
-  }
-  suspend fun killRunner() {
-    val pigeonVar_api = this.api ?: throw BackgroundManagerError("unregistered-instance", "NativeBackgroundClient has not been registered.")
-    try {
-      pigeonVar_api.killRunner()
-    } catch (e: BackgroundManagerError) {
-      throw BackgroundManagerError(e.code, e.message, NativeBackgroundPigeonInteropCodec.encodeOrNull(e.details)).apply {
+    } catch (e: TasksManagerError) {
+      throw TasksManagerError(e.code, e.message, NativeTasksPigeonInteropCodec.encodeOrNull(e.details)).apply {
         stackTrace = e.stackTrace
       }
     }

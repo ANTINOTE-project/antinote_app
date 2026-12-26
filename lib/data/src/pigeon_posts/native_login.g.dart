@@ -101,6 +101,10 @@ abstract class NativeLoginManagerForNativeInterop {
   Future<bool> manuallySyncAccount(String uid);
 
   Future<void> cancelManualSync(String uid);
+
+  bool getCalendarSyncState(String uid);
+
+  bool setCalendarSyncState(String uid, bool value);
 }
 
 class NativeLoginManager {
@@ -379,5 +383,47 @@ class NativeLoginManager {
         isNullValid: true,
     )
     ;
+  }
+
+  Future<bool> getCalendarSyncState(String uid) async {
+    if (_nativeInteropApi != null) {
+      return _nativeInteropApi.getCalendarSyncState(uid);
+    }
+    final pigeonVar_channelName = 'dev.flutter.pigeon.antinote_app.NativeLoginManager.getCalendarSyncState$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[uid]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as bool;
+  }
+
+  Future<bool> setCalendarSyncState(String uid, bool value) async {
+    if (_nativeInteropApi != null) {
+      return _nativeInteropApi.setCalendarSyncState(uid, value);
+    }
+    final pigeonVar_channelName = 'dev.flutter.pigeon.antinote_app.NativeLoginManager.setCalendarSyncState$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[uid, value]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as bool;
   }
 }

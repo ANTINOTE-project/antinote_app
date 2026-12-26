@@ -347,10 +347,13 @@
   "calendarSync": "Calendrier",
   "calendarSyncSubtitle": "Synchronise votre emploi du temps avec le calendrier de votre téléphone et le met à jour en arrière-plan",
 
+  "timetableSync": "Modifications dans l'emploi du temps",
+  "timetableSyncSubtitle": "Informe lorsque des modifications sont faites sur l'emploi du temps",
+
   "newsSync": "Annonces",
   "newsSyncSubtitle": "Quand vous recevez une information ou un sondage",
 
-  "discussionSync": "Messages",
+  "discussionSync": "Messages privés",
   "discussionSyncSubtitle": "Dès la réception d'un message de discussion",
 
   "homeworkSync": "Travaux à faire",

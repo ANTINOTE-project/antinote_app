@@ -26,18 +26,20 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.google.protobuf.Any
 import com.google.protobuf.ByteString
+import com.google.protobuf.any
 import com.google.protobuf.kotlin.toByteString
 import fr.antinote.antinote_app.App
 import fr.antinote.antinote_app.R
-import fr.antinote.antinote_app.background.BackgroundWorker
+import fr.antinote.antinote_app.tasks.BackgroundWorker
 import fr.antinote.antinote_app.pigeon_posts.NativeLoginManager
 import fr.antinote.antinote_app.proto.AntinoteAccount
-import fr.antinote.antinote_app.proto.BackgroundTaskRequest
-import fr.antinote.antinote_app.proto.BackgroundTaskResponse
-import fr.antinote.antinote_app.proto.BackgroundTaskType
 import fr.antinote.antinote_app.proto.EncryptedCredentials
+import fr.antinote.antinote_app.proto.TaskRequestKt
+import fr.antinote.antinote_app.proto.TaskResponse
 import fr.antinote.antinote_app.proto.copy
+import fr.antinote.antinote_app.proto.encryptedCredentials
 import fr.antinote.antinote_app.proto.payloadOrNull
+import fr.antinote.antinote_app.proto.taskRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -66,6 +68,7 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
 
         fun accountKeyAlias(uid: String): String = "TOKEN / $uid"
 
+        @Throws(NoSuchElementException::class)
         fun accountForUid(context: Context, accountKey: String): Account {
             val am = AccountManager.get(context)
             return am.getAccountsByType(context.getString(R.string.account_type))
@@ -112,14 +115,12 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
             encryptedDek = cipher.doFinal(dek.encoded).toByteString()
         }
 
-        return EncryptedCredentials.newBuilder().run {
-            setCredentialData(ciphertext)
-            setCredentialIv(iv)
+        return encryptedCredentials {
+            credentialData = ciphertext
+            credentialIv = iv
 
-            setDekData(encryptedDek)
-            setDekIv(dekIv)
-
-            build()
+            dekData = encryptedDek
+            this.dekIv = dekIv
         }
     }
 
@@ -236,10 +237,9 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
 
         val credentials: Any? = if (account.storeSecurely) {
             encryptCredentials(account.uid, account.tokenCredentials, null)?.run {
-                Any.newBuilder().run {
-                    setTypeUrl("$TYPE_PREFIX/${javaClass.name}")
-                    setValue(toByteString())
-                    build()
+                any {
+                    typeUrl = "$TYPE_PREFIX/${javaClass.name}"
+                    value = this@run.toByteString()
                 }
             }
         } else {
@@ -393,10 +393,9 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
                                 return@updateData registry
                             }
 
-                            tokenCredentials = Any.newBuilder().run {
-                                setValue(newCredentials.toByteString())
-                                setTypeUrl("${TYPE_PREFIX}/${newCredentials.javaClass.name}")
-                                build()
+                            tokenCredentials = any {
+                                value = newCredentials.toByteString()
+                                typeUrl = "${TYPE_PREFIX}/${newCredentials.javaClass.name}"
                             }
                         } else {
                             val newCredentials = decryptCredentials(
@@ -427,10 +426,9 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
                             return@updateData registry
                         }
 
-                        tokenCredentials = Any.newBuilder().run {
-                            setValue(newCredentials.toByteString())
-                            setTypeUrl("${TYPE_PREFIX}/${newCredentials.javaClass.name}")
-                            build()
+                        tokenCredentials = any {
+                            value = newCredentials.toByteString()
+                            typeUrl = "${TYPE_PREFIX}/${newCredentials.javaClass.name}"
                         }
                     } else if (!hasTokenCredentials()) {
                         tokenCredentials = oldAccount.tokenCredentials
@@ -540,17 +538,16 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
             setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             setInputData(
                 workDataOf(
-                    BackgroundWorker.KEY_DATA to BackgroundTaskRequest.Bundle.newBuilder().run {
+                    BackgroundWorker.KEY_DATA to TaskRequestKt.bundle {
                         for (taskType in BackgroundWorker.SYNC_TASK_TYPES) {
-                            addRequests(
-                                BackgroundTaskRequest.newBuilder().apply {
+                            requests.add(
+                                taskRequest {
                                     type = taskType
-                                    addAccountRestriction(uid)
-                                })
+                                    accountRestriction.add(uid)
+                                }
+                            )
                         }
-
-                        build().toByteArray()
-                    })
+                    }.toByteArray())
             )
         }.build()
 
@@ -566,9 +563,9 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
         if (workInfo.state != WorkInfo.State.SUCCEEDED) return false
 
         val result =
-            BackgroundTaskResponse.Bundle.parseFrom(workInfo.outputData.getByteArray(uid)!!)
+            TaskResponse.Bundle.parseFrom(workInfo.outputData.getByteArray(uid)!!)
         for ([index, rawResp] in result.responsesMap) {
-            val resp = BackgroundTaskResponse.parseFrom(rawResp)
+            val resp = TaskResponse.parseFrom(rawResp)
             Log.i(
                 TAG,
                 "Task ${BackgroundWorker.SYNC_TASK_TYPES[index.toInt()].name} =>"
@@ -582,5 +579,27 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
     override suspend fun cancelManualSync(uid: String) {
         val workManager = WorkManager.getInstance(context)
         workManager.cancelUniqueWork(FORCE_SYNC_WORK_ID + uid)
+    }
+
+    override fun setCalendarSyncState(uid: String, value: Boolean): Boolean {
+        try {
+            val acc = accountForUid(context, uid)
+            ContentResolver.setSyncAutomatically(acc, "com.android.calendar", value)
+
+            return true
+        } catch (_: NoSuchElementException) {
+            // Could not find account.
+            return false
+        }
+    }
+
+    override fun getCalendarSyncState(uid: String): Boolean {
+        try {
+            val acc = accountForUid(context, uid)
+            return ContentResolver.getSyncAutomatically(acc, "com.android.calendar")
+        } catch (_: NoSuchElementException) {
+            // Could not find account.
+            return false
+        }
     }
 }

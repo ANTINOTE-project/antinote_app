@@ -60,4 +60,12 @@ class NativeAccountStorage implements AccountStorage {
   Future<bool> manuallySync(String uid) => _receiver.manuallySyncAccount(uid);
   @override
   Future<void> cancelManualSync(String uid) => _receiver.cancelManualSync(uid);
+
+  @override
+  Future<bool> getCalendarSyncState(String uid) =>
+      _receiver.getCalendarSyncState(uid);
+
+  @override
+  Future<bool> setCalendarSyncState(String uid, bool value) =>
+      _receiver.setCalendarSyncState(uid, value);
 }

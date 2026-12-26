@@ -9,4 +9,17 @@
     <string name="syncing">Syncing…</string>
     <string name="calendar_permission_message">Calendar permission is required to perform sync operation</string>
     <string name="notification_permission_message">Notification permission is required to send updates in background</string>
+    <string name="homework_channel_name">Homeworks</string>
+    <string name="homework_channel_description">When new homework is published</string>
+    <string name="discussion_channel_name">Direct Messages</string>
+    <string name="discussion_channel_description">When a DM is received</string>
+    <string name="news_channel_name">News</string>
+    <string name="news_channel_description">When you receive an announcement or a poll</string>
+    <string name="grade_channel_name">Grades</string>
+    <string name="grade_channel_description">When a new grade is published</string>
+    <string name="menu_channel_name">Menus</string>
+    <string name="menu_channel_description">Sent before lunch to tell you what the menu is</string>
+    <string name="timetable_channel_name">Changes in timetable</string>
+    <string name="timetable_channel_description">Notifies you when edits are performed on your timetable</string>
+    <string name="notification_group_description">Notifications that are sent while the app is in the background for this account</string>
 </resources>

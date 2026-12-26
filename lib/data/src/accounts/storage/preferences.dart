@@ -135,4 +135,11 @@ class PreferencesAccountStorage implements AccountStorage {
 
   @override
   Future<void> cancelManualSync(String uid) => Future.value();
+
+  @override
+  Future<bool> getCalendarSyncState(String uid) => Future.value(false);
+
+  @override
+  Future<bool> setCalendarSyncState(String uid, bool value) =>
+      Future.value(false);
 }

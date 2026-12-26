@@ -10,8 +10,8 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/services.dart';
 import 'package:jni/jni.dart';
-import './native_background.g.dart';
-import './native_background.g.jni.dart' as jni_bridge;
+import './native_tasks.g.dart';
+import './native_tasks.g.jni.dart' as jni_bridge;
 
 Uint8List? _jByteArrayToDart(JByteArray? array, {bool release = false}) {
   if (array == null) {
@@ -236,7 +236,7 @@ class _PigeonJniCodec {
 // ignore: unused_element
 class _PigeonJniBuffers {
   static JByteArray encode(Object? value) {
-    final ByteData data = pigeon_NativeBackgroundmessageCodec.encodeMessage(value)!;
+    final ByteData data = pigeon_NativeTasksmessageCodec.encodeMessage(value)!;
     final JByteArray array = JByteArray(data.lengthInBytes);
     array.setRange(0, data.lengthInBytes, data.buffer.asInt8List(data.offsetInBytes, data.lengthInBytes));
     return array;
@@ -248,7 +248,7 @@ class _PigeonJniBuffers {
 
   static Object? decode(JByteArray? array) {
     final Uint8List? bytes = _jByteArrayToDart(array, release: true);
-    return bytes == null ? null : pigeon_NativeBackgroundmessageCodec.decodeMessage(ByteData.sublistView(bytes));
+    return bytes == null ? null : pigeon_NativeTasksmessageCodec.decodeMessage(ByteData.sublistView(bytes));
   }
 }
 
@@ -281,8 +281,8 @@ void _pigeonUpdateFlutterApiEngineAffinity() {
   _BackgroundManagerRegistrar.pigeonVar_updateEngineAffinity();
 }
 PlatformException _wrapJniException(JThrowable e) {
-  if (e.isA<jni_bridge.BackgroundManagerError>(jni_bridge.BackgroundManagerError.type)) {
-    final jni_bridge.BackgroundManagerError pigeonError = e.as(jni_bridge.BackgroundManagerError.type);
+  if (e.isA<jni_bridge.TasksManagerError>(jni_bridge.TasksManagerError.type)) {
+    final jni_bridge.TasksManagerError pigeonError = e.as(jni_bridge.TasksManagerError.type);
     return PlatformException(
       code: pigeonError.code.toDartString(),
       message: pigeonError.message?.toDartString(),
@@ -452,6 +452,161 @@ void pigeon_set_up_BackgroundManager(
 }) => _BackgroundManagerRegistrar.pigeonVar_setUp(api, name: name);
 
 
+NativeTaskBridgeForNativeInterop? pigeon_getInstance_NativeTaskBridge({
+  String channelName = defaultInstanceName,
+}) => _NativeTaskBridgeForNativeInterop.getInstance(channelName: channelName);
+
+
+class _NativeTaskBridgeForNativeInterop implements NativeTaskBridgeForNativeInterop {
+  _NativeTaskBridgeForNativeInterop._withRegistrar({jni_bridge.NativeTaskBridgeRegistrar? jniApi}) : _jniApi = jniApi;
+
+  /// Returns instance of NativeTaskBridgeForNativeInterop with specified [channelName] if one has been registered.
+  ///
+  /// Returns the instance registered by this isolate's engine when it is known,
+  /// and otherwise the most recent registration.
+  static NativeTaskBridgeForNativeInterop? getInstance({String channelName = defaultInstanceName}) {
+    if (Platform.isAndroid) {
+      final int? engineId = PlatformDispatcher.instance.engineId;
+      final JString jName = channelName.toJString();
+      final jni_bridge.NativeTaskBridgeRegistrar? link;
+      try {
+        link = jni_bridge.NativeTaskBridgeRegistrar.pigeonResolveInstance(
+          engineId ?? _pigeonNoEngineKey,
+          _pigeonEngineAffinity ?? _pigeonNoEngineKey,
+          jName,
+        );
+      } finally {
+        jName.release();
+      }
+      if (link == null) {
+        _throwNoInstanceError(channelName);
+      }
+      if (link != null && _pigeonEngineAffinity == null) {
+        final int linkEngineKey = jni_bridge.NativeTaskBridgeRegistrar.pigeonEngineKeyOf(link);
+        if (linkEngineKey != _pigeonNoEngineKey && (engineId == null || linkEngineKey < 0)) {
+          _pigeonEngineAffinity = linkEngineKey;
+          _pigeonUpdateFlutterApiEngineAffinity();
+        }
+      }
+      return _NativeTaskBridgeForNativeInterop._withRegistrar(jniApi: link);
+    } else {
+      throw UnsupportedError('Native Interop is not supported on this platform. Use NativeTaskBridge instead.');
+    }
+  }
+
+  late final jni_bridge.NativeTaskBridgeRegistrar? _jniApi;
+
+  @override
+  void displayMessage(TaskMessageType messageType) {
+    try {
+      if (_jniApi != null) {
+        _jniApi.displayMessage(messageType.index);
+        return;
+      } else {
+        throw Exception('No JNI or FFI api available');
+      }
+    } on JThrowable catch (e) {
+      throw _wrapJniException(e);
+    }
+  }
+
+  @override
+  void initNotificationChannels(String accountUid, String accountName) {
+    try {
+      if (_jniApi != null) {
+        final JString pigeonVar_arg_accountUid = accountUid.toJString();
+        final JString pigeonVar_arg_accountName = accountName.toJString();
+        try {
+          _jniApi.initNotificationChannels(pigeonVar_arg_accountUid, pigeonVar_arg_accountName);
+          return;
+        } finally {
+          pigeonVar_arg_accountUid.release();
+          pigeonVar_arg_accountName.release();
+        }
+      } else {
+        throw Exception('No JNI or FFI api available');
+      }
+    } on JThrowable catch (e) {
+      throw _wrapJniException(e);
+    }
+  }
+
+}
+
+NativeBackgroundManagerForNativeInterop? pigeon_getInstance_NativeBackgroundManager({
+  String channelName = defaultInstanceName,
+}) => _NativeBackgroundManagerForNativeInterop.getInstance(channelName: channelName);
+
+
+class _NativeBackgroundManagerForNativeInterop implements NativeBackgroundManagerForNativeInterop {
+  _NativeBackgroundManagerForNativeInterop._withRegistrar({jni_bridge.NativeBackgroundManagerRegistrar? jniApi}) : _jniApi = jniApi;
+
+  /// Returns instance of NativeBackgroundManagerForNativeInterop with specified [channelName] if one has been registered.
+  ///
+  /// Returns the instance registered by this isolate's engine when it is known,
+  /// and otherwise the most recent registration.
+  static NativeBackgroundManagerForNativeInterop? getInstance({String channelName = defaultInstanceName}) {
+    if (Platform.isAndroid) {
+      final int? engineId = PlatformDispatcher.instance.engineId;
+      final JString jName = channelName.toJString();
+      final jni_bridge.NativeBackgroundManagerRegistrar? link;
+      try {
+        link = jni_bridge.NativeBackgroundManagerRegistrar.pigeonResolveInstance(
+          engineId ?? _pigeonNoEngineKey,
+          _pigeonEngineAffinity ?? _pigeonNoEngineKey,
+          jName,
+        );
+      } finally {
+        jName.release();
+      }
+      if (link == null) {
+        _throwNoInstanceError(channelName);
+      }
+      if (link != null && _pigeonEngineAffinity == null) {
+        final int linkEngineKey = jni_bridge.NativeBackgroundManagerRegistrar.pigeonEngineKeyOf(link);
+        if (linkEngineKey != _pigeonNoEngineKey && (engineId == null || linkEngineKey < 0)) {
+          _pigeonEngineAffinity = linkEngineKey;
+          _pigeonUpdateFlutterApiEngineAffinity();
+        }
+      }
+      return _NativeBackgroundManagerForNativeInterop._withRegistrar(jniApi: link);
+    } else {
+      throw UnsupportedError('Native Interop is not supported on this platform. Use NativeBackgroundManager instead.');
+    }
+  }
+
+  late final jni_bridge.NativeBackgroundManagerRegistrar? _jniApi;
+
+  @override
+  void onReady(bool success) {
+    try {
+      if (_jniApi != null) {
+        _jniApi.onReady(success);
+        return;
+      } else {
+        throw Exception('No JNI or FFI api available');
+      }
+    } on JThrowable catch (e) {
+      throw _wrapJniException(e);
+    }
+  }
+
+  @override
+  Future<void> killRunner() async {
+    try {
+      if (_jniApi != null) {
+        await _jniApi.killRunner();
+        return;
+      } else {
+        throw Exception('No JNI or FFI api available');
+      }
+    } on JThrowable catch (e) {
+      throw _wrapJniException(e);
+    }
+  }
+
+}
+
 NativeBackgroundClientForNativeInterop? pigeon_getInstance_NativeBackgroundClient({
   String channelName = defaultInstanceName,
 }) => _NativeBackgroundClientForNativeInterop.getInstance(channelName: channelName);
@@ -497,20 +652,6 @@ class _NativeBackgroundClientForNativeInterop implements NativeBackgroundClientF
   late final jni_bridge.NativeBackgroundClientRegistrar? _jniApi;
 
   @override
-  void onReady(bool success) {
-    try {
-      if (_jniApi != null) {
-        _jniApi.onReady(success);
-        return;
-      } else {
-        throw Exception('No JNI or FFI api available');
-      }
-    } on JThrowable catch (e) {
-      throw _wrapJniException(e);
-    }
-  }
-
-  @override
   void taskFinished(String accountUid, int index, Uint8List response) {
     try {
       if (_jniApi != null) {
@@ -523,34 +664,6 @@ class _NativeBackgroundClientForNativeInterop implements NativeBackgroundClientF
           pigeonVar_arg_accountUid.release();
           pigeonVar_arg_response.release();
         }
-      } else {
-        throw Exception('No JNI or FFI api available');
-      }
-    } on JThrowable catch (e) {
-      throw _wrapJniException(e);
-    }
-  }
-
-  @override
-  void displayMessage(TaskMessageType messageType) {
-    try {
-      if (_jniApi != null) {
-        _jniApi.displayMessage(messageType.index);
-        return;
-      } else {
-        throw Exception('No JNI or FFI api available');
-      }
-    } on JThrowable catch (e) {
-      throw _wrapJniException(e);
-    }
-  }
-
-  @override
-  Future<void> killRunner() async {
-    try {
-      if (_jniApi != null) {
-        await _jniApi.killRunner();
-        return;
       } else {
         throw Exception('No JNI or FFI api available');
       }

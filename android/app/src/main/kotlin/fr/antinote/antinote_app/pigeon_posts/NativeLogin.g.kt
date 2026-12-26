@@ -172,6 +172,8 @@ interface NativeLoginManager {
   suspend fun updateAccount(newRawAccount: ByteArray, uid: String): Boolean
   suspend fun manuallySyncAccount(uid: String): Boolean
   suspend fun cancelManualSync(uid: String)
+  fun getCalendarSyncState(uid: String): Boolean
+  fun setCalendarSyncState(uid: String, value: Boolean): Boolean
 }
 @Keep
 class NativeLoginManagerRegistrar private constructor(private val engineKey: Long) {
@@ -411,6 +413,26 @@ class NativeLoginManagerRegistrar private constructor(private val engineKey: Lon
     val pigeonVar_api = this.api ?: throw NativeLoginError("unregistered-instance", "NativeLoginManager has not been registered.")
     try {
       pigeonVar_api.cancelManualSync(uid)
+    } catch (e: NativeLoginError) {
+      throw NativeLoginError(e.code, e.message, NativeLoginPigeonInteropCodec.encodeOrNull(e.details)).apply {
+        stackTrace = e.stackTrace
+      }
+    }
+  }
+  fun getCalendarSyncState(uid: String): Boolean {
+    val pigeonVar_api = this.api ?: throw NativeLoginError("unregistered-instance", "NativeLoginManager has not been registered.")
+    try {
+      return pigeonVar_api.getCalendarSyncState(uid)
+    } catch (e: NativeLoginError) {
+      throw NativeLoginError(e.code, e.message, NativeLoginPigeonInteropCodec.encodeOrNull(e.details)).apply {
+        stackTrace = e.stackTrace
+      }
+    }
+  }
+  fun setCalendarSyncState(uid: String, value: Boolean): Boolean {
+    val pigeonVar_api = this.api ?: throw NativeLoginError("unregistered-instance", "NativeLoginManager has not been registered.")
+    try {
+      return pigeonVar_api.setCalendarSyncState(uid, value)
     } catch (e: NativeLoginError) {
       throw NativeLoginError(e.code, e.message, NativeLoginPigeonInteropCodec.encodeOrNull(e.details)).apply {
         stackTrace = e.stackTrace

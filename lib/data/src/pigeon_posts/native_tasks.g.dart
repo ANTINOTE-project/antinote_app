@@ -9,9 +9,16 @@ import 'dart:typed_data' show Float64List, Int32List, Int64List;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, internal, protected, visibleForTesting;
-import './native_background.g.dart'
-    if (dart.library.ffi) './native_background.native_interop.g.dart'
+import './native_tasks.g.dart'
+    if (dart.library.ffi) './native_tasks.native_interop.g.dart'
     as pigeon_native;
+
+const String timetableNotificationChannel = 'fr.antinote.antinote_app.timetable';
+const String newsNotificationChannel = 'fr.antinote.antinote_app.news';
+const String dmNotificationChannel = 'fr.antinote.antinote_app.dm';
+const String homeworkNotificationChannel = 'fr.antinote.antinote_app.homeworks';
+const String gradesNotificationChannel = 'fr.antinote.antinote_app.grades';
+const String menusNotificationChannel = 'fr.antinote.antinote_app.menus';
 
 Object? _extractReplyValueOrThrow(
     List<Object?>? replyList,
@@ -85,7 +92,7 @@ class _PigeonCodec extends StandardMessageCodec {
 }
 
 @internal
-const StandardMessageCodec pigeon_NativeBackgroundmessageCodec = _PigeonCodec();
+const StandardMessageCodec pigeon_NativeTasksmessageCodec = _PigeonCodec();
 const String defaultInstanceName = 'PigeonDefaultClassName32uh4ui3lh445uh4h3l2l455g4y34u';
 
 @internal
@@ -252,6 +259,240 @@ abstract class BackgroundManager {
 }
 
 @internal
+NativeTaskBridgeForNativeInterop? pigeon_getInstance_NativeTaskBridge({
+  String channelName = defaultInstanceName,
+}) {
+  throw UnsupportedError(
+    'Native Interop is not supported on this platform. Use NativeTaskBridge instead.',
+  );
+}
+
+
+abstract class NativeTaskBridgeForNativeInterop {
+  /// Returns instance of NativeTaskBridgeForNativeInterop with specified [channelName] if one has been registered.
+  static NativeTaskBridgeForNativeInterop? getInstance({String channelName = defaultInstanceName}) =>
+      pigeon_native.pigeon_getInstance_NativeTaskBridge(channelName: channelName);
+
+  void displayMessage(TaskMessageType messageType);
+
+  void initNotificationChannels(String accountUid, String accountName);
+}
+
+/// Acts as a bridge between native features of the OS and the tasks that need
+/// to access them.
+class NativeTaskBridge {
+  /// Constructor for [NativeTaskBridge]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  NativeTaskBridge({
+      BinaryMessenger? binaryMessenger, 
+      String messageChannelSuffix = '', 
+      NativeTaskBridgeForNativeInterop? nativeInteropApi,
+  })
+      : pigeonVar_binaryMessenger = binaryMessenger,
+        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '',
+  _nativeInteropApi = nativeInteropApi;
+
+
+  /// Creates an instance of [NativeTaskBridge] that requests an instance of
+  /// [NativeTaskBridgeForNativeInterop] from the host platform with a matching instance name
+  /// to [messageChannelSuffix] or the default instance.
+  ///
+  /// Throws [ArgumentError] if no matching instance can be found.
+  factory NativeTaskBridge.createWithNativeInteropApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) {
+    if (kIsWeb) {
+      throw UnsupportedError(
+        'Native Interop is not supported on this platform. Use the default constructor of NativeTaskBridge instead.',
+      );
+    }
+    final NativeTaskBridgeForNativeInterop? nativeInteropApi =
+        NativeTaskBridgeForNativeInterop.getInstance(
+      channelName: messageChannelSuffix.isEmpty ? defaultInstanceName : messageChannelSuffix,
+    );
+    if (nativeInteropApi == null) {
+      throw ArgumentError(
+        'No NativeTaskBridge instance with ${messageChannelSuffix.isEmpty ? 'no ' : ''}instance name ${messageChannelSuffix.isNotEmpty ? '"$messageChannelSuffix" ' : ''}found.',
+      );
+    }
+    return NativeTaskBridge(
+      binaryMessenger: binaryMessenger,
+      messageChannelSuffix: messageChannelSuffix,
+      nativeInteropApi: nativeInteropApi,
+    );
+  }
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  final NativeTaskBridgeForNativeInterop? _nativeInteropApi;
+
+  /// We use toasts as those can be seen whatever the context is (almost).
+  Future<void> displayMessage(TaskMessageType messageType) async {
+    if (_nativeInteropApi != null) {
+      return _nativeInteropApi.displayMessage(messageType);
+    }
+    final pigeonVar_channelName = 'dev.flutter.pigeon.antinote_app.NativeTaskBridge.displayMessage$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[messageType]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
+  /// Creates the different notifications channels for a specific account.
+  Future<void> initNotificationChannels(String accountUid, String accountName) async {
+    if (_nativeInteropApi != null) {
+      return _nativeInteropApi.initNotificationChannels(accountUid, accountName);
+    }
+    final pigeonVar_channelName = 'dev.flutter.pigeon.antinote_app.NativeTaskBridge.initNotificationChannels$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[accountUid, accountName]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+}
+
+@internal
+NativeBackgroundManagerForNativeInterop? pigeon_getInstance_NativeBackgroundManager({
+  String channelName = defaultInstanceName,
+}) {
+  throw UnsupportedError(
+    'Native Interop is not supported on this platform. Use NativeBackgroundManager instead.',
+  );
+}
+
+
+abstract class NativeBackgroundManagerForNativeInterop {
+  /// Returns instance of NativeBackgroundManagerForNativeInterop with specified [channelName] if one has been registered.
+  static NativeBackgroundManagerForNativeInterop? getInstance({String channelName = defaultInstanceName}) =>
+      pigeon_native.pigeon_getInstance_NativeBackgroundManager(channelName: channelName);
+
+  void onReady(bool success);
+
+  Future<void> killRunner();
+}
+
+/// Manages the relation with the [BackgroundManager] and is a gateway for
+/// system actions to perform in tasks tasks.
+class NativeBackgroundManager {
+  /// Constructor for [NativeBackgroundManager]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  NativeBackgroundManager({
+      BinaryMessenger? binaryMessenger, 
+      String messageChannelSuffix = '', 
+      NativeBackgroundManagerForNativeInterop? nativeInteropApi,
+  })
+      : pigeonVar_binaryMessenger = binaryMessenger,
+        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '',
+  _nativeInteropApi = nativeInteropApi;
+
+
+  /// Creates an instance of [NativeBackgroundManager] that requests an instance of
+  /// [NativeBackgroundManagerForNativeInterop] from the host platform with a matching instance name
+  /// to [messageChannelSuffix] or the default instance.
+  ///
+  /// Throws [ArgumentError] if no matching instance can be found.
+  factory NativeBackgroundManager.createWithNativeInteropApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) {
+    if (kIsWeb) {
+      throw UnsupportedError(
+        'Native Interop is not supported on this platform. Use the default constructor of NativeBackgroundManager instead.',
+      );
+    }
+    final NativeBackgroundManagerForNativeInterop? nativeInteropApi =
+        NativeBackgroundManagerForNativeInterop.getInstance(
+      channelName: messageChannelSuffix.isEmpty ? defaultInstanceName : messageChannelSuffix,
+    );
+    if (nativeInteropApi == null) {
+      throw ArgumentError(
+        'No NativeBackgroundManager instance with ${messageChannelSuffix.isEmpty ? 'no ' : ''}instance name ${messageChannelSuffix.isNotEmpty ? '"$messageChannelSuffix" ' : ''}found.',
+      );
+    }
+    return NativeBackgroundManager(
+      binaryMessenger: binaryMessenger,
+      messageChannelSuffix: messageChannelSuffix,
+      nativeInteropApi: nativeInteropApi,
+    );
+  }
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  final NativeBackgroundManagerForNativeInterop? _nativeInteropApi;
+
+  /// Called once the Flutter-side [BackgroundManager] is set up (or has failed
+  /// to set up).
+  Future<void> onReady(bool success) async {
+    if (_nativeInteropApi != null) {
+      return _nativeInteropApi.onReady(success);
+    }
+    final pigeonVar_channelName = 'dev.flutter.pigeon.antinote_app.NativeBackgroundManager.onReady$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[success]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
+  /// Sent when all clients have been disconnected. The base client may ignore
+  /// this call and keep the runner working as usual if it wants to reuse it.
+  Future<void> killRunner() async {
+    if (_nativeInteropApi != null) {
+      return _nativeInteropApi.killRunner();
+    }
+    final pigeonVar_channelName = 'dev.flutter.pigeon.antinote_app.NativeBackgroundManager.killRunner$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+}
+
+@internal
 NativeBackgroundClientForNativeInterop? pigeon_getInstance_NativeBackgroundClient({
   String channelName = defaultInstanceName,
 }) {
@@ -266,16 +507,10 @@ abstract class NativeBackgroundClientForNativeInterop {
   static NativeBackgroundClientForNativeInterop? getInstance({String channelName = defaultInstanceName}) =>
       pigeon_native.pigeon_getInstance_NativeBackgroundClient(channelName: channelName);
 
-  void onReady(bool success);
-
   void taskFinished(String accountUid, int index, Uint8List response);
-
-  void displayMessage(TaskMessageType messageType);
-
-  Future<void> killRunner();
 }
 
-/// Represents a client to the background runner. Each client must have its ID
+/// Represents a client to the tasks runner. Each client must have its ID
 /// as its instance name so that the manager knows who to address to.
 class NativeBackgroundClient {
   /// Constructor for [NativeBackgroundClient]. The [binaryMessenger] named argument is
@@ -328,28 +563,6 @@ class NativeBackgroundClient {
 
   final NativeBackgroundClientForNativeInterop? _nativeInteropApi;
 
-  /// Called once the Flutter-side [BackgroundManager] is set up (or has failed
-  /// to set up).
-  Future<void> onReady(bool success) async {
-    if (_nativeInteropApi != null) {
-      return _nativeInteropApi.onReady(success);
-    }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.antinote_app.NativeBackgroundClient.onReady$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[success]);
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
-  }
-
   /// Called when a task is finished. Other packets with the same index may be
   /// sent because the task may still be running on other accounts.
   Future<void> taskFinished(String accountUid, int index, Uint8List response) async {
@@ -363,49 +576,6 @@ class NativeBackgroundClient {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[accountUid, index, response]);
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
-  }
-
-  /// We use toasts as those can be seen whatever the context is (almost).
-  Future<void> displayMessage(TaskMessageType messageType) async {
-    if (_nativeInteropApi != null) {
-      return _nativeInteropApi.displayMessage(messageType);
-    }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.antinote_app.NativeBackgroundClient.displayMessage$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[messageType]);
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
-  }
-
-  /// Sent when all clients have been disconnected. The base client may ignore
-  /// this call and keep the runner working as usual if it wants to reuse it.
-  Future<void> killRunner() async {
-    if (_nativeInteropApi != null) {
-      return _nativeInteropApi.killRunner();
-    }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.antinote_app.NativeBackgroundClient.killRunner$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
         pigeonVar_replyList,

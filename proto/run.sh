@@ -4,4 +4,4 @@ cd ..
 
 cd android/ || exit
 # This is the config that's used by IntelliJ to find the protobufs...
-./gradlew :app:generateDevIndependentDebugProto || cd ..
+./gradlew :app:generateDevIndependentDebugProto --configuration-cache || cd ..

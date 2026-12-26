@@ -2,11 +2,11 @@ import 'package:pigeon/pigeon.dart';
 
 @ConfigurePigeon(
   PigeonOptions(
-    dartOut: 'lib/data/src/pigeon_posts/native_background.g.dart',
+    dartOut: 'lib/data/src/pigeon_posts/native_tasks.g.dart',
     dartOptions: DartOptions(),
-    kotlinOut: 'android/app/src/main/kotlin/fr/antinote/antinote_app/pigeon_posts/NativeBackground.g.kt',
+    kotlinOut: 'android/app/src/main/kotlin/fr/antinote/antinote_app/pigeon_posts/NativeTasks.g.kt',
     kotlinOptions: KotlinOptions(
-      errorClassName: 'BackgroundManagerError',
+      errorClassName: 'TasksManagerError',
       package: 'fr.antinote.antinote_app.pigeon_posts',
 
       useJni: true,
@@ -44,23 +44,44 @@ abstract class BackgroundManager {
   Map<String, List<int>> runTasks(Map<int, Uint8List> requests, int client);
 }
 
+const String timetableNotificationChannel =
+    'fr.antinote.antinote_app.timetable';
+const String newsNotificationChannel = 'fr.antinote.antinote_app.news';
+const String dmNotificationChannel = 'fr.antinote.antinote_app.dm';
+const String homeworkNotificationChannel = 'fr.antinote.antinote_app.homeworks';
+const String gradesNotificationChannel = 'fr.antinote.antinote_app.grades';
+const String menusNotificationChannel = 'fr.antinote.antinote_app.menus';
+
 @HostApi()
-/// Represents a client to the background runner. Each client must have its ID
-/// as its instance name so that the manager knows who to address to.
-abstract class NativeBackgroundClient {
+/// Acts as a bridge between native features of the OS and the tasks that need
+/// to access them.
+abstract class NativeTaskBridge {
+  /// We use toasts as those can be seen whatever the context is (almost).
+  void displayMessage(TaskMessageType messageType);
+
+  /// Creates the different notifications channels for a specific account.
+  void initNotificationChannels(String accountUid, String accountName);
+}
+
+@HostApi()
+/// Manages the relation with the [BackgroundManager] and is a gateway for
+/// system actions to perform in tasks tasks.
+abstract class NativeBackgroundManager {
   /// Called once the Flutter-side [BackgroundManager] is set up (or has failed
   /// to set up).
   void onReady(bool success);
-
-  /// Called when a task is finished. Other packets with the same index may be
-  /// sent because the task may still be running on other accounts.
-  void taskFinished(String accountUid, int index, Uint8List response);
-
-  /// We use toasts as those can be seen whatever the context is (almost).
-  void displayMessage(TaskMessageType messageType);
 
   @async
   /// Sent when all clients have been disconnected. The base client may ignore
   /// this call and keep the runner working as usual if it wants to reuse it.
   void killRunner();
+}
+
+@HostApi()
+/// Represents a client to the tasks runner. Each client must have its ID
+/// as its instance name so that the manager knows who to address to.
+abstract class NativeBackgroundClient {
+  /// Called when a task is finished. Other packets with the same index may be
+  /// sent because the task may still be running on other accounts.
+  void taskFinished(String accountUid, int index, Uint8List response);
 }

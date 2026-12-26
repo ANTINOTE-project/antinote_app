@@ -11,20 +11,20 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.work.Constraints
-import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import androidx.work.await
+import androidx.work.workDataOf
 import fr.antinote.antinote_app.R
 import fr.antinote.antinote_app.auth.LoginManager
-import fr.antinote.antinote_app.background.BackgroundWorker
-import fr.antinote.antinote_app.proto.BackgroundTaskRequest
-import fr.antinote.antinote_app.proto.BackgroundTaskResponse
-import fr.antinote.antinote_app.proto.BackgroundTaskType
+import fr.antinote.antinote_app.tasks.BackgroundWorker
+import fr.antinote.antinote_app.proto.TaskRequestKt
+import fr.antinote.antinote_app.proto.TaskResponse
+import fr.antinote.antinote_app.proto.TaskType
+import fr.antinote.antinote_app.proto.taskRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -67,22 +67,18 @@ class SyncAdapter @JvmOverloads constructor(
             setConstraints(
                 Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
             )
-            setInputData(Data.Builder().run {
-                putByteArray(
-                    BackgroundWorker.KEY_DATA, BackgroundTaskRequest.Bundle.newBuilder().run {
-                        addRequests(
-                            BackgroundTaskRequest.newBuilder().apply {
-                                setType(
-                                    BackgroundTaskType.SYNC_CALENDAR
-                                )
-                                addAccountRestriction(uid)
-                            })
-
-                        build().toByteArray()
-                    })
-
-                build()
-            })
+            setInputData(
+                workDataOf(
+                    BackgroundWorker.KEY_DATA to TaskRequestKt.bundle {
+                        requests.add(
+                            taskRequest {
+                                type = TaskType.SYNC_CALENDAR
+                                accountRestriction.add(uid)
+                            }
+                        )
+                    }.toByteArray()
+                )
+            )
 
             build()
         }
@@ -91,23 +87,24 @@ class SyncAdapter @JvmOverloads constructor(
         val workManager = WorkManager.getInstance(context)
 
         workManager.enqueueUniqueWork(
-                LEGACY_SYNC_WORK + thread.name,
-                ExistingWorkPolicy.REPLACE,
-                request
-            )
+            LEGACY_SYNC_WORK + thread.name,
+            ExistingWorkPolicy.REPLACE,
+            request
+        )
 
         runBlocking {
             val workInfo = workManager.getWorkInfoByIdFlow(request.id).filterNotNull()
                 .first { it.state.isFinished }
 
-            if(workInfo.state != WorkInfo.State.SUCCEEDED) {
+            if (workInfo.state != WorkInfo.State.SUCCEEDED) {
                 syncResult.stats.numAuthExceptions += 1
             }
 
-            val result = BackgroundTaskResponse.Bundle.parseFrom(workInfo.outputData.getByteArray(uid)!!)
-            val res = BackgroundTaskResponse.parseFrom(result.getResponsesOrThrow(0))
+            val result =
+                TaskResponse.Bundle.parseFrom(workInfo.outputData.getByteArray(uid)!!)
+            val res = TaskResponse.parseFrom(result.getResponsesOrThrow(0))
 
-            if(res.resultType != BackgroundTaskResponse.Type.SUCCESS) {
+            if (res.resultType != TaskResponse.Type.SUCCESS) {
                 syncResult.stats.numIoExceptions += 1
             }
         }

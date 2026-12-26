@@ -15,9 +15,9 @@ import 'dart:convert' as $convert;
 import 'dart:core' as $core;
 import 'dart:typed_data' as $typed_data;
 
-@$core.Deprecated('Use backgroundTaskTypeDescriptor instead')
-const BackgroundTaskType$json = {
-  '1': 'BackgroundTaskType',
+@$core.Deprecated('Use taskTypeDescriptor instead')
+const TaskType$json = {
+  '1': 'TaskType',
   '2': [
     {'1': 'SYNC_CALENDAR', '2': 0},
     {'1': 'SYNC_TIMETABLE_NOTIFICATIONS', '2': 1},
@@ -31,24 +31,24 @@ const BackgroundTaskType$json = {
   ],
 };
 
-/// Descriptor for `BackgroundTaskType`. Decode as a `google.protobuf.EnumDescriptorProto`.
-final $typed_data.Uint8List backgroundTaskTypeDescriptor = $convert.base64Decode(
-    'ChJCYWNrZ3JvdW5kVGFza1R5cGUSEQoNU1lOQ19DQUxFTkRBUhAAEiAKHFNZTkNfVElNRVRBQk'
-    'xFX05PVElGSUNBVElPTlMQARIbChdTWU5DX05FV1NfTk9USUZJQ0FUSU9OUxACEhkKFVNZTkNf'
-    'RE1fTk9USUZJQ0FUSU9OUxADEh8KG1NZTkNfSE9NRVdPUktfTk9USUZJQ0FUSU9OUxAEEhwKGF'
-    'NZTkNfR1JBREVfTk9USUZJQ0FUSU9OUxAFEhsKF1NZTkNfTUVOVV9OT1RJRklDQVRJT05TEAYS'
-    'FgoSU0VUX0hPTUVXT1JLX1NUQVRFEAcSDgoKU0VORF9SRVBMWRAI');
+/// Descriptor for `TaskType`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List taskTypeDescriptor = $convert.base64Decode(
+    'CghUYXNrVHlwZRIRCg1TWU5DX0NBTEVOREFSEAASIAocU1lOQ19USU1FVEFCTEVfTk9USUZJQ0'
+    'FUSU9OUxABEhsKF1NZTkNfTkVXU19OT1RJRklDQVRJT05TEAISGQoVU1lOQ19ETV9OT1RJRklD'
+    'QVRJT05TEAMSHwobU1lOQ19IT01FV09SS19OT1RJRklDQVRJT05TEAQSHAoYU1lOQ19HUkFERV'
+    '9OT1RJRklDQVRJT05TEAUSGwoXU1lOQ19NRU5VX05PVElGSUNBVElPTlMQBhIWChJTRVRfSE9N'
+    'RVdPUktfU1RBVEUQBxIOCgpTRU5EX1JFUExZEAg=');
 
-@$core.Deprecated('Use backgroundTaskRequestDescriptor instead')
-const BackgroundTaskRequest$json = {
-  '1': 'BackgroundTaskRequest',
+@$core.Deprecated('Use taskRequestDescriptor instead')
+const TaskRequest$json = {
+  '1': 'TaskRequest',
   '2': [
     {
       '1': 'type',
       '3': 1,
       '4': 1,
       '5': 14,
-      '6': '.antinote_app.BackgroundTaskType',
+      '6': '.antinote_app.TaskType',
       '10': 'type'
     },
     {
@@ -75,11 +75,11 @@ const BackgroundTaskRequest$json = {
       '10': 'perAccountTimeRestriction'
     },
   ],
-  '3': [BackgroundTaskRequest_Bundle$json],
+  '3': [TaskRequest_Bundle$json],
 };
 
-@$core.Deprecated('Use backgroundTaskRequestDescriptor instead')
-const BackgroundTaskRequest_Bundle$json = {
+@$core.Deprecated('Use taskRequestDescriptor instead')
+const TaskRequest_Bundle$json = {
   '1': 'Bundle',
   '2': [
     {
@@ -87,21 +87,20 @@ const BackgroundTaskRequest_Bundle$json = {
       '3': 1,
       '4': 3,
       '5': 11,
-      '6': '.antinote_app.BackgroundTaskRequest',
+      '6': '.antinote_app.TaskRequest',
       '10': 'requests'
     },
   ],
 };
 
-/// Descriptor for `BackgroundTaskRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List backgroundTaskRequestDescriptor = $convert.base64Decode(
-    'ChVCYWNrZ3JvdW5kVGFza1JlcXVlc3QSNAoEdHlwZRgBIAEoDjIgLmFudGlub3RlX2FwcC5CYW'
-    'NrZ3JvdW5kVGFza1R5cGVSBHR5cGUSNAoKcGFyYW1ldGVycxgCIAEoCzIULmdvb2dsZS5wcm90'
-    'b2J1Zi5BbnlSCnBhcmFtZXRlcnMSLwoTYWNjb3VudF9yZXN0cmljdGlvbhgDIAMoCVISYWNjb3'
-    'VudFJlc3RyaWN0aW9uEloKHHBlcl9hY2NvdW50X3RpbWVfcmVzdHJpY3Rpb24YBCABKAsyGS5n'
-    'b29nbGUucHJvdG9idWYuRHVyYXRpb25SGXBlckFjY291bnRUaW1lUmVzdHJpY3Rpb24aSQoGQn'
-    'VuZGxlEj8KCHJlcXVlc3RzGAEgAygLMiMuYW50aW5vdGVfYXBwLkJhY2tncm91bmRUYXNrUmVx'
-    'dWVzdFIIcmVxdWVzdHM=');
+/// Descriptor for `TaskRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List taskRequestDescriptor = $convert.base64Decode(
+    'CgtUYXNrUmVxdWVzdBIqCgR0eXBlGAEgASgOMhYuYW50aW5vdGVfYXBwLlRhc2tUeXBlUgR0eX'
+    'BlEjQKCnBhcmFtZXRlcnMYAiABKAsyFC5nb29nbGUucHJvdG9idWYuQW55UgpwYXJhbWV0ZXJz'
+    'Ei8KE2FjY291bnRfcmVzdHJpY3Rpb24YAyADKAlSEmFjY291bnRSZXN0cmljdGlvbhJaChxwZX'
+    'JfYWNjb3VudF90aW1lX3Jlc3RyaWN0aW9uGAQgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0'
+    'aW9uUhlwZXJBY2NvdW50VGltZVJlc3RyaWN0aW9uGj8KBkJ1bmRsZRI1CghyZXF1ZXN0cxgBIA'
+    'MoCzIZLmFudGlub3RlX2FwcC5UYXNrUmVxdWVzdFIIcmVxdWVzdHM=');
 
 @$core.Deprecated('Use homeworkStateTaskParametersDescriptor instead')
 const HomeworkStateTaskParameters$json = {
@@ -124,16 +123,16 @@ final $typed_data.Uint8List homeworkStateTaskParametersDescriptor =
         'ChtIb21ld29ya1N0YXRlVGFza1BhcmFtZXRlcnMSLAoSaG9tZXdvcmtfdmlzdWFsX2lkGAEgAS'
         'gJUhBob21ld29ya1Zpc3VhbElkEhsKCW5ld19zdGF0ZRgCIAEoCFIIbmV3U3RhdGU=');
 
-@$core.Deprecated('Use backgroundTaskResponseDescriptor instead')
-const BackgroundTaskResponse$json = {
-  '1': 'BackgroundTaskResponse',
+@$core.Deprecated('Use taskResponseDescriptor instead')
+const TaskResponse$json = {
+  '1': 'TaskResponse',
   '2': [
     {
       '1': 'result_type',
       '3': 1,
       '4': 1,
       '5': 14,
-      '6': '.antinote_app.BackgroundTaskResponse.Type',
+      '6': '.antinote_app.TaskResponse.Type',
       '10': 'resultType'
     },
     {
@@ -145,12 +144,12 @@ const BackgroundTaskResponse$json = {
       '10': 'payload'
     },
   ],
-  '3': [BackgroundTaskResponse_Bundle$json],
-  '4': [BackgroundTaskResponse_Type$json],
+  '3': [TaskResponse_Bundle$json, TaskResponse_ExceptionPayload$json],
+  '4': [TaskResponse_Type$json],
 };
 
-@$core.Deprecated('Use backgroundTaskResponseDescriptor instead')
-const BackgroundTaskResponse_Bundle$json = {
+@$core.Deprecated('Use taskResponseDescriptor instead')
+const TaskResponse_Bundle$json = {
   '1': 'Bundle',
   '2': [
     {
@@ -158,15 +157,15 @@ const BackgroundTaskResponse_Bundle$json = {
       '3': 1,
       '4': 3,
       '5': 11,
-      '6': '.antinote_app.BackgroundTaskResponse.Bundle.ResponsesEntry',
+      '6': '.antinote_app.TaskResponse.Bundle.ResponsesEntry',
       '10': 'responses'
     },
   ],
-  '3': [BackgroundTaskResponse_Bundle_ResponsesEntry$json],
+  '3': [TaskResponse_Bundle_ResponsesEntry$json],
 };
 
-@$core.Deprecated('Use backgroundTaskResponseDescriptor instead')
-const BackgroundTaskResponse_Bundle_ResponsesEntry$json = {
+@$core.Deprecated('Use taskResponseDescriptor instead')
+const TaskResponse_Bundle_ResponsesEntry$json = {
   '1': 'ResponsesEntry',
   '2': [
     {'1': 'key', '3': 1, '4': 1, '5': 4, '10': 'key'},
@@ -175,8 +174,39 @@ const BackgroundTaskResponse_Bundle_ResponsesEntry$json = {
   '7': {'7': true},
 };
 
-@$core.Deprecated('Use backgroundTaskResponseDescriptor instead')
-const BackgroundTaskResponse_Type$json = {
+@$core.Deprecated('Use taskResponseDescriptor instead')
+const TaskResponse_ExceptionPayload$json = {
+  '1': 'ExceptionPayload',
+  '2': [
+    {
+      '1': 'error_type',
+      '3': 1,
+      '4': 1,
+      '5': 14,
+      '6': '.antinote_app.TaskResponse.ExceptionPayload.Type',
+      '10': 'errorType'
+    },
+    {'1': 'message', '3': 2, '4': 1, '5': 9, '10': 'message'},
+  ],
+  '4': [TaskResponse_ExceptionPayload_Type$json],
+};
+
+@$core.Deprecated('Use taskResponseDescriptor instead')
+const TaskResponse_ExceptionPayload_Type$json = {
+  '1': 'Type',
+  '2': [
+    {'1': 'GENERIC', '2': 0},
+    {'1': 'ACCOUNT_NOT_FOUND', '2': 1},
+    {'1': 'COULD_NOT_LOAD_ACCOUNT', '2': 2},
+    {'1': 'TASK_UNAVAILABLE', '2': 3},
+    {'1': 'INVALID_PARAMETERS', '2': 4},
+    {'1': 'TIMEOUT', '2': 5},
+    {'1': 'INVALID_ENVIRONMENT', '2': 6},
+  ],
+};
+
+@$core.Deprecated('Use taskResponseDescriptor instead')
+const TaskResponse_Type$json = {
   '1': 'Type',
   '2': [
     {'1': 'FAILURE', '2': 0},
@@ -185,12 +215,17 @@ const BackgroundTaskResponse_Type$json = {
   ],
 };
 
-/// Descriptor for `BackgroundTaskResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List backgroundTaskResponseDescriptor = $convert.base64Decode(
-    'ChZCYWNrZ3JvdW5kVGFza1Jlc3BvbnNlEkoKC3Jlc3VsdF90eXBlGAEgASgOMikuYW50aW5vdG'
-    'VfYXBwLkJhY2tncm91bmRUYXNrUmVzcG9uc2UuVHlwZVIKcmVzdWx0VHlwZRIuCgdwYXlsb2Fk'
-    'GAIgASgLMhQuZ29vZ2xlLnByb3RvYnVmLkFueVIHcGF5bG9hZBqgAQoGQnVuZGxlElgKCXJlc3'
-    'BvbnNlcxgBIAMoCzI6LmFudGlub3RlX2FwcC5CYWNrZ3JvdW5kVGFza1Jlc3BvbnNlLkJ1bmRs'
-    'ZS5SZXNwb25zZXNFbnRyeVIJcmVzcG9uc2VzGjwKDlJlc3BvbnNlc0VudHJ5EhAKA2tleRgBIA'
-    'EoBFIDa2V5EhQKBXZhbHVlGAIgASgMUgV2YWx1ZToCOAEiKgoEVHlwZRILCgdGQUlMVVJFEAAS'
-    'CAoETk9PUBABEgsKB1NVQ0NFU1MQAg==');
+/// Descriptor for `TaskResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List taskResponseDescriptor = $convert.base64Decode(
+    'CgxUYXNrUmVzcG9uc2USQAoLcmVzdWx0X3R5cGUYASABKA4yHy5hbnRpbm90ZV9hcHAuVGFza1'
+    'Jlc3BvbnNlLlR5cGVSCnJlc3VsdFR5cGUSLgoHcGF5bG9hZBgCIAEoCzIULmdvb2dsZS5wcm90'
+    'b2J1Zi5BbnlSB3BheWxvYWQalgEKBkJ1bmRsZRJOCglyZXNwb25zZXMYASADKAsyMC5hbnRpbm'
+    '90ZV9hcHAuVGFza1Jlc3BvbnNlLkJ1bmRsZS5SZXNwb25zZXNFbnRyeVIJcmVzcG9uc2VzGjwK'
+    'DlJlc3BvbnNlc0VudHJ5EhAKA2tleRgBIAEoBFIDa2V5EhQKBXZhbHVlGAIgASgMUgV2YWx1ZT'
+    'oCOAEamgIKEEV4Y2VwdGlvblBheWxvYWQSTwoKZXJyb3JfdHlwZRgBIAEoDjIwLmFudGlub3Rl'
+    'X2FwcC5UYXNrUmVzcG9uc2UuRXhjZXB0aW9uUGF5bG9hZC5UeXBlUgllcnJvclR5cGUSGAoHbW'
+    'Vzc2FnZRgCIAEoCVIHbWVzc2FnZSKaAQoEVHlwZRILCgdHRU5FUklDEAASFQoRQUNDT1VOVF9O'
+    'T1RfRk9VTkQQARIaChZDT1VMRF9OT1RfTE9BRF9BQ0NPVU5UEAISFAoQVEFTS19VTkFWQUlMQU'
+    'JMRRADEhYKEklOVkFMSURfUEFSQU1FVEVSUxAEEgsKB1RJTUVPVVQQBRIXChNJTlZBTElEX0VO'
+    'VklST05NRU5UEAYiKgoEVHlwZRILCgdGQUlMVVJFEAASCAoETk9PUBABEgsKB1NVQ0NFU1MQAg'
+    '==');

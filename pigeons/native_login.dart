@@ -54,4 +54,7 @@ abstract class NativeLoginManager {
 
   @async
   void cancelManualSync(String uid);
+
+  bool getCalendarSyncState(String uid);
+  bool setCalendarSyncState(String uid, bool value);
 }

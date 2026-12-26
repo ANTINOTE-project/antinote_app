@@ -1023,6 +1023,18 @@ abstract class AppLocalizations {
   /// **'Synchronise votre emploi du temps avec le calendrier de votre téléphone et le met à jour en arrière-plan'**
   String get calendarSyncSubtitle;
 
+  /// No description provided for @timetableSync.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifications dans l\'emploi du temps'**
+  String get timetableSync;
+
+  /// No description provided for @timetableSyncSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informe lorsque des modifications sont faites sur l\'emploi du temps'**
+  String get timetableSyncSubtitle;
+
   /// No description provided for @newsSync.
   ///
   /// In fr, this message translates to:
@@ -1038,7 +1050,7 @@ abstract class AppLocalizations {
   /// No description provided for @discussionSync.
   ///
   /// In fr, this message translates to:
-  /// **'Messages'**
+  /// **'Messages privés'**
   String get discussionSync;
 
   /// No description provided for @discussionSyncSubtitle.

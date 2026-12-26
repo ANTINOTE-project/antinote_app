@@ -38,16 +38,15 @@ import 'package:jni/jni.dart' as jni$_;
 
 const _$jniVersionCheck = jni$_.JniVersionCheck(1, 3);
 
-/// from: `fr.antinote.antinote_app.pigeon_posts.BackgroundManagerError`
-extension type BackgroundManagerError._(jni$_.JObject _$this)
+/// from: `fr.antinote.antinote_app.pigeon_posts.TasksManagerError`
+extension type TasksManagerError._(jni$_.JObject _$this)
     implements RuntimeException {
   static final _class = jni$_.JClass.forName(
-    r'fr/antinote/antinote_app/pigeon_posts/BackgroundManagerError',
+    r'fr/antinote/antinote_app/pigeon_posts/TasksManagerError',
   );
 
   /// The type which includes information such as the signature of this class.
-  static const jni$_.JType<BackgroundManagerError> type =
-      $BackgroundManagerError$Type$();
+  static const jni$_.JType<TasksManagerError> type = $TasksManagerError$Type$();
   static final _id_new$ = _class.constructorId(
     r'(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V',
   );
@@ -80,7 +79,7 @@ extension type BackgroundManagerError._(jni$_.JObject _$this)
 
   /// from: `public void <init>(java.lang.String string, java.lang.String string1, java.lang.Object object)`
   /// The returned object must be released after use, by calling the [release] method.
-  factory BackgroundManagerError(
+  factory TasksManagerError(
     jni$_.JString string,
     jni$_.JString? string1,
     jni$_.JObject? object,
@@ -95,7 +94,7 @@ extension type BackgroundManagerError._(jni$_.JObject _$this)
       _$string.pointer,
       _$string1.pointer,
       _$object.pointer,
-    ).object<BackgroundManagerError>();
+    ).object<TasksManagerError>();
   }
 
   static final _id_new$1 = _class.constructorId(
@@ -134,7 +133,7 @@ extension type BackgroundManagerError._(jni$_.JObject _$this)
 
   /// from: `synthetic public void <init>(java.lang.String string, java.lang.String string1, java.lang.Object object, int i, kotlin.jvm.internal.DefaultConstructorMarker defaultConstructorMarker)`
   /// The returned object must be released after use, by calling the [release] method.
-  factory BackgroundManagerError.new$1(
+  factory TasksManagerError.new$1(
     jni$_.JString? string,
     jni$_.JString? string1,
     jni$_.JObject? object,
@@ -155,12 +154,12 @@ extension type BackgroundManagerError._(jni$_.JObject _$this)
       _$object.pointer,
       i,
       _$defaultConstructorMarker.pointer,
-    ).object<BackgroundManagerError>();
+    ).object<TasksManagerError>();
   }
 }
 
-extension BackgroundManagerError$$Methods on BackgroundManagerError {
-  static final _id_get$code = BackgroundManagerError._class.instanceMethodId(
+extension TasksManagerError$$Methods on TasksManagerError {
+  static final _id_get$code = TasksManagerError._class.instanceMethodId(
     r'getCode',
     r'()Ljava/lang/String;',
   );
@@ -191,7 +190,7 @@ extension BackgroundManagerError$$Methods on BackgroundManagerError {
     ).object<jni$_.JString>();
   }
 
-  static final _id_get$message = BackgroundManagerError._class.instanceMethodId(
+  static final _id_get$message = TasksManagerError._class.instanceMethodId(
     r'getMessage',
     r'()Ljava/lang/String;',
   );
@@ -222,7 +221,7 @@ extension BackgroundManagerError$$Methods on BackgroundManagerError {
     ).object<jni$_.JString?>();
   }
 
-  static final _id_get$details = BackgroundManagerError._class.instanceMethodId(
+  static final _id_get$details = TasksManagerError._class.instanceMethodId(
     r'getDetails',
     r'()Ljava/lang/Object;',
   );
@@ -254,15 +253,14 @@ extension BackgroundManagerError$$Methods on BackgroundManagerError {
   }
 }
 
-final class $BackgroundManagerError$Type$
-    extends jni$_.JType<BackgroundManagerError> {
+final class $TasksManagerError$Type$ extends jni$_.JType<TasksManagerError> {
   @jni$_.internal
-  const $BackgroundManagerError$Type$();
+  const $TasksManagerError$Type$();
 
   @jni$_.internal
   @core$_.override
   String get signature =>
-      r'Lfr/antinote/antinote_app/pigeon_posts/BackgroundManagerError;';
+      r'Lfr/antinote/antinote_app/pigeon_posts/TasksManagerError;';
 }
 
 /// from: `fr.antinote.antinote_app.pigeon_posts.BackgroundManagerBridge`
@@ -848,6 +846,1154 @@ final class $BackgroundManagerRegistrar$Type$
       r'Lfr/antinote/antinote_app/pigeon_posts/BackgroundManagerRegistrar;';
 }
 
+/// from: `fr.antinote.antinote_app.pigeon_posts.NativeTaskBridgeRegistrar$Companion`
+extension type NativeTaskBridgeRegistrar$Companion._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static final _class = jni$_.JClass.forName(
+    r'fr/antinote/antinote_app/pigeon_posts/NativeTaskBridgeRegistrar$Companion',
+  );
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<NativeTaskBridgeRegistrar$Companion> type =
+      $NativeTaskBridgeRegistrar$Companion$Type$();
+  static final _id_new$ = _class.constructorId(
+    r'(Lkotlin/jvm/internal/DefaultConstructorMarker;)V',
+  );
+
+  static final _new$ =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_NewObject')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `synthetic public void <init>(kotlin.jvm.internal.DefaultConstructorMarker defaultConstructorMarker)`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory NativeTaskBridgeRegistrar$Companion(
+    DefaultConstructorMarker? defaultConstructorMarker,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$defaultConstructorMarker =
+        defaultConstructorMarker?.reference ?? jni$_.jNullReference;
+    return _new$(
+      _$$classRef.pointer,
+      _id_new$.pointer,
+      _$defaultConstructorMarker.pointer,
+    ).object<NativeTaskBridgeRegistrar$Companion>();
+  }
+}
+
+extension NativeTaskBridgeRegistrar$Companion$$Methods
+    on NativeTaskBridgeRegistrar$Companion {
+  static final _id_pigeonResolveInstance = NativeTaskBridgeRegistrar$Companion
+      ._class
+      .instanceMethodId(
+        r'pigeonResolveInstance',
+        r'(JJLjava/lang/String;)Lfr/antinote/antinote_app/pigeon_posts/NativeTaskBridgeRegistrar;',
+      );
+
+  static final _pigeonResolveInstance =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Int64, jni$_.Int64, jni$_.Pointer<jni$_.Void>)
+                >,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              core$_.int,
+              core$_.int,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun pigeonResolveInstance(engineId: kotlin.Long, affinityKey: kotlin.Long, name: kotlin.String): fr.antinote.antinote_app.pigeon_posts.NativeTaskBridgeRegistrar?`
+  /// The returned object must be released after use, by calling the [release] method.
+  NativeTaskBridgeRegistrar? pigeonResolveInstance(
+    core$_.int j,
+    core$_.int j1,
+    jni$_.JString string,
+  ) {
+    final _$$selfRef = reference;
+    final _$string = string.reference;
+    return _pigeonResolveInstance(
+      _$$selfRef.nonNullPointer,
+      _id_pigeonResolveInstance.pointer,
+      j,
+      j1,
+      _$string.pointer,
+    ).object<NativeTaskBridgeRegistrar?>();
+  }
+
+  static final _id_pigeonEngineKeyOf = NativeTaskBridgeRegistrar$Companion
+      ._class
+      .instanceMethodId(
+        r'pigeonEngineKeyOf',
+        r'(Lfr/antinote/antinote_app/pigeon_posts/NativeTaskBridgeRegistrar;)J',
+      );
+
+  static final _pigeonEngineKeyOf =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallLongMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun pigeonEngineKeyOf(instance: fr.antinote.antinote_app.pigeon_posts.NativeTaskBridgeRegistrar): kotlin.Long`
+  core$_.int pigeonEngineKeyOf(
+    NativeTaskBridgeRegistrar nativeTaskBridgeRegistrar,
+  ) {
+    final _$$selfRef = reference;
+    final _$nativeTaskBridgeRegistrar = nativeTaskBridgeRegistrar.reference;
+    return _pigeonEngineKeyOf(
+      _$$selfRef.nonNullPointer,
+      _id_pigeonEngineKeyOf.pointer,
+      _$nativeTaskBridgeRegistrar.pointer,
+    ).long;
+  }
+}
+
+final class $NativeTaskBridgeRegistrar$Companion$Type$
+    extends jni$_.JType<NativeTaskBridgeRegistrar$Companion> {
+  @jni$_.internal
+  const $NativeTaskBridgeRegistrar$Companion$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lfr/antinote/antinote_app/pigeon_posts/NativeTaskBridgeRegistrar$Companion;';
+}
+
+/// from: `fr.antinote.antinote_app.pigeon_posts.NativeTaskBridgeRegistrar`
+extension type NativeTaskBridgeRegistrar._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static final _class = jni$_.JClass.forName(
+    r'fr/antinote/antinote_app/pigeon_posts/NativeTaskBridgeRegistrar',
+  );
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<NativeTaskBridgeRegistrar> type =
+      $NativeTaskBridgeRegistrar$Type$();
+  static final _id_Companion = _class.staticFieldId(
+    r'Companion',
+    r'Lfr/antinote/antinote_app/pigeon_posts/NativeTaskBridgeRegistrar$Companion;',
+  );
+
+  /// from: `static public final fr.antinote.antinote_app.pigeon_posts.NativeTaskBridgeRegistrar$Companion Companion`
+  /// The returned object must be released after use, by calling the [release] method.
+  static NativeTaskBridgeRegistrar$Companion get Companion =>
+      _id_Companion.get(_class, NativeTaskBridgeRegistrar$Companion.type)
+          as NativeTaskBridgeRegistrar$Companion;
+
+  static final _id_new$ = _class.constructorId(r'()V');
+
+  static final _new$ =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_NewObject')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public void <init>()`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory NativeTaskBridgeRegistrar() {
+    final _$$classRef = _class.reference;
+    return _new$(
+      _$$classRef.pointer,
+      _id_new$.pointer,
+    ).object<NativeTaskBridgeRegistrar>();
+  }
+
+  static final _id_pigeonResolveInstance = _class.staticMethodId(
+    r'pigeonResolveInstance',
+    r'(JJLjava/lang/String;)Lfr/antinote/antinote_app/pigeon_posts/NativeTaskBridgeRegistrar;',
+  );
+
+  static final _pigeonResolveInstance =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Int64, jni$_.Int64, jni$_.Pointer<jni$_.Void>)
+                >,
+              )
+            >
+          >('globalEnv_CallStaticObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              core$_.int,
+              core$_.int,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `static public final fr.antinote.antinote_app.pigeon_posts.NativeTaskBridgeRegistrar pigeonResolveInstance(long j, long j1, java.lang.String string)`
+  /// The returned object must be released after use, by calling the [release] method.
+  static NativeTaskBridgeRegistrar? pigeonResolveInstance(
+    core$_.int j,
+    core$_.int j1,
+    jni$_.JString string,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$string = string.reference;
+    return _pigeonResolveInstance(
+      _$$classRef.pointer,
+      _id_pigeonResolveInstance.pointer,
+      j,
+      j1,
+      _$string.pointer,
+    ).object<NativeTaskBridgeRegistrar?>();
+  }
+
+  static final _id_pigeonEngineKeyOf = _class.staticMethodId(
+    r'pigeonEngineKeyOf',
+    r'(Lfr/antinote/antinote_app/pigeon_posts/NativeTaskBridgeRegistrar;)J',
+  );
+
+  static final _pigeonEngineKeyOf =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallStaticLongMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `static public final long pigeonEngineKeyOf(fr.antinote.antinote_app.pigeon_posts.NativeTaskBridgeRegistrar nativeTaskBridgeRegistrar)`
+  static core$_.int pigeonEngineKeyOf(
+    NativeTaskBridgeRegistrar nativeTaskBridgeRegistrar,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$nativeTaskBridgeRegistrar = nativeTaskBridgeRegistrar.reference;
+    return _pigeonEngineKeyOf(
+      _$$classRef.pointer,
+      _id_pigeonEngineKeyOf.pointer,
+      _$nativeTaskBridgeRegistrar.pointer,
+    ).long;
+  }
+}
+
+extension NativeTaskBridgeRegistrar$$Methods on NativeTaskBridgeRegistrar {
+  static final _id_register = NativeTaskBridgeRegistrar._class.instanceMethodId(
+    r'register',
+    r'(Lfr/antinote/antinote_app/pigeon_posts/NativeTaskBridge;Lio/flutter/embedding/engine/plugins/FlutterPlugin$FlutterPluginBinding;Ljava/lang/String;)V',
+  );
+
+  static final _register =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                  )
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun register(api: fr.antinote.antinote_app.pigeon_posts.NativeTaskBridge, binding: io.flutter.embedding.engine.plugins.FlutterPlugin.FlutterPluginBinding, name: kotlin.String): kotlin.Unit`
+  void register(
+    NativeTaskBridge nativeTaskBridge,
+    FlutterPlugin$$FlutterPluginBinding flutterPluginBinding,
+    jni$_.JString string,
+  ) {
+    final _$$selfRef = reference;
+    final _$nativeTaskBridge = nativeTaskBridge.reference;
+    final _$flutterPluginBinding = flutterPluginBinding.reference;
+    final _$string = string.reference;
+    _register(
+      _$$selfRef.nonNullPointer,
+      _id_register.pointer,
+      _$nativeTaskBridge.pointer,
+      _$flutterPluginBinding.pointer,
+      _$string.pointer,
+    ).check();
+  }
+
+  static final _id_register$1 = NativeTaskBridgeRegistrar._class
+      .instanceMethodId(
+        r'register',
+        r'(Lfr/antinote/antinote_app/pigeon_posts/NativeTaskBridge;Lio/flutter/embedding/engine/FlutterEngine;Ljava/lang/String;)V',
+      );
+
+  static final _register$1 =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                  )
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun register(api: fr.antinote.antinote_app.pigeon_posts.NativeTaskBridge, engine: io.flutter.embedding.engine.FlutterEngine, name: kotlin.String): kotlin.Unit`
+  void register$1(
+    NativeTaskBridge nativeTaskBridge,
+    FlutterEngine flutterEngine,
+    jni$_.JString string,
+  ) {
+    final _$$selfRef = reference;
+    final _$nativeTaskBridge = nativeTaskBridge.reference;
+    final _$flutterEngine = flutterEngine.reference;
+    final _$string = string.reference;
+    _register$1(
+      _$$selfRef.nonNullPointer,
+      _id_register$1.pointer,
+      _$nativeTaskBridge.pointer,
+      _$flutterEngine.pointer,
+      _$string.pointer,
+    ).check();
+  }
+
+  static final _id_unregister = NativeTaskBridgeRegistrar._class
+      .instanceMethodId(
+        r'unregister',
+        r'(Lfr/antinote/antinote_app/pigeon_posts/NativeTaskBridge;Lio/flutter/embedding/engine/plugins/FlutterPlugin$FlutterPluginBinding;Ljava/lang/String;)V',
+      );
+
+  static final _unregister =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                  )
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun unregister(api: fr.antinote.antinote_app.pigeon_posts.NativeTaskBridge, binding: io.flutter.embedding.engine.plugins.FlutterPlugin.FlutterPluginBinding, name: kotlin.String): kotlin.Unit`
+  void unregister(
+    NativeTaskBridge nativeTaskBridge,
+    FlutterPlugin$$FlutterPluginBinding flutterPluginBinding,
+    jni$_.JString string,
+  ) {
+    final _$$selfRef = reference;
+    final _$nativeTaskBridge = nativeTaskBridge.reference;
+    final _$flutterPluginBinding = flutterPluginBinding.reference;
+    final _$string = string.reference;
+    _unregister(
+      _$$selfRef.nonNullPointer,
+      _id_unregister.pointer,
+      _$nativeTaskBridge.pointer,
+      _$flutterPluginBinding.pointer,
+      _$string.pointer,
+    ).check();
+  }
+
+  static final _id_unregister$1 = NativeTaskBridgeRegistrar._class
+      .instanceMethodId(
+        r'unregister',
+        r'(Lfr/antinote/antinote_app/pigeon_posts/NativeTaskBridge;Lio/flutter/embedding/engine/FlutterEngine;Ljava/lang/String;)V',
+      );
+
+  static final _unregister$1 =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                  )
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun unregister(api: fr.antinote.antinote_app.pigeon_posts.NativeTaskBridge, engine: io.flutter.embedding.engine.FlutterEngine, name: kotlin.String): kotlin.Unit`
+  void unregister$1(
+    NativeTaskBridge nativeTaskBridge,
+    FlutterEngine flutterEngine,
+    jni$_.JString string,
+  ) {
+    final _$$selfRef = reference;
+    final _$nativeTaskBridge = nativeTaskBridge.reference;
+    final _$flutterEngine = flutterEngine.reference;
+    final _$string = string.reference;
+    _unregister$1(
+      _$$selfRef.nonNullPointer,
+      _id_unregister$1.pointer,
+      _$nativeTaskBridge.pointer,
+      _$flutterEngine.pointer,
+      _$string.pointer,
+    ).check();
+  }
+
+  static final _id_displayMessage = NativeTaskBridgeRegistrar._class
+      .instanceMethodId(r'displayMessage', r'(J)V');
+
+  static final _displayMessage =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Int64,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              core$_.int,
+            )
+          >();
+
+  /// from: `public fun displayMessage(messageType: kotlin.Long): kotlin.Unit`
+  void displayMessage(core$_.int j) {
+    final _$$selfRef = reference;
+    _displayMessage(
+      _$$selfRef.nonNullPointer,
+      _id_displayMessage.pointer,
+      j,
+    ).check();
+  }
+
+  static final _id_initNotificationChannels = NativeTaskBridgeRegistrar._class
+      .instanceMethodId(
+        r'initNotificationChannels',
+        r'(Ljava/lang/String;Ljava/lang/String;)V',
+      );
+
+  static final _initNotificationChannels =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Pointer<jni$_.Void>, jni$_.Pointer<jni$_.Void>)
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun initNotificationChannels(accountUid: kotlin.String, accountName: kotlin.String): kotlin.Unit`
+  void initNotificationChannels(jni$_.JString string, jni$_.JString string1) {
+    final _$$selfRef = reference;
+    final _$string = string.reference;
+    final _$string1 = string1.reference;
+    _initNotificationChannels(
+      _$$selfRef.nonNullPointer,
+      _id_initNotificationChannels.pointer,
+      _$string.pointer,
+      _$string1.pointer,
+    ).check();
+  }
+}
+
+final class $NativeTaskBridgeRegistrar$Type$
+    extends jni$_.JType<NativeTaskBridgeRegistrar> {
+  @jni$_.internal
+  const $NativeTaskBridgeRegistrar$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lfr/antinote/antinote_app/pigeon_posts/NativeTaskBridgeRegistrar;';
+}
+
+/// from: `fr.antinote.antinote_app.pigeon_posts.NativeBackgroundManagerRegistrar$Companion`
+extension type NativeBackgroundManagerRegistrar$Companion._(
+  jni$_.JObject _$this,
+) implements jni$_.JObject {
+  static final _class = jni$_.JClass.forName(
+    r'fr/antinote/antinote_app/pigeon_posts/NativeBackgroundManagerRegistrar$Companion',
+  );
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<NativeBackgroundManagerRegistrar$Companion> type =
+      $NativeBackgroundManagerRegistrar$Companion$Type$();
+  static final _id_new$ = _class.constructorId(
+    r'(Lkotlin/jvm/internal/DefaultConstructorMarker;)V',
+  );
+
+  static final _new$ =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_NewObject')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `synthetic public void <init>(kotlin.jvm.internal.DefaultConstructorMarker defaultConstructorMarker)`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory NativeBackgroundManagerRegistrar$Companion(
+    DefaultConstructorMarker? defaultConstructorMarker,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$defaultConstructorMarker =
+        defaultConstructorMarker?.reference ?? jni$_.jNullReference;
+    return _new$(
+      _$$classRef.pointer,
+      _id_new$.pointer,
+      _$defaultConstructorMarker.pointer,
+    ).object<NativeBackgroundManagerRegistrar$Companion>();
+  }
+}
+
+extension NativeBackgroundManagerRegistrar$Companion$$Methods
+    on NativeBackgroundManagerRegistrar$Companion {
+  static final _id_pigeonResolveInstance =
+      NativeBackgroundManagerRegistrar$Companion._class.instanceMethodId(
+        r'pigeonResolveInstance',
+        r'(JJLjava/lang/String;)Lfr/antinote/antinote_app/pigeon_posts/NativeBackgroundManagerRegistrar;',
+      );
+
+  static final _pigeonResolveInstance =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Int64, jni$_.Int64, jni$_.Pointer<jni$_.Void>)
+                >,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              core$_.int,
+              core$_.int,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun pigeonResolveInstance(engineId: kotlin.Long, affinityKey: kotlin.Long, name: kotlin.String): fr.antinote.antinote_app.pigeon_posts.NativeBackgroundManagerRegistrar?`
+  /// The returned object must be released after use, by calling the [release] method.
+  NativeBackgroundManagerRegistrar? pigeonResolveInstance(
+    core$_.int j,
+    core$_.int j1,
+    jni$_.JString string,
+  ) {
+    final _$$selfRef = reference;
+    final _$string = string.reference;
+    return _pigeonResolveInstance(
+      _$$selfRef.nonNullPointer,
+      _id_pigeonResolveInstance.pointer,
+      j,
+      j1,
+      _$string.pointer,
+    ).object<NativeBackgroundManagerRegistrar?>();
+  }
+
+  static final _id_pigeonEngineKeyOf =
+      NativeBackgroundManagerRegistrar$Companion._class.instanceMethodId(
+        r'pigeonEngineKeyOf',
+        r'(Lfr/antinote/antinote_app/pigeon_posts/NativeBackgroundManagerRegistrar;)J',
+      );
+
+  static final _pigeonEngineKeyOf =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallLongMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun pigeonEngineKeyOf(instance: fr.antinote.antinote_app.pigeon_posts.NativeBackgroundManagerRegistrar): kotlin.Long`
+  core$_.int pigeonEngineKeyOf(
+    NativeBackgroundManagerRegistrar nativeBackgroundManagerRegistrar,
+  ) {
+    final _$$selfRef = reference;
+    final _$nativeBackgroundManagerRegistrar =
+        nativeBackgroundManagerRegistrar.reference;
+    return _pigeonEngineKeyOf(
+      _$$selfRef.nonNullPointer,
+      _id_pigeonEngineKeyOf.pointer,
+      _$nativeBackgroundManagerRegistrar.pointer,
+    ).long;
+  }
+}
+
+final class $NativeBackgroundManagerRegistrar$Companion$Type$
+    extends jni$_.JType<NativeBackgroundManagerRegistrar$Companion> {
+  @jni$_.internal
+  const $NativeBackgroundManagerRegistrar$Companion$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lfr/antinote/antinote_app/pigeon_posts/NativeBackgroundManagerRegistrar$Companion;';
+}
+
+/// from: `fr.antinote.antinote_app.pigeon_posts.NativeBackgroundManagerRegistrar`
+extension type NativeBackgroundManagerRegistrar._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static final _class = jni$_.JClass.forName(
+    r'fr/antinote/antinote_app/pigeon_posts/NativeBackgroundManagerRegistrar',
+  );
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<NativeBackgroundManagerRegistrar> type =
+      $NativeBackgroundManagerRegistrar$Type$();
+  static final _id_Companion = _class.staticFieldId(
+    r'Companion',
+    r'Lfr/antinote/antinote_app/pigeon_posts/NativeBackgroundManagerRegistrar$Companion;',
+  );
+
+  /// from: `static public final fr.antinote.antinote_app.pigeon_posts.NativeBackgroundManagerRegistrar$Companion Companion`
+  /// The returned object must be released after use, by calling the [release] method.
+  static NativeBackgroundManagerRegistrar$Companion get Companion =>
+      _id_Companion.get(_class, NativeBackgroundManagerRegistrar$Companion.type)
+          as NativeBackgroundManagerRegistrar$Companion;
+
+  static final _id_new$ = _class.constructorId(r'()V');
+
+  static final _new$ =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_NewObject')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public void <init>()`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory NativeBackgroundManagerRegistrar() {
+    final _$$classRef = _class.reference;
+    return _new$(
+      _$$classRef.pointer,
+      _id_new$.pointer,
+    ).object<NativeBackgroundManagerRegistrar>();
+  }
+
+  static final _id_pigeonResolveInstance = _class.staticMethodId(
+    r'pigeonResolveInstance',
+    r'(JJLjava/lang/String;)Lfr/antinote/antinote_app/pigeon_posts/NativeBackgroundManagerRegistrar;',
+  );
+
+  static final _pigeonResolveInstance =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Int64, jni$_.Int64, jni$_.Pointer<jni$_.Void>)
+                >,
+              )
+            >
+          >('globalEnv_CallStaticObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              core$_.int,
+              core$_.int,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `static public final fr.antinote.antinote_app.pigeon_posts.NativeBackgroundManagerRegistrar pigeonResolveInstance(long j, long j1, java.lang.String string)`
+  /// The returned object must be released after use, by calling the [release] method.
+  static NativeBackgroundManagerRegistrar? pigeonResolveInstance(
+    core$_.int j,
+    core$_.int j1,
+    jni$_.JString string,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$string = string.reference;
+    return _pigeonResolveInstance(
+      _$$classRef.pointer,
+      _id_pigeonResolveInstance.pointer,
+      j,
+      j1,
+      _$string.pointer,
+    ).object<NativeBackgroundManagerRegistrar?>();
+  }
+
+  static final _id_pigeonEngineKeyOf = _class.staticMethodId(
+    r'pigeonEngineKeyOf',
+    r'(Lfr/antinote/antinote_app/pigeon_posts/NativeBackgroundManagerRegistrar;)J',
+  );
+
+  static final _pigeonEngineKeyOf =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallStaticLongMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `static public final long pigeonEngineKeyOf(fr.antinote.antinote_app.pigeon_posts.NativeBackgroundManagerRegistrar nativeBackgroundManagerRegistrar)`
+  static core$_.int pigeonEngineKeyOf(
+    NativeBackgroundManagerRegistrar nativeBackgroundManagerRegistrar,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$nativeBackgroundManagerRegistrar =
+        nativeBackgroundManagerRegistrar.reference;
+    return _pigeonEngineKeyOf(
+      _$$classRef.pointer,
+      _id_pigeonEngineKeyOf.pointer,
+      _$nativeBackgroundManagerRegistrar.pointer,
+    ).long;
+  }
+}
+
+extension NativeBackgroundManagerRegistrar$$Methods
+    on NativeBackgroundManagerRegistrar {
+  static final _id_register = NativeBackgroundManagerRegistrar._class
+      .instanceMethodId(
+        r'register',
+        r'(Lfr/antinote/antinote_app/pigeon_posts/NativeBackgroundManager;Lio/flutter/embedding/engine/plugins/FlutterPlugin$FlutterPluginBinding;Ljava/lang/String;)V',
+      );
+
+  static final _register =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                  )
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun register(api: fr.antinote.antinote_app.pigeon_posts.NativeBackgroundManager, binding: io.flutter.embedding.engine.plugins.FlutterPlugin.FlutterPluginBinding, name: kotlin.String): kotlin.Unit`
+  void register(
+    NativeBackgroundManager nativeBackgroundManager,
+    FlutterPlugin$$FlutterPluginBinding flutterPluginBinding,
+    jni$_.JString string,
+  ) {
+    final _$$selfRef = reference;
+    final _$nativeBackgroundManager = nativeBackgroundManager.reference;
+    final _$flutterPluginBinding = flutterPluginBinding.reference;
+    final _$string = string.reference;
+    _register(
+      _$$selfRef.nonNullPointer,
+      _id_register.pointer,
+      _$nativeBackgroundManager.pointer,
+      _$flutterPluginBinding.pointer,
+      _$string.pointer,
+    ).check();
+  }
+
+  static final _id_register$1 = NativeBackgroundManagerRegistrar._class
+      .instanceMethodId(
+        r'register',
+        r'(Lfr/antinote/antinote_app/pigeon_posts/NativeBackgroundManager;Lio/flutter/embedding/engine/FlutterEngine;Ljava/lang/String;)V',
+      );
+
+  static final _register$1 =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                  )
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun register(api: fr.antinote.antinote_app.pigeon_posts.NativeBackgroundManager, engine: io.flutter.embedding.engine.FlutterEngine, name: kotlin.String): kotlin.Unit`
+  void register$1(
+    NativeBackgroundManager nativeBackgroundManager,
+    FlutterEngine flutterEngine,
+    jni$_.JString string,
+  ) {
+    final _$$selfRef = reference;
+    final _$nativeBackgroundManager = nativeBackgroundManager.reference;
+    final _$flutterEngine = flutterEngine.reference;
+    final _$string = string.reference;
+    _register$1(
+      _$$selfRef.nonNullPointer,
+      _id_register$1.pointer,
+      _$nativeBackgroundManager.pointer,
+      _$flutterEngine.pointer,
+      _$string.pointer,
+    ).check();
+  }
+
+  static final _id_unregister = NativeBackgroundManagerRegistrar._class
+      .instanceMethodId(
+        r'unregister',
+        r'(Lfr/antinote/antinote_app/pigeon_posts/NativeBackgroundManager;Lio/flutter/embedding/engine/plugins/FlutterPlugin$FlutterPluginBinding;Ljava/lang/String;)V',
+      );
+
+  static final _unregister =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                  )
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun unregister(api: fr.antinote.antinote_app.pigeon_posts.NativeBackgroundManager, binding: io.flutter.embedding.engine.plugins.FlutterPlugin.FlutterPluginBinding, name: kotlin.String): kotlin.Unit`
+  void unregister(
+    NativeBackgroundManager nativeBackgroundManager,
+    FlutterPlugin$$FlutterPluginBinding flutterPluginBinding,
+    jni$_.JString string,
+  ) {
+    final _$$selfRef = reference;
+    final _$nativeBackgroundManager = nativeBackgroundManager.reference;
+    final _$flutterPluginBinding = flutterPluginBinding.reference;
+    final _$string = string.reference;
+    _unregister(
+      _$$selfRef.nonNullPointer,
+      _id_unregister.pointer,
+      _$nativeBackgroundManager.pointer,
+      _$flutterPluginBinding.pointer,
+      _$string.pointer,
+    ).check();
+  }
+
+  static final _id_unregister$1 = NativeBackgroundManagerRegistrar._class
+      .instanceMethodId(
+        r'unregister',
+        r'(Lfr/antinote/antinote_app/pigeon_posts/NativeBackgroundManager;Lio/flutter/embedding/engine/FlutterEngine;Ljava/lang/String;)V',
+      );
+
+  static final _unregister$1 =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                  )
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun unregister(api: fr.antinote.antinote_app.pigeon_posts.NativeBackgroundManager, engine: io.flutter.embedding.engine.FlutterEngine, name: kotlin.String): kotlin.Unit`
+  void unregister$1(
+    NativeBackgroundManager nativeBackgroundManager,
+    FlutterEngine flutterEngine,
+    jni$_.JString string,
+  ) {
+    final _$$selfRef = reference;
+    final _$nativeBackgroundManager = nativeBackgroundManager.reference;
+    final _$flutterEngine = flutterEngine.reference;
+    final _$string = string.reference;
+    _unregister$1(
+      _$$selfRef.nonNullPointer,
+      _id_unregister$1.pointer,
+      _$nativeBackgroundManager.pointer,
+      _$flutterEngine.pointer,
+      _$string.pointer,
+    ).check();
+  }
+
+  static final _id_onReady = NativeBackgroundManagerRegistrar._class
+      .instanceMethodId(r'onReady', r'(Z)V');
+
+  static final _onReady =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Int32,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              core$_.int,
+            )
+          >();
+
+  /// from: `public fun onReady(success: kotlin.Boolean): kotlin.Unit`
+  void onReady(core$_.bool z) {
+    final _$$selfRef = reference;
+    _onReady(_$$selfRef.nonNullPointer, _id_onReady.pointer, z ? 1 : 0).check();
+  }
+
+  static final _id_killRunner = NativeBackgroundManagerRegistrar._class
+      .instanceMethodId(
+        r'killRunner',
+        r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
+      );
+
+  static final _killRunner =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public suspend fun killRunner(): kotlin.Unit`
+  /// The returned object must be released after use, by calling the [release] method.
+  core$_.Future<void> killRunner() async {
+    final $p = jni$_.ReceivePort();
+    final _$continuation = jni$_.ProtectedJniExtensions.newPortContinuation($p);
+    final _$$selfRef = reference;
+    final $r = _killRunner(
+      _$$selfRef.nonNullPointer,
+      _id_killRunner.pointer,
+      _$continuation.pointer,
+    ).object<jni$_.JObject>();
+    _$continuation.release();
+    jni$_.JObject $o;
+    if ($r.isInstanceOf(jni$_.coroutineSingletonsClass)) {
+      $r.release();
+      final $a = await $p.first;
+      $o = jni$_.JObject.fromReference(
+        jni$_.JGlobalReference(jni$_.JObjectPtr.fromAddress($a)),
+      );
+      if ($o.isInstanceOf(jni$_.result$Class)) {
+        $o = jni$_.resultValueField.get($o, const jni$_.$JObject$Type$());
+      } else if ($o.isInstanceOf(jni$_.result$FailureClass)) {
+        final $e = jni$_.failureExceptionField.get(
+          $o,
+          const jni$_.$JObject$Type$(),
+        );
+        $o.release();
+        jni$_.Jni.throwException($e.reference.toPointer());
+      }
+    } else {
+      $o = $r;
+    }
+    return;
+  }
+}
+
+final class $NativeBackgroundManagerRegistrar$Type$
+    extends jni$_.JType<NativeBackgroundManagerRegistrar> {
+  @jni$_.internal
+  const $NativeBackgroundManagerRegistrar$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lfr/antinote/antinote_app/pigeon_posts/NativeBackgroundManagerRegistrar;';
+}
+
 /// from: `fr.antinote.antinote_app.pigeon_posts.NativeBackgroundClientRegistrar$Companion`
 extension type NativeBackgroundClientRegistrar$Companion._(jni$_.JObject _$this)
     implements jni$_.JObject {
@@ -1333,33 +2479,6 @@ extension NativeBackgroundClientRegistrar$$Methods
     ).check();
   }
 
-  static final _id_onReady = NativeBackgroundClientRegistrar._class
-      .instanceMethodId(r'onReady', r'(Z)V');
-
-  static final _onReady =
-      jni$_.ProtectedJniExtensions.lookup<
-            jni$_.NativeFunction<
-              jni$_.JThrowablePtr Function(
-                jni$_.Pointer<jni$_.Void>,
-                jni$_.JMethodIDPtr,
-                jni$_.VarArgs<(jni$_.Int32,)>,
-              )
-            >
-          >('globalEnv_CallVoidMethod')
-          .asFunction<
-            jni$_.JThrowablePtr Function(
-              jni$_.Pointer<jni$_.Void>,
-              jni$_.JMethodIDPtr,
-              core$_.int,
-            )
-          >();
-
-  /// from: `public fun onReady(success: kotlin.Boolean): kotlin.Unit`
-  void onReady(core$_.bool z) {
-    final _$$selfRef = reference;
-    _onReady(_$$selfRef.nonNullPointer, _id_onReady.pointer, z ? 1 : 0).check();
-  }
-
   static final _id_taskFinished = NativeBackgroundClientRegistrar._class
       .instanceMethodId(r'taskFinished', r'(Ljava/lang/String;J[B)V');
 
@@ -1401,96 +2520,6 @@ extension NativeBackgroundClientRegistrar$$Methods
       j,
       _$bs.pointer,
     ).check();
-  }
-
-  static final _id_displayMessage = NativeBackgroundClientRegistrar._class
-      .instanceMethodId(r'displayMessage', r'(J)V');
-
-  static final _displayMessage =
-      jni$_.ProtectedJniExtensions.lookup<
-            jni$_.NativeFunction<
-              jni$_.JThrowablePtr Function(
-                jni$_.Pointer<jni$_.Void>,
-                jni$_.JMethodIDPtr,
-                jni$_.VarArgs<(jni$_.Int64,)>,
-              )
-            >
-          >('globalEnv_CallVoidMethod')
-          .asFunction<
-            jni$_.JThrowablePtr Function(
-              jni$_.Pointer<jni$_.Void>,
-              jni$_.JMethodIDPtr,
-              core$_.int,
-            )
-          >();
-
-  /// from: `public fun displayMessage(messageType: kotlin.Long): kotlin.Unit`
-  void displayMessage(core$_.int j) {
-    final _$$selfRef = reference;
-    _displayMessage(
-      _$$selfRef.nonNullPointer,
-      _id_displayMessage.pointer,
-      j,
-    ).check();
-  }
-
-  static final _id_killRunner = NativeBackgroundClientRegistrar._class
-      .instanceMethodId(
-        r'killRunner',
-        r'(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;',
-      );
-
-  static final _killRunner =
-      jni$_.ProtectedJniExtensions.lookup<
-            jni$_.NativeFunction<
-              jni$_.JniResult Function(
-                jni$_.Pointer<jni$_.Void>,
-                jni$_.JMethodIDPtr,
-                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
-              )
-            >
-          >('globalEnv_CallObjectMethod')
-          .asFunction<
-            jni$_.JniResult Function(
-              jni$_.Pointer<jni$_.Void>,
-              jni$_.JMethodIDPtr,
-              jni$_.Pointer<jni$_.Void>,
-            )
-          >();
-
-  /// from: `public suspend fun killRunner(): kotlin.Unit`
-  /// The returned object must be released after use, by calling the [release] method.
-  core$_.Future<void> killRunner() async {
-    final $p = jni$_.ReceivePort();
-    final _$continuation = jni$_.ProtectedJniExtensions.newPortContinuation($p);
-    final _$$selfRef = reference;
-    final $r = _killRunner(
-      _$$selfRef.nonNullPointer,
-      _id_killRunner.pointer,
-      _$continuation.pointer,
-    ).object<jni$_.JObject>();
-    _$continuation.release();
-    jni$_.JObject $o;
-    if ($r.isInstanceOf(jni$_.coroutineSingletonsClass)) {
-      $r.release();
-      final $a = await $p.first;
-      $o = jni$_.JObject.fromReference(
-        jni$_.JGlobalReference(jni$_.JObjectPtr.fromAddress($a)),
-      );
-      if ($o.isInstanceOf(jni$_.result$Class)) {
-        $o = jni$_.resultValueField.get($o, const jni$_.$JObject$Type$());
-      } else if ($o.isInstanceOf(jni$_.result$FailureClass)) {
-        final $e = jni$_.failureExceptionField.get(
-          $o,
-          const jni$_.$JObject$Type$(),
-        );
-        $o.release();
-        jni$_.Jni.throwException($e.reference.toPointer());
-      }
-    } else {
-      $o = $r;
-    }
-    return;
   }
 }
 
@@ -1896,6 +2925,66 @@ final class $FlutterEngine$Type$ extends jni$_.JType<FlutterEngine> {
   String get signature => r'Lio/flutter/embedding/engine/FlutterEngine;';
 }
 
+/// from: `fr.antinote.antinote_app.pigeon_posts.NativeTaskBridge`
+///
+/// WARNING: NativeTaskBridge is a stub. To generate bindings for this class, include
+/// fr.antinote.antinote_app.pigeon_posts.NativeTaskBridge in your config's classes list.
+///
+extension type NativeTaskBridge._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static const jni$_.JType<NativeTaskBridge> type = $NativeTaskBridge$Type$();
+}
+
+final class $NativeTaskBridge$Type$ extends jni$_.JType<NativeTaskBridge> {
+  @jni$_.internal
+  const $NativeTaskBridge$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lfr/antinote/antinote_app/pigeon_posts/NativeTaskBridge;';
+}
+
+/// from: `fr.antinote.antinote_app.pigeon_posts.NativeBackgroundManager`
+///
+/// WARNING: NativeBackgroundManager is a stub. To generate bindings for this class, include
+/// fr.antinote.antinote_app.pigeon_posts.NativeBackgroundManager in your config's classes list.
+///
+extension type NativeBackgroundManager._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static const jni$_.JType<NativeBackgroundManager> type =
+      $NativeBackgroundManager$Type$();
+}
+
+final class $NativeBackgroundManager$Type$
+    extends jni$_.JType<NativeBackgroundManager> {
+  @jni$_.internal
+  const $NativeBackgroundManager$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lfr/antinote/antinote_app/pigeon_posts/NativeBackgroundManager;';
+}
+
+/// from: `kotlin.Unit`
+///
+/// WARNING: Unit is a stub. To generate bindings for this class, include
+/// kotlin.Unit in your config's classes list.
+///
+extension type Unit._(jni$_.JObject _$this) implements jni$_.JObject {
+  static const jni$_.JType<Unit> type = $Unit$Type$();
+}
+
+final class $Unit$Type$ extends jni$_.JType<Unit> {
+  @jni$_.internal
+  const $Unit$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lkotlin/Unit;';
+}
+
 /// from: `fr.antinote.antinote_app.pigeon_posts.NativeBackgroundClient`
 ///
 /// WARNING: NativeBackgroundClient is a stub. To generate bindings for this class, include
@@ -1916,24 +3005,6 @@ final class $NativeBackgroundClient$Type$
   @core$_.override
   String get signature =>
       r'Lfr/antinote/antinote_app/pigeon_posts/NativeBackgroundClient;';
-}
-
-/// from: `kotlin.Unit`
-///
-/// WARNING: Unit is a stub. To generate bindings for this class, include
-/// kotlin.Unit in your config's classes list.
-///
-extension type Unit._(jni$_.JObject _$this) implements jni$_.JObject {
-  static const jni$_.JType<Unit> type = $Unit$Type$();
-}
-
-final class $Unit$Type$ extends jni$_.JType<Unit> {
-  @jni$_.internal
-  const $Unit$Type$();
-
-  @jni$_.internal
-  @core$_.override
-  String get signature => r'Lkotlin/Unit;';
 }
 
 /// from: `java.lang.Enum`

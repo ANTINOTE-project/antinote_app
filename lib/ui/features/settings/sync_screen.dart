@@ -21,8 +21,9 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
     with PageMixin<SettingsSyncScreen> {
   bool accountFound = false;
 
-  late Map<BackgroundTaskType, BackgroundTaskData> data;
-  late Map<BackgroundTaskType, bool> availableTasks;
+  late bool calendarSyncEnabled;
+  late Map<TaskType, TaskData> data;
+  late Map<TaskType, bool> availableTasks;
 
   bool accountValid(AntinoteAccount? account) {
     return account != null && !account.storeSecurely;
@@ -54,7 +55,7 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
   }
 
   Future<void> toggleCalendarSync(bool value) async {
-    if (!(await Permission.calendarFullAccess.isGranted)) {
+    if (value && !(await Permission.calendarFullAccess.isGranted)) {
       await Permission.calendarFullAccess.request();
     }
 
@@ -62,16 +63,15 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
       value = false;
     }
 
-    final taskData =
-        (data[BackgroundTaskType.SYNC_CALENDAR] ??
-        BackgroundTaskData(type: .SYNC_CALENDAR));
+    if (!mounted) return;
 
-    data[BackgroundTaskType.SYNC_CALENDAR] = taskData.updateCache(
-      getCache: CalendarTask.instance.getCache,
-      transform: (cache) => cache..enabled = value,
-    );
+    if (await context.ar.storage.setCalendarSyncState(
+      widget.accountUid,
+      value,
+    )) {
+      calendarSyncEnabled = value;
+    }
 
-    await saveData();
     if (mounted) setState(() {});
   }
 
@@ -180,13 +180,7 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                         .new(
                           title: Text(context.l10n.calendarSync),
                           subtitle: Text(context.l10n.calendarSyncSubtitle),
-                          switchValue:
-                              data[BackgroundTaskType.SYNC_CALENDAR]
-                                  ?.typedCache(
-                                    getCache: CalendarTask.instance.getCache,
-                                  )
-                                  ?.enabled ??
-                              false,
+                          switchValue: calendarSyncEnabled,
                           onSwitchChanged: syncing ? null : toggleCalendarSync,
                         ),
                       ],
@@ -196,10 +190,7 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
 
                     Builder(
                       builder: (context) {
-                        Future<void> toggle(
-                          BackgroundTaskType type,
-                          bool value,
-                        ) async {
+                        Future<void> toggle(TaskType type, bool value) async {
                           if (!(await Permission.notification.isGranted)) {
                             await Permission.notification.request();
                           }
@@ -210,12 +201,11 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
 
                           data[type] = (data[type] ?? .new(type: type))
                               .updateCache(
-                                getCache: BackgroundTask.tasks
+                                getCache: RegisteredTask.tasks
                                     .firstWhere((task) => task.type == type)
                                     .getCache,
                                 transform: (cache) =>
-                                    (cache
-                                          as BackgroundTaskData_NotificationCache)
+                                    (cache as TaskData_NotificationCache)
                                       ..enabled = value,
                               );
 
@@ -224,11 +214,11 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                         }
 
                         Future<void> Function(bool value)? makeToggle(
-                          BackgroundTaskType type,
+                          TaskType type,
                         ) {
                           if (syncing) return null;
 
-                          if (!BackgroundTask.tasks.any(
+                          if (!RegisteredTask.tasks.any(
                             (task) => task.type == type,
                           )) {
                             return null;
@@ -243,8 +233,7 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                               title: Text(context.l10n.newsSync),
                               subtitle: Text(context.l10n.newsSyncSubtitle),
                               switchValue:
-                                  data[BackgroundTaskType
-                                          .SYNC_NEWS_NOTIFICATIONS]
+                                  data[TaskType.SYNC_NEWS_NOTIFICATIONS]
                                       ?.typedCache(
                                         // TODO Change task
                                         getCache: HomeworkNotificationsTask
@@ -263,7 +252,7 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                                 context.l10n.discussionSyncSubtitle,
                               ),
                               switchValue:
-                                  data[BackgroundTaskType.SYNC_DM_NOTIFICATIONS]
+                                  data[TaskType.SYNC_DM_NOTIFICATIONS]
                                       ?.typedCache(
                                         // TODO Change task
                                         getCache: HomeworkNotificationsTask
@@ -280,8 +269,7 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                               title: Text(context.l10n.homeworkSync),
                               subtitle: Text(context.l10n.homeworkSyncSubtitle),
                               switchValue:
-                                  data[BackgroundTaskType
-                                          .SYNC_HOMEWORK_NOTIFICATIONS]
+                                  data[TaskType.SYNC_HOMEWORK_NOTIFICATIONS]
                                       ?.typedCache(
                                         getCache: HomeworkNotificationsTask
                                             .instance
@@ -297,8 +285,7 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                               title: Text(context.l10n.gradeSync),
                               subtitle: Text(context.l10n.gradeSyncSubtitle),
                               switchValue:
-                                  data[BackgroundTaskType
-                                          .SYNC_GRADE_NOTIFICATIONS]
+                                  data[TaskType.SYNC_GRADE_NOTIFICATIONS]
                                       ?.typedCache(
                                         // TODO Change task
                                         getCache: HomeworkNotificationsTask
@@ -308,15 +295,14 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                                       ?.enabled ??
                                   false,
                               onSwitchChanged: makeToggle(
-                                BackgroundTaskType.SYNC_GRADE_NOTIFICATIONS,
+                                TaskType.SYNC_GRADE_NOTIFICATIONS,
                               ),
                             ),
                             .new(
                               title: Text(context.l10n.menuSync),
                               subtitle: Text(context.l10n.menuSyncSubtitle),
                               switchValue:
-                                  data[BackgroundTaskType
-                                          .SYNC_MENU_NOTIFICATIONS]
+                                  data[TaskType.SYNC_MENU_NOTIFICATIONS]
                                       ?.typedCache(
                                         // TODO Change task
                                         getCache: HomeworkNotificationsTask
@@ -326,7 +312,7 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
                                       ?.enabled ??
                                   false,
                               onSwitchChanged: makeToggle(
-                                BackgroundTaskType.SYNC_MENU_NOTIFICATIONS,
+                                TaskType.SYNC_MENU_NOTIFICATIONS,
                               ),
                             ),
                           ],
@@ -355,22 +341,24 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
 
     accountFound = true;
 
+    calendarSyncEnabled = await ar.storage.getCalendarSyncState(
+      widget.accountUid,
+    );
     data = account!.taskData.map(
-      (key, value) => .new(
-        BackgroundTaskType.valueOf(key) ?? BackgroundTaskType.SYNC_CALENDAR,
-        value,
-      ),
+      (key, value) =>
+          .new(TaskType.valueOf(key) ?? TaskType.SYNC_CALENDAR, value),
     );
 
     if (!ar.managesAccount(widget.accountUid)) {
       await ar.loadAccount(widget.accountUid, pick: false);
     }
     await ar.runRawTask(
-      callback: (session) {
+      callback: (session) async {
         availableTasks = {
-          for (final task in BackgroundTask.tasks)
-            task.type: task.isAvailable(
+          for (final task in RegisteredTask.tasks)
+            task.type: await task.isAvailable(
               account,
+              ar,
               session,
               data[task.type] == null
                   ? task.defaultCache

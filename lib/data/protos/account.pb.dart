@@ -21,118 +21,250 @@ import 'tasks.pbenum.dart' as $2;
 
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 
-/// Cache object for the calendar task.
-class BackgroundTaskData_CalendarCache extends $pb.GeneratedMessage {
-  factory BackgroundTaskData_CalendarCache({
-    $core.bool? enabled,
-  }) {
-    final result = create();
-    if (enabled != null) result.enabled = enabled;
-    return result;
-  }
+class TaskData_NotificationCache_ItemEntry_EmptyMetadata
+    extends $pb.GeneratedMessage {
+  factory TaskData_NotificationCache_ItemEntry_EmptyMetadata() => create();
 
-  BackgroundTaskData_CalendarCache._();
+  TaskData_NotificationCache_ItemEntry_EmptyMetadata._();
 
-  factory BackgroundTaskData_CalendarCache.fromBuffer(
+  factory TaskData_NotificationCache_ItemEntry_EmptyMetadata.fromBuffer(
           $core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory BackgroundTaskData_CalendarCache.fromJson($core.String json,
+  factory TaskData_NotificationCache_ItemEntry_EmptyMetadata.fromJson(
+          $core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'BackgroundTaskData.CalendarCache',
+      _omitMessageNames
+          ? ''
+          : 'TaskData.NotificationCache.ItemEntry.EmptyMetadata',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'antinote_app'),
       createEmptyInstance: create)
-    ..aOB(1, _omitFieldNames ? '' : 'enabled')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  BackgroundTaskData_CalendarCache clone() => deepCopy();
+  TaskData_NotificationCache_ItemEntry_EmptyMetadata clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  BackgroundTaskData_CalendarCache copyWith(
-          void Function(BackgroundTaskData_CalendarCache) updates) =>
-      super.copyWith(
-              (message) => updates(message as BackgroundTaskData_CalendarCache))
-          as BackgroundTaskData_CalendarCache;
+  TaskData_NotificationCache_ItemEntry_EmptyMetadata copyWith(
+          void Function(TaskData_NotificationCache_ItemEntry_EmptyMetadata)
+              updates) =>
+      super.copyWith((message) => updates(
+              message as TaskData_NotificationCache_ItemEntry_EmptyMetadata))
+          as TaskData_NotificationCache_ItemEntry_EmptyMetadata;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static BackgroundTaskData_CalendarCache create() =>
-      BackgroundTaskData_CalendarCache._();
+  static TaskData_NotificationCache_ItemEntry_EmptyMetadata create() =>
+      TaskData_NotificationCache_ItemEntry_EmptyMetadata._();
   @$core.override
-  BackgroundTaskData_CalendarCache createEmptyInstance() => create();
+  TaskData_NotificationCache_ItemEntry_EmptyMetadata createEmptyInstance() =>
+      create();
   @$core.pragma('dart2js:noInline')
-  static BackgroundTaskData_CalendarCache getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<BackgroundTaskData_CalendarCache>(
-          create);
-  static BackgroundTaskData_CalendarCache? _defaultInstance;
+  static TaskData_NotificationCache_ItemEntry_EmptyMetadata getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<
+          TaskData_NotificationCache_ItemEntry_EmptyMetadata>(create);
+  static TaskData_NotificationCache_ItemEntry_EmptyMetadata? _defaultInstance;
+}
 
-  /// Whether the task type is enabled.
+class TaskData_NotificationCache_ItemEntry extends $pb.GeneratedMessage {
+  factory TaskData_NotificationCache_ItemEntry({
+    $core.List<$core.int>? visualId,
+    $1.Any? metadata,
+  }) {
+    final result = create();
+    if (visualId != null) result.visualId = visualId;
+    if (metadata != null) result.metadata = metadata;
+    return result;
+  }
+
+  TaskData_NotificationCache_ItemEntry._();
+
+  factory TaskData_NotificationCache_ItemEntry.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory TaskData_NotificationCache_ItemEntry.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TaskData.NotificationCache.ItemEntry',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'antinote_app'),
+      createEmptyInstance: create)
+    ..a<$core.List<$core.int>>(
+        1, _omitFieldNames ? '' : 'visualId', $pb.PbFieldType.OY)
+    ..aOM<$1.Any>(2, _omitFieldNames ? '' : 'metadata',
+        subBuilder: $1.Any.create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TaskData_NotificationCache_ItemEntry clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TaskData_NotificationCache_ItemEntry copyWith(
+          void Function(TaskData_NotificationCache_ItemEntry) updates) =>
+      super.copyWith((message) =>
+              updates(message as TaskData_NotificationCache_ItemEntry))
+          as TaskData_NotificationCache_ItemEntry;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static TaskData_NotificationCache_ItemEntry create() =>
+      TaskData_NotificationCache_ItemEntry._();
+  @$core.override
+  TaskData_NotificationCache_ItemEntry createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static TaskData_NotificationCache_ItemEntry getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<
+          TaskData_NotificationCache_ItemEntry>(create);
+  static TaskData_NotificationCache_ItemEntry? _defaultInstance;
+
   @$pb.TagNumber(1)
-  $core.bool get enabled => $_getBF(0);
+  $core.List<$core.int> get visualId => $_getN(0);
   @$pb.TagNumber(1)
-  set enabled($core.bool value) => $_setBool(0, value);
+  set visualId($core.List<$core.int> value) => $_setBytes(0, value);
   @$pb.TagNumber(1)
-  $core.bool hasEnabled() => $_has(0);
+  $core.bool hasVisualId() => $_has(0);
   @$pb.TagNumber(1)
-  void clearEnabled() => $_clearField(1);
+  void clearVisualId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $1.Any get metadata => $_getN(1);
+  @$pb.TagNumber(2)
+  set metadata($1.Any value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMetadata() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMetadata() => $_clearField(2);
+  @$pb.TagNumber(2)
+  $1.Any ensureMetadata() => $_ensure(1);
+}
+
+class TaskData_NotificationCache_ResourceEntry extends $pb.GeneratedMessage {
+  factory TaskData_NotificationCache_ResourceEntry({
+    $core.List<$core.int>? resourceVisualId,
+    $core.Iterable<TaskData_NotificationCache_ItemEntry>? items,
+  }) {
+    final result = create();
+    if (resourceVisualId != null) result.resourceVisualId = resourceVisualId;
+    if (items != null) result.items.addAll(items);
+    return result;
+  }
+
+  TaskData_NotificationCache_ResourceEntry._();
+
+  factory TaskData_NotificationCache_ResourceEntry.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory TaskData_NotificationCache_ResourceEntry.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TaskData.NotificationCache.ResourceEntry',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'antinote_app'),
+      createEmptyInstance: create)
+    ..a<$core.List<$core.int>>(
+        1, _omitFieldNames ? '' : 'resourceVisualId', $pb.PbFieldType.OY)
+    ..pPM<TaskData_NotificationCache_ItemEntry>(
+        2, _omitFieldNames ? '' : 'items',
+        subBuilder: TaskData_NotificationCache_ItemEntry.create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TaskData_NotificationCache_ResourceEntry clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TaskData_NotificationCache_ResourceEntry copyWith(
+          void Function(TaskData_NotificationCache_ResourceEntry) updates) =>
+      super.copyWith((message) =>
+              updates(message as TaskData_NotificationCache_ResourceEntry))
+          as TaskData_NotificationCache_ResourceEntry;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static TaskData_NotificationCache_ResourceEntry create() =>
+      TaskData_NotificationCache_ResourceEntry._();
+  @$core.override
+  TaskData_NotificationCache_ResourceEntry createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static TaskData_NotificationCache_ResourceEntry getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<
+          TaskData_NotificationCache_ResourceEntry>(create);
+  static TaskData_NotificationCache_ResourceEntry? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.List<$core.int> get resourceVisualId => $_getN(0);
+  @$pb.TagNumber(1)
+  set resourceVisualId($core.List<$core.int> value) => $_setBytes(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasResourceVisualId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearResourceVisualId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $pb.PbList<TaskData_NotificationCache_ItemEntry> get items => $_getList(1);
 }
 
 /// The shared cache object for tasks that send notifications.
-class BackgroundTaskData_NotificationCache extends $pb.GeneratedMessage {
-  factory BackgroundTaskData_NotificationCache({
+class TaskData_NotificationCache extends $pb.GeneratedMessage {
+  factory TaskData_NotificationCache({
     $core.bool? enabled,
+    $core.Iterable<TaskData_NotificationCache_ResourceEntry>? entries,
   }) {
     final result = create();
     if (enabled != null) result.enabled = enabled;
+    if (entries != null) result.entries.addAll(entries);
     return result;
   }
 
-  BackgroundTaskData_NotificationCache._();
+  TaskData_NotificationCache._();
 
-  factory BackgroundTaskData_NotificationCache.fromBuffer(
-          $core.List<$core.int> data,
+  factory TaskData_NotificationCache.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory BackgroundTaskData_NotificationCache.fromJson($core.String json,
+  factory TaskData_NotificationCache.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'BackgroundTaskData.NotificationCache',
+      _omitMessageNames ? '' : 'TaskData.NotificationCache',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'antinote_app'),
       createEmptyInstance: create)
     ..aOB(1, _omitFieldNames ? '' : 'enabled')
+    ..pPM<TaskData_NotificationCache_ResourceEntry>(
+        2, _omitFieldNames ? '' : 'entries',
+        subBuilder: TaskData_NotificationCache_ResourceEntry.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  BackgroundTaskData_NotificationCache clone() => deepCopy();
+  TaskData_NotificationCache clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  BackgroundTaskData_NotificationCache copyWith(
-          void Function(BackgroundTaskData_NotificationCache) updates) =>
-      super.copyWith((message) =>
-              updates(message as BackgroundTaskData_NotificationCache))
-          as BackgroundTaskData_NotificationCache;
+  TaskData_NotificationCache copyWith(
+          void Function(TaskData_NotificationCache) updates) =>
+      super.copyWith(
+              (message) => updates(message as TaskData_NotificationCache))
+          as TaskData_NotificationCache;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static BackgroundTaskData_NotificationCache create() =>
-      BackgroundTaskData_NotificationCache._();
+  static TaskData_NotificationCache create() => TaskData_NotificationCache._();
   @$core.override
-  BackgroundTaskData_NotificationCache createEmptyInstance() => create();
+  TaskData_NotificationCache createEmptyInstance() => create();
   @$core.pragma('dart2js:noInline')
-  static BackgroundTaskData_NotificationCache getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<
-          BackgroundTaskData_NotificationCache>(create);
-  static BackgroundTaskData_NotificationCache? _defaultInstance;
+  static TaskData_NotificationCache getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TaskData_NotificationCache>(create);
+  static TaskData_NotificationCache? _defaultInstance;
 
-  /// Whether the task type is enabled.
   @$pb.TagNumber(1)
   $core.bool get enabled => $_getBF(0);
   @$pb.TagNumber(1)
@@ -141,11 +273,15 @@ class BackgroundTaskData_NotificationCache extends $pb.GeneratedMessage {
   $core.bool hasEnabled() => $_has(0);
   @$pb.TagNumber(1)
   void clearEnabled() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $pb.PbList<TaskData_NotificationCache_ResourceEntry> get entries =>
+      $_getList(1);
 }
 
-class BackgroundTaskData extends $pb.GeneratedMessage {
-  factory BackgroundTaskData({
-    $2.BackgroundTaskType? type,
+class TaskData extends $pb.GeneratedMessage {
+  factory TaskData({
+    $2.TaskType? type,
     $0.Timestamp? lastSuccess,
     $1.Any? cache,
   }) {
@@ -156,50 +292,49 @@ class BackgroundTaskData extends $pb.GeneratedMessage {
     return result;
   }
 
-  BackgroundTaskData._();
+  TaskData._();
 
-  factory BackgroundTaskData.fromBuffer($core.List<$core.int> data,
+  factory TaskData.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory BackgroundTaskData.fromJson($core.String json,
+  factory TaskData.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'BackgroundTaskData',
+      _omitMessageNames ? '' : 'TaskData',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'antinote_app'),
       createEmptyInstance: create)
-    ..aE<$2.BackgroundTaskType>(1, _omitFieldNames ? '' : 'type',
-        enumValues: $2.BackgroundTaskType.values)
+    ..aE<$2.TaskType>(1, _omitFieldNames ? '' : 'type',
+        enumValues: $2.TaskType.values)
     ..aOM<$0.Timestamp>(2, _omitFieldNames ? '' : 'lastSuccess',
         subBuilder: $0.Timestamp.create)
     ..aOM<$1.Any>(4, _omitFieldNames ? '' : 'cache', subBuilder: $1.Any.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  BackgroundTaskData clone() => deepCopy();
+  TaskData clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  BackgroundTaskData copyWith(void Function(BackgroundTaskData) updates) =>
-      super.copyWith((message) => updates(message as BackgroundTaskData))
-          as BackgroundTaskData;
+  TaskData copyWith(void Function(TaskData) updates) =>
+      super.copyWith((message) => updates(message as TaskData)) as TaskData;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static BackgroundTaskData create() => BackgroundTaskData._();
+  static TaskData create() => TaskData._();
   @$core.override
-  BackgroundTaskData createEmptyInstance() => create();
+  TaskData createEmptyInstance() => create();
   @$core.pragma('dart2js:noInline')
-  static BackgroundTaskData getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<BackgroundTaskData>(create);
-  static BackgroundTaskData? _defaultInstance;
+  static TaskData getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TaskData>(create);
+  static TaskData? _defaultInstance;
 
   /// The type of sync task this message annotates.
   @$pb.TagNumber(1)
-  $2.BackgroundTaskType get type => $_getN(0);
+  $2.TaskType get type => $_getN(0);
   @$pb.TagNumber(1)
-  set type($2.BackgroundTaskType value) => $_setField(1, value);
+  set type($2.TaskType value) => $_setField(1, value);
   @$pb.TagNumber(1)
   $core.bool hasType() => $_has(0);
   @$pb.TagNumber(1)
@@ -217,7 +352,7 @@ class BackgroundTaskData extends $pb.GeneratedMessage {
   @$pb.TagNumber(2)
   $0.Timestamp ensureLastSuccess() => $_ensure(1);
 
-  /// This is used to store additional that is specific to the task type.
+  /// This is used to store additional data that is specific to the task type.
   @$pb.TagNumber(4)
   $1.Any get cache => $_getN(2);
   @$pb.TagNumber(4)
@@ -341,7 +476,7 @@ class AntinoteAccount extends $pb.GeneratedMessage {
     $core.bool? invalid,
     $core.bool? storeSecurely,
     $core.bool? isDemo,
-    $core.Iterable<$core.MapEntry<$core.int, BackgroundTaskData>>? taskData,
+    $core.Iterable<$core.MapEntry<$core.int, TaskData>>? taskData,
   }) {
     final result = create();
     if (uid != null) result.uid = uid;
@@ -382,12 +517,12 @@ class AntinoteAccount extends $pb.GeneratedMessage {
     ..aOB(8, _omitFieldNames ? '' : 'invalid')
     ..aOB(9, _omitFieldNames ? '' : 'storeSecurely')
     ..aOB(13, _omitFieldNames ? '' : 'isDemo')
-    ..m<$core.int, BackgroundTaskData>(14, _omitFieldNames ? '' : 'taskData',
+    ..m<$core.int, TaskData>(14, _omitFieldNames ? '' : 'taskData',
         entryClassName: 'AntinoteAccount.TaskDataEntry',
         keyFieldType: $pb.PbFieldType.OU3,
         valueFieldType: $pb.PbFieldType.OM,
-        valueCreator: BackgroundTaskData.create,
-        valueDefaultOrMaker: BackgroundTaskData.getDefault,
+        valueCreator: TaskData.create,
+        valueDefaultOrMaker: TaskData.getDefault,
         packageName: const $pb.PackageName('antinote_app'))
     ..hasRequiredFields = false;
 
@@ -517,7 +652,7 @@ class AntinoteAccount extends $pb.GeneratedMessage {
 
   /// Relevant task data. It contains cached data for the task types that need it.
   @$pb.TagNumber(14)
-  $pb.PbMap<$core.int, BackgroundTaskData> get taskData => $_getMap(10);
+  $pb.PbMap<$core.int, TaskData> get taskData => $_getMap(10);
 }
 
 class SerializedAccountRegistry extends $pb.GeneratedMessage {

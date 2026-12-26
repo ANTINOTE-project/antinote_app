@@ -120,8 +120,10 @@ final class AccountRegistry({
 
       return true;
     } catch (e, st) {
-      logger.severe('Failed to log in to newly picked account', e, st);
-      _curAccount.value = null;
+      logger.severe('Failed to log in to newly loaded account', e, st);
+      if (pick || _curAccount.value == accountUid) {
+        _curAccount.value = null;
+      }
 
       return false;
     }

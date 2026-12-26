@@ -24,62 +24,59 @@ export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 
 export 'tasks.pbenum.dart';
 
-class BackgroundTaskRequest_Bundle extends $pb.GeneratedMessage {
-  factory BackgroundTaskRequest_Bundle({
-    $core.Iterable<BackgroundTaskRequest>? requests,
+class TaskRequest_Bundle extends $pb.GeneratedMessage {
+  factory TaskRequest_Bundle({
+    $core.Iterable<TaskRequest>? requests,
   }) {
     final result = create();
     if (requests != null) result.requests.addAll(requests);
     return result;
   }
 
-  BackgroundTaskRequest_Bundle._();
+  TaskRequest_Bundle._();
 
-  factory BackgroundTaskRequest_Bundle.fromBuffer($core.List<$core.int> data,
+  factory TaskRequest_Bundle.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory BackgroundTaskRequest_Bundle.fromJson($core.String json,
+  factory TaskRequest_Bundle.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'BackgroundTaskRequest.Bundle',
+      _omitMessageNames ? '' : 'TaskRequest.Bundle',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'antinote_app'),
       createEmptyInstance: create)
-    ..pPM<BackgroundTaskRequest>(1, _omitFieldNames ? '' : 'requests',
-        subBuilder: BackgroundTaskRequest.create)
+    ..pPM<TaskRequest>(1, _omitFieldNames ? '' : 'requests',
+        subBuilder: TaskRequest.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  BackgroundTaskRequest_Bundle clone() => deepCopy();
+  TaskRequest_Bundle clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  BackgroundTaskRequest_Bundle copyWith(
-          void Function(BackgroundTaskRequest_Bundle) updates) =>
-      super.copyWith(
-              (message) => updates(message as BackgroundTaskRequest_Bundle))
-          as BackgroundTaskRequest_Bundle;
+  TaskRequest_Bundle copyWith(void Function(TaskRequest_Bundle) updates) =>
+      super.copyWith((message) => updates(message as TaskRequest_Bundle))
+          as TaskRequest_Bundle;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static BackgroundTaskRequest_Bundle create() =>
-      BackgroundTaskRequest_Bundle._();
+  static TaskRequest_Bundle create() => TaskRequest_Bundle._();
   @$core.override
-  BackgroundTaskRequest_Bundle createEmptyInstance() => create();
+  TaskRequest_Bundle createEmptyInstance() => create();
   @$core.pragma('dart2js:noInline')
-  static BackgroundTaskRequest_Bundle getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<BackgroundTaskRequest_Bundle>(create);
-  static BackgroundTaskRequest_Bundle? _defaultInstance;
+  static TaskRequest_Bundle getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TaskRequest_Bundle>(create);
+  static TaskRequest_Bundle? _defaultInstance;
 
-  /// A chain of [BackgroundTaskRequest]s.
+  /// A chain of [TaskRequest]s.
   @$pb.TagNumber(1)
-  $pb.PbList<BackgroundTaskRequest> get requests => $_getList(0);
+  $pb.PbList<TaskRequest> get requests => $_getList(0);
 }
 
-class BackgroundTaskRequest extends $pb.GeneratedMessage {
-  factory BackgroundTaskRequest({
-    BackgroundTaskType? type,
+class TaskRequest extends $pb.GeneratedMessage {
+  factory TaskRequest({
+    TaskType? type,
     $0.Any? parameters,
     $core.Iterable<$core.String>? accountRestriction,
     $1.Duration? perAccountTimeRestriction,
@@ -94,21 +91,21 @@ class BackgroundTaskRequest extends $pb.GeneratedMessage {
     return result;
   }
 
-  BackgroundTaskRequest._();
+  TaskRequest._();
 
-  factory BackgroundTaskRequest.fromBuffer($core.List<$core.int> data,
+  factory TaskRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory BackgroundTaskRequest.fromJson($core.String json,
+  factory TaskRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'BackgroundTaskRequest',
+      _omitMessageNames ? '' : 'TaskRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'antinote_app'),
       createEmptyInstance: create)
-    ..aE<BackgroundTaskType>(1, _omitFieldNames ? '' : 'type',
-        enumValues: BackgroundTaskType.values)
+    ..aE<TaskType>(1, _omitFieldNames ? '' : 'type',
+        enumValues: TaskType.values)
     ..aOM<$0.Any>(2, _omitFieldNames ? '' : 'parameters',
         subBuilder: $0.Any.create)
     ..pPS(3, _omitFieldNames ? '' : 'accountRestriction')
@@ -117,30 +114,29 @@ class BackgroundTaskRequest extends $pb.GeneratedMessage {
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  BackgroundTaskRequest clone() => deepCopy();
+  TaskRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  BackgroundTaskRequest copyWith(
-          void Function(BackgroundTaskRequest) updates) =>
-      super.copyWith((message) => updates(message as BackgroundTaskRequest))
-          as BackgroundTaskRequest;
+  TaskRequest copyWith(void Function(TaskRequest) updates) =>
+      super.copyWith((message) => updates(message as TaskRequest))
+          as TaskRequest;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static BackgroundTaskRequest create() => BackgroundTaskRequest._();
+  static TaskRequest create() => TaskRequest._();
   @$core.override
-  BackgroundTaskRequest createEmptyInstance() => create();
+  TaskRequest createEmptyInstance() => create();
   @$core.pragma('dart2js:noInline')
-  static BackgroundTaskRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<BackgroundTaskRequest>(create);
-  static BackgroundTaskRequest? _defaultInstance;
+  static TaskRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TaskRequest>(create);
+  static TaskRequest? _defaultInstance;
 
   /// The type of request to perform.
   @$pb.TagNumber(1)
-  BackgroundTaskType get type => $_getN(0);
+  TaskType get type => $_getN(0);
   @$pb.TagNumber(1)
-  set type(BackgroundTaskType value) => $_setField(1, value);
+  set type(TaskType value) => $_setField(1, value);
   @$pb.TagNumber(1)
   $core.bool hasType() => $_has(0);
   @$pb.TagNumber(1)
@@ -176,7 +172,7 @@ class BackgroundTaskRequest extends $pb.GeneratedMessage {
   $1.Duration ensurePerAccountTimeRestriction() => $_ensure(3);
 }
 
-/// Task parameters associated with [BackgroundTaskType.SET_HOMEWORK_STATE].
+/// Task parameters associated with [TaskType.SET_HOMEWORK_STATE].
 class HomeworkStateTaskParameters extends $pb.GeneratedMessage {
   factory HomeworkStateTaskParameters({
     $core.String? homeworkVisualId,
@@ -248,8 +244,8 @@ class HomeworkStateTaskParameters extends $pb.GeneratedMessage {
   void clearNewState() => $_clearField(2);
 }
 
-class BackgroundTaskResponse_Bundle extends $pb.GeneratedMessage {
-  factory BackgroundTaskResponse_Bundle({
+class TaskResponse_Bundle extends $pb.GeneratedMessage {
+  factory TaskResponse_Bundle({
     $core.Iterable<$core.MapEntry<$fixnum.Int64, $core.List<$core.int>>>?
         responses,
   }) {
@@ -258,57 +254,128 @@ class BackgroundTaskResponse_Bundle extends $pb.GeneratedMessage {
     return result;
   }
 
-  BackgroundTaskResponse_Bundle._();
+  TaskResponse_Bundle._();
 
-  factory BackgroundTaskResponse_Bundle.fromBuffer($core.List<$core.int> data,
+  factory TaskResponse_Bundle.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory BackgroundTaskResponse_Bundle.fromJson($core.String json,
+  factory TaskResponse_Bundle.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'BackgroundTaskResponse.Bundle',
+      _omitMessageNames ? '' : 'TaskResponse.Bundle',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'antinote_app'),
       createEmptyInstance: create)
     ..m<$fixnum.Int64, $core.List<$core.int>>(
         1, _omitFieldNames ? '' : 'responses',
-        entryClassName: 'BackgroundTaskResponse.Bundle.ResponsesEntry',
+        entryClassName: 'TaskResponse.Bundle.ResponsesEntry',
         keyFieldType: $pb.PbFieldType.OU6,
         valueFieldType: $pb.PbFieldType.OY,
         packageName: const $pb.PackageName('antinote_app'))
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  BackgroundTaskResponse_Bundle clone() => deepCopy();
+  TaskResponse_Bundle clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  BackgroundTaskResponse_Bundle copyWith(
-          void Function(BackgroundTaskResponse_Bundle) updates) =>
-      super.copyWith(
-              (message) => updates(message as BackgroundTaskResponse_Bundle))
-          as BackgroundTaskResponse_Bundle;
+  TaskResponse_Bundle copyWith(void Function(TaskResponse_Bundle) updates) =>
+      super.copyWith((message) => updates(message as TaskResponse_Bundle))
+          as TaskResponse_Bundle;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static BackgroundTaskResponse_Bundle create() =>
-      BackgroundTaskResponse_Bundle._();
+  static TaskResponse_Bundle create() => TaskResponse_Bundle._();
   @$core.override
-  BackgroundTaskResponse_Bundle createEmptyInstance() => create();
+  TaskResponse_Bundle createEmptyInstance() => create();
   @$core.pragma('dart2js:noInline')
-  static BackgroundTaskResponse_Bundle getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<BackgroundTaskResponse_Bundle>(create);
-  static BackgroundTaskResponse_Bundle? _defaultInstance;
+  static TaskResponse_Bundle getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TaskResponse_Bundle>(create);
+  static TaskResponse_Bundle? _defaultInstance;
 
-  /// A map of [BackgroundTaskResponse] keyed by the index of the task in the request bundle.
+  /// A map of [TaskResponse] keyed by the index of the task in the request bundle.
   @$pb.TagNumber(1)
   $pb.PbMap<$fixnum.Int64, $core.List<$core.int>> get responses => $_getMap(0);
 }
 
-class BackgroundTaskResponse extends $pb.GeneratedMessage {
-  factory BackgroundTaskResponse({
-    BackgroundTaskResponse_Type? resultType,
+class TaskResponse_ExceptionPayload extends $pb.GeneratedMessage {
+  factory TaskResponse_ExceptionPayload({
+    TaskResponse_ExceptionPayload_Type? errorType,
+    $core.String? message,
+  }) {
+    final result = create();
+    if (errorType != null) result.errorType = errorType;
+    if (message != null) result.message = message;
+    return result;
+  }
+
+  TaskResponse_ExceptionPayload._();
+
+  factory TaskResponse_ExceptionPayload.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory TaskResponse_ExceptionPayload.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TaskResponse.ExceptionPayload',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'antinote_app'),
+      createEmptyInstance: create)
+    ..aE<TaskResponse_ExceptionPayload_Type>(
+        1, _omitFieldNames ? '' : 'errorType',
+        enumValues: TaskResponse_ExceptionPayload_Type.values)
+    ..aOS(2, _omitFieldNames ? '' : 'message')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TaskResponse_ExceptionPayload clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TaskResponse_ExceptionPayload copyWith(
+          void Function(TaskResponse_ExceptionPayload) updates) =>
+      super.copyWith(
+              (message) => updates(message as TaskResponse_ExceptionPayload))
+          as TaskResponse_ExceptionPayload;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static TaskResponse_ExceptionPayload create() =>
+      TaskResponse_ExceptionPayload._();
+  @$core.override
+  TaskResponse_ExceptionPayload createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static TaskResponse_ExceptionPayload getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TaskResponse_ExceptionPayload>(create);
+  static TaskResponse_ExceptionPayload? _defaultInstance;
+
+  /// The general type of the error.
+  @$pb.TagNumber(1)
+  TaskResponse_ExceptionPayload_Type get errorType => $_getN(0);
+  @$pb.TagNumber(1)
+  set errorType(TaskResponse_ExceptionPayload_Type value) =>
+      $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasErrorType() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearErrorType() => $_clearField(1);
+
+  /// The technical description of the exception.
+  @$pb.TagNumber(2)
+  $core.String get message => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set message($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMessage() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMessage() => $_clearField(2);
+}
+
+class TaskResponse extends $pb.GeneratedMessage {
+  factory TaskResponse({
+    TaskResponse_Type? resultType,
     $0.Any? payload,
   }) {
     final result = create();
@@ -317,50 +384,49 @@ class BackgroundTaskResponse extends $pb.GeneratedMessage {
     return result;
   }
 
-  BackgroundTaskResponse._();
+  TaskResponse._();
 
-  factory BackgroundTaskResponse.fromBuffer($core.List<$core.int> data,
+  factory TaskResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory BackgroundTaskResponse.fromJson($core.String json,
+  factory TaskResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'BackgroundTaskResponse',
+      _omitMessageNames ? '' : 'TaskResponse',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'antinote_app'),
       createEmptyInstance: create)
-    ..aE<BackgroundTaskResponse_Type>(1, _omitFieldNames ? '' : 'resultType',
-        enumValues: BackgroundTaskResponse_Type.values)
+    ..aE<TaskResponse_Type>(1, _omitFieldNames ? '' : 'resultType',
+        enumValues: TaskResponse_Type.values)
     ..aOM<$0.Any>(2, _omitFieldNames ? '' : 'payload',
         subBuilder: $0.Any.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  BackgroundTaskResponse clone() => deepCopy();
+  TaskResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  BackgroundTaskResponse copyWith(
-          void Function(BackgroundTaskResponse) updates) =>
-      super.copyWith((message) => updates(message as BackgroundTaskResponse))
-          as BackgroundTaskResponse;
+  TaskResponse copyWith(void Function(TaskResponse) updates) =>
+      super.copyWith((message) => updates(message as TaskResponse))
+          as TaskResponse;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static BackgroundTaskResponse create() => BackgroundTaskResponse._();
+  static TaskResponse create() => TaskResponse._();
   @$core.override
-  BackgroundTaskResponse createEmptyInstance() => create();
+  TaskResponse createEmptyInstance() => create();
   @$core.pragma('dart2js:noInline')
-  static BackgroundTaskResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<BackgroundTaskResponse>(create);
-  static BackgroundTaskResponse? _defaultInstance;
+  static TaskResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TaskResponse>(create);
+  static TaskResponse? _defaultInstance;
 
   /// The type of result for the task.
   @$pb.TagNumber(1)
-  BackgroundTaskResponse_Type get resultType => $_getN(0);
+  TaskResponse_Type get resultType => $_getN(0);
   @$pb.TagNumber(1)
-  set resultType(BackgroundTaskResponse_Type value) => $_setField(1, value);
+  set resultType(TaskResponse_Type value) => $_setField(1, value);
   @$pb.TagNumber(1)
   $core.bool hasResultType() => $_has(0);
   @$pb.TagNumber(1)

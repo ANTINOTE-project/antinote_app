@@ -627,6 +627,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Synchronise votre emploi du temps avec le calendrier de votre téléphone et le met à jour en arrière-plan';
 
   @override
+  String get timetableSync => 'Modifications dans l\'emploi du temps';
+
+  @override
+  String get timetableSyncSubtitle =>
+      'Informe lorsque des modifications sont faites sur l\'emploi du temps';
+
+  @override
   String get newsSync => 'Annonces';
 
   @override
@@ -634,7 +641,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Quand vous recevez une information ou un sondage';
 
   @override
-  String get discussionSync => 'Messages';
+  String get discussionSync => 'Messages privés';
 
   @override
   String get discussionSyncSubtitle =>
