@@ -2,6 +2,7 @@ import 'package:antinote_api/antinote_api.dart';
 import 'package:antinote_app/ui/features/shell/tab.dart';
 import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:antinote_app/ui/widgets/attachment.dart';
+import 'package:antinote_app/ui/widgets/bottom_padding.dart';
 import 'package:antinote_app/ui/widgets/list.dart';
 import 'package:antinote_app/ui/widgets/remote_html.dart';
 import 'package:flutter/foundation.dart';
@@ -115,6 +116,8 @@ class _NewsScreenState extends State<NewsScreen>
             },
           ),
         ),
+
+        const BottomPadding(padding: 16),
       ],
     );
   }
@@ -203,7 +206,7 @@ class _Question extends StatelessWidget {
                   behavior: .floating,
                 ),
               );
-            }, // TODO,
+            }, // TODO
 
             borderRadius: borderRadius.copyWith(
               topLeft: ListWidget.defaultRadius,
