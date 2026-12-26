@@ -264,7 +264,7 @@ class _Averages extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: context.c.surfaceContainerHigh,
-            borderRadius: .circular(22),
+            borderRadius: .circular(19),
           ),
 
           padding: const .symmetric(vertical: 12),
