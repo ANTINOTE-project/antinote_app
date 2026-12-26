@@ -171,11 +171,15 @@ final class const HomeworkListWidget()
     HomePageCache cache,
     WidgetArguments<WidgetArgument<dynamic>> args,
   ) {
-    return {
+    final days = {
       for (int i = 0; i < 7; i++)
         cache.anchorDate.add(Duration(days: i)).toDay(): cache.dayHomeworks(
           cache.anchorDate.add(Duration(days: i)).toDay(),
         ),
     };
+
+    if (days.values.every((homeworks) => homeworks.isEmpty)) return null;
+
+    return days;
   }
 }
