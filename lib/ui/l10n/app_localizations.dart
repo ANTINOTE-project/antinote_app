@@ -957,6 +957,42 @@ abstract class AppLocalizations {
   /// **'La page de communication sera disponible dans une prochaine mise à jour'**
   String get communicationUnavailable;
 
+  /// No description provided for @communicationSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher'**
+  String get communicationSearchHint;
+
+  /// No description provided for @communicationDiscussions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussions'**
+  String get communicationDiscussions;
+
+  /// No description provided for @communicationNews.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations'**
+  String get communicationNews;
+
+  /// No description provided for @communicationPolls.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sondages'**
+  String get communicationPolls;
+
+  /// No description provided for @communicationUnreadOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non lus'**
+  String get communicationUnreadOnly;
+
+  /// No description provided for @communicationNoResults.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun résultat'**
+  String get communicationNoResults;
+
   /// No description provided for @application.
   ///
   /// In fr, this message translates to:

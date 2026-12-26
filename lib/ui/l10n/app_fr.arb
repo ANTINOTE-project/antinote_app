@@ -319,6 +319,12 @@
   },
 
   "communicationUnavailable": "La page de communication sera disponible dans une prochaine mise à jour",
+  "communicationSearchHint": "Rechercher",
+  "communicationDiscussions": "Discussions",
+  "communicationNews": "Informations",
+  "communicationPolls": "Sondages",
+  "communicationUnreadOnly": "Non lus",
+  "communicationNoResults": "Aucun résultat",
 
   "application": "Application",
   "about": "À propos",

@@ -312,6 +312,12 @@
   },
 
   "communicationUnavailable": "The communication page will be available in an upcoming update, stay tuned!",
+  "communicationSearchHint": "Search",
+  "communicationDiscussions": "Discussions",
+  "communicationNews": "News",
+  "communicationPolls": "Polls",
+  "communicationUnreadOnly": "Unread",
+  "communicationNoResults": "No results",
 
   "application": "Application",
   "about": "About",

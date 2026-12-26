@@ -57,3 +57,35 @@ final class DiscussionThreadPreview({
   required super.read,
   required super.hasAttachment,
 }) extends CommunicationThreadPreview;
+
+String _normalize(String input) {
+  const from = 'àâäçéèêëîïôöùûüÿ';
+  const to = 'aaaceeeeiioouuuy';
+
+  var result = input.toLowerCase();
+  for (var i = 0; i < from.length; i++) {
+    result = result.replaceAll(from[i], to[i]);
+  }
+  return result;
+}
+
+extension ThreadSearch on List<CommunicationThreadPreview> {
+  List<CommunicationThreadPreview> search({
+    required String query,
+    required Set<CommunicationType> types,
+    required bool unreadOnly,
+  }) {
+    final words = _normalize(query).split(' ').where((w) => w.isNotEmpty);
+
+    return where((thread) {
+      if (unreadOnly && thread.read) return false;
+      if (types.isNotEmpty && !types.contains(thread.commType)) return false;
+
+      final text = _normalize(
+        [thread.title, thread.category, thread.authorName].nonNulls.join(' '),
+      );
+
+      return words.every(text.contains);
+    }).toList(growable: false);
+  }
+}

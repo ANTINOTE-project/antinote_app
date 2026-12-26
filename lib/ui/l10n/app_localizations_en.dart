@@ -584,6 +584,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'The communication page will be available in an upcoming update, stay tuned!';
 
   @override
+  String get communicationSearchHint => 'Search';
+
+  @override
+  String get communicationDiscussions => 'Discussions';
+
+  @override
+  String get communicationNews => 'News';
+
+  @override
+  String get communicationPolls => 'Polls';
+
+  @override
+  String get communicationUnreadOnly => 'Unread';
+
+  @override
+  String get communicationNoResults => 'No results';
+
+  @override
   String get application => 'Application';
 
   @override
