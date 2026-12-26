@@ -82,7 +82,7 @@ class _HomePageChipsState extends State<HomePageChips>
   Widget _buildAccountChip(BuildContext context) {
     final profile = curProfile;
     final hasNoPicture = loaded && profile != null && profile.picture == null;
-    final showAvatar = context.s.theme.showProfilePicture && !hasNoPicture;
+    final showAvatar = context.s.appearance.showProfilePicture && !hasNoPicture;
 
     return HomePageChip(
       key: _accountKey,
@@ -246,7 +246,9 @@ class _ProfileMenuEntry extends StatelessWidget {
     return Row(
       spacing: 8,
       children: [
-        if (context.s.theme.showProfilePicture) _ProfileAvatar(profile.picture),
+        if (context.s.appearance.showProfilePicture)
+          _ProfileAvatar(profile.picture),
+
         Flexible(
           child: Column(
             mainAxisSize: .min,

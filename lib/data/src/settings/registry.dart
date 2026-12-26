@@ -1,7 +1,7 @@
+import 'package:antinote_app/data/src/settings/appearance.dart';
 import 'package:antinote_app/data/src/settings/category.dart';
 import 'package:antinote_app/data/src/settings/home_page.dart';
 import 'package:antinote_app/data/src/settings/networking.dart';
-import 'package:antinote_app/data/src/settings/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsScope extends InheritedWidget {
@@ -38,12 +38,12 @@ class SettingsRegistry extends SettingsCategory {
   List<dynamic> get registeredFields => [version];
   @override
   List<SettingsCategory> get registeredChildren => [
-    theme,
+    appearance,
     networking,
     homePage,
   ];
 
-  final theme = ThemeSettings();
+  final appearance = AppearanceSettings();
   final networking = NetworkingSettings();
   final homePage = HomePageSettings();
 }

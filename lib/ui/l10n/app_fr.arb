@@ -2,6 +2,7 @@
   "@@locale": "fr",
 
   "theme": "Thème",
+  "appearance": "Apparence",
   "themeCoral": "Corail",
   "themeGreen": "Vert",
   "themeTeal": "Sarcelle",

@@ -3,9 +3,9 @@ import 'package:antinote_app/ui/features/settings/screen.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ThemeSettings extends SettingsCategory {
+class AppearanceSettings extends SettingsCategory {
   @override
-  String get name => 'theme';
+  String get name => 'appearance';
 
   @override
   int get latestVersion => 1;

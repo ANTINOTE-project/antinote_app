@@ -6,18 +6,26 @@ import 'package:antinote_app/ui/widgets/text_icon.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class Appearance extends StatefulWidget {
+class Appearance extends StatelessWidget {
   const Appearance({super.key});
 
   @override
-  State<Appearance> createState() => _AppearanceState();
+  Widget build(BuildContext context) {
+    return const SliverMainAxisGroup(slivers: [_Theme(), _Others()]);
+  }
 }
 
-class _AppearanceState extends State<Appearance> {
+class _Theme extends StatefulWidget {
+  const new();
+
+  @override
+  State<_Theme> createState() => _ThemeState();
+}
+
+class _ThemeState extends State<_Theme> {
   @override
   Widget build(BuildContext context) {
-    final isDynamic = context.s.theme.isDynamic;
-    final currentColorScheme = context.c;
+    final isDynamic = context.s.appearance.isDynamic;
 
     return SliverMainAxisGroup(
       slivers: [
@@ -31,84 +39,38 @@ class _AppearanceState extends State<Appearance> {
             TileWidgetData(
               padding: .zero,
 
-              title: SizedBox(
-                height: 110,
+              title: AnimatedOpacity(
+                duration: const Duration(milliseconds: 200),
+                opacity: isDynamic ? 0.4 : 1,
 
-                child: ListView.builder(
+                child: SingleChildScrollView(
+                  scrollDirection: .horizontal,
+                  padding: const .symmetric(horizontal: 16, vertical: 14),
+
                   physics: const BouncingScrollPhysics(
                     parent: AlwaysScrollableScrollPhysics(),
                   ),
 
-                  padding: const .symmetric(horizontal: 16, vertical: 14),
-
-                  itemCount: AppColor.values.length,
-                  scrollDirection: .horizontal,
-                  shrinkWrap: true,
-
-                  itemBuilder: (context, index) {
-                    final appColor = AppColor.values[index];
-
-                    final label = appColor.label(context.l10n);
-                    final color = appColor.color;
-
-                    final isSelected = color == context.s.theme.seedColor;
-
-                    return Padding(
-                      padding: .only(
-                        right: index == AppColor.values.length - 1 ? 0 : 16,
-                      ),
-
-                      child: Pressable(
-                        hasVisuals: false,
-
-                        onPressed: isDynamic
-                            ? null
-                            : () async {
-                                await context.s.theme.setSeedColor(color);
-                                if (mounted) setState(() {});
-                              },
-
-                        child: Column(
-                          mainAxisAlignment: .center,
-                          spacing: 4,
-
-                          children: [
-                            Ink(
-                              height: 48,
-                              width: 48,
-
-                              decoration: BoxDecoration(
-                                borderRadius: .circular(90),
-                                color: isDynamic ? color.withAlpha(128) : color,
-                                border: isSelected
-                                    ? .all(
-                                        color: isDynamic
-                                            ? currentColorScheme.primary
-                                                  .withAlpha(128)
-                                            : currentColorScheme.primary,
-                                        width: 2,
-                                      )
-                                    : null,
-                              ),
-                            ),
-
-                            Text(
-                              label,
-                              overflow: .ellipsis,
-                              style: context.tt.bodyMedium?.copyWith(
-                                fontWeight: .w600,
-                                color: isDynamic
-                                    ? currentColorScheme.onSurface.withAlpha(
-                                        128,
-                                      )
-                                    : null,
-                              ),
-                            ),
-                          ],
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      for (final appColor in AppColor.values)
+                        _ThemePreview(
+                          label: appColor.label(context.l10n),
+                          seed: appColor.color,
+                          isSelected:
+                              appColor.color == context.s.appearance.seedColor,
+                          onPressed: isDynamic
+                              ? null
+                              : () async {
+                                  await context.s.appearance.setSeedColor(
+                                    appColor.color,
+                                  );
+                                  if (mounted) setState(() {});
+                                },
                         ),
-                      ),
-                    );
-                  },
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -116,25 +78,163 @@ class _AppearanceState extends State<Appearance> {
             TileWidgetData(
               title: Text(context.l10n.deviceTheme),
               subtitle: Text(context.l10n.deviceThemeDescription, maxLines: 3),
-              switchValue: context.s.theme.isDynamic,
+              switchValue: isDynamic,
               onSwitchChanged: (value) async {
-                await context.s.theme.setIsDynamic(value);
+                await context.s.appearance.setIsDynamic(value);
 
                 if (context.mounted) {
                   setState(() {});
                 }
               },
             ),
+          ],
+        ),
 
+        const SliverPadding(padding: .only(bottom: 16)),
+      ],
+    );
+  }
+}
+
+class _ThemePreview extends StatelessWidget {
+  const _ThemePreview({
+    required this.label,
+    required this.seed,
+    required this.isSelected,
+    required this.onPressed,
+  });
+
+  final String label;
+  final Color seed;
+  final bool isSelected;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: Theme.of(context).brightness,
+    );
+
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      enabled: onPressed != null,
+
+      child: Pressable(
+        hasVisuals: false,
+        onPressed: onPressed,
+
+        child: Column(
+          spacing: 6,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              width: 72,
+              height: 96,
+              padding: const .all(3),
+              decoration: BoxDecoration(
+                borderRadius: .circular(18),
+                border: .all(
+                  color: isSelected ? context.c.primary : Colors.transparent,
+                  width: 2,
+                ),
+              ),
+
+              child: Container(
+                padding: const .all(8),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHighest,
+                  borderRadius: .circular(13),
+                ),
+
+                child: Column(
+                  crossAxisAlignment: .start,
+                  spacing: 5,
+                  children: [
+                    _Bar(scheme.primary, 30, 8),
+                    _Bar(scheme.secondaryContainer, double.infinity, 18),
+                    _Bar(scheme.onSurfaceVariant.withAlpha(90), 34, 4),
+
+                    const Spacer(),
+
+                    Align(
+                      alignment: .centerRight,
+                      child: Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: scheme.primary,
+                          shape: .circle,
+                        ),
+                        child: isSelected
+                            ? Icon(
+                                Icons.check_rounded,
+                                size: 14,
+                                color: scheme.onPrimary,
+                              )
+                            : null,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            Text(
+              label,
+              style: context.tt.bodySmall?.copyWith(
+                fontWeight: isSelected ? .w700 : .w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class const _Bar(final Color color, final double width, final double height)
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(color: color, borderRadius: .circular(4)),
+    );
+  }
+}
+
+class _Others extends StatefulWidget {
+  const new();
+
+  @override
+  State<_Others> createState() => _OthersState();
+}
+
+class _OthersState extends State<_Others> {
+  @override
+  Widget build(BuildContext context) {
+    return SliverMainAxisGroup(
+      slivers: [
+        TextIcon.sliver(
+          icon: HugeIconsSolid.eye,
+          label: context.l10n.appearance,
+        ),
+
+        ListWidget.list(
+          items: [
             TileWidgetData(
               title: Text(context.l10n.showProfilePicture),
               subtitle: Text(
                 context.l10n.showProfilePictureDescription,
                 maxLines: 3,
               ),
-              switchValue: context.s.theme.showProfilePicture,
+              switchValue: context.s.appearance.showProfilePicture,
               onSwitchChanged: (value) async {
-                await context.s.theme.setShowProfilePicture(value);
+                await context.s.appearance.setShowProfilePicture(value);
 
                 if (context.mounted) {
                   setState(() {});

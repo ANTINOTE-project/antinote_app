@@ -31,7 +31,7 @@ class _AppState extends State<App> {
 
           child: DynamicColorBuilder(
             customBuilder: (schemes) {
-              final dynamic = widget.registry.theme.isDynamic;
+              final dynamic = widget.registry.appearance.isDynamic;
 
               final ThemeData light;
               final ThemeData lightHighContrast;
@@ -39,30 +39,32 @@ class _AppState extends State<App> {
               final ThemeData darkHighContrast;
 
               if (dynamic) {
-                light = widget.registry.theme.create(
-                  schemes?.light ?? widget.registry.theme.light,
+                light = widget.registry.appearance.create(
+                  schemes?.light ?? widget.registry.appearance.light,
                 );
-                lightHighContrast = widget.registry.theme.create(
+                lightHighContrast = widget.registry.appearance.create(
                   schemes?.lightHighContrast ??
-                      widget.registry.theme.lightHighContrast,
+                      widget.registry.appearance.lightHighContrast,
                 );
-                dark = widget.registry.theme.create(
-                  schemes?.dark ?? widget.registry.theme.dark,
+                dark = widget.registry.appearance.create(
+                  schemes?.dark ?? widget.registry.appearance.dark,
                 );
-                darkHighContrast = widget.registry.theme.create(
+                darkHighContrast = widget.registry.appearance.create(
                   schemes?.darkHighContrast ??
-                      widget.registry.theme.darkHighContrast,
+                      widget.registry.appearance.darkHighContrast,
                 );
               } else {
-                light = widget.registry.theme.create(
-                  widget.registry.theme.light,
+                light = widget.registry.appearance.create(
+                  widget.registry.appearance.light,
                 );
-                lightHighContrast = widget.registry.theme.create(
-                  widget.registry.theme.lightHighContrast,
+                lightHighContrast = widget.registry.appearance.create(
+                  widget.registry.appearance.lightHighContrast,
                 );
-                dark = widget.registry.theme.create(widget.registry.theme.dark);
-                darkHighContrast = widget.registry.theme.create(
-                  widget.registry.theme.darkHighContrast,
+                dark = widget.registry.appearance.create(
+                  widget.registry.appearance.dark,
+                );
+                darkHighContrast = widget.registry.appearance.create(
+                  widget.registry.appearance.darkHighContrast,
                 );
               }
 

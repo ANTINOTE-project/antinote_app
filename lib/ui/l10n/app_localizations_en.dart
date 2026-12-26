@@ -13,6 +13,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get theme => 'Theme';
 
   @override
+  String get appearance => 'Appearance';
+
+  @override
   String get themeCoral => 'Coral';
 
   @override
