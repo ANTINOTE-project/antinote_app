@@ -10,6 +10,7 @@ import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:antinote_app/ui/widgets/button.dart';
 import 'package:antinote_app/ui/widgets/field.dart';
 import 'package:antinote_app/ui/widgets/list.dart';
+import 'package:antinote_app/ui/widgets/loading.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,7 +37,11 @@ class _AccountsScreenState extends State<AccountsScreen>
     _defaultUid = (await ar.storage.getDefaultAccount())?.uid;
 
     _accounts = await ar.storage.listAccounts();
-    _accounts.sort((a, b) => a.uid == _defaultUid ? -1 : 1);
+    _accounts.sort((a, b) {
+      if (a.uid == _defaultUid) return -1;
+      if (b.uid == _defaultUid) return 1;
+      return 0;
+    });
 
     if (_accounts.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -48,14 +53,12 @@ class _AccountsScreenState extends State<AccountsScreen>
   @override
   void initState() {
     super.initState();
-
     WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-
     super.dispose();
   }
 
@@ -79,16 +82,20 @@ class _AccountsScreenState extends State<AccountsScreen>
 
     final result = await ar.loadAccount(account.uid);
 
-    if (!result && context.mounted) {
+    if (!result) {
       logger.warning('Failed to pick account...');
 
-      setState(() {
-        _loggingUid = null;
-      });
+      if (mounted) {
+        setState(() {
+          _loggingUid = null;
+        });
+      }
+
+      return;
     }
 
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      if (context.mounted) {
+      if (mounted) {
         Navigator.pop(context);
       }
     });
@@ -147,15 +154,17 @@ class _AccountsScreenState extends State<AccountsScreen>
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
+        notificationPredicate: appBarNotificationPredicate,
+
         centerTitle: true,
         title: Text(context.l10n.chooseAnAccount),
-        notificationPredicate: appBarNotificationPredicate,
+        titleTextStyle: context.tt.titleLargeEmphasized,
       ),
 
       floatingActionButtonLocation: .centerFloat,
       floatingActionButtonAnimator: .noAnimation,
       floatingActionButton: Padding(
-        padding: const .only(left: 12, right: 12),
+        padding: const .symmetric(horizontal: 12),
 
         child: ButtonWidget(
           onPressed: () => _pushAccountTypeScreen(context),
@@ -182,85 +191,72 @@ class _AccountsScreenState extends State<AccountsScreen>
                       padding: const .only(
                         left: 16,
                         right: 6,
-                        top: 10,
-                        bottom: 10,
+                        top: 8,
+                        bottom: 8,
                       ),
 
-                      trailing: Skeleton.ignore(
-                        child: IconButton(
-                          onPressed: () async {
-                            await _openAccountModal(context, account);
-                          },
-                          tooltip: context.l10n.openAccountSettings,
-                          visualDensity: .comfortable,
-                          icon: Icon(
-                            HugeIconsSolid.settings01,
-                            color: context.c.outline,
-                            size: 21,
-                          ),
-                        ),
-                      ),
+                      trailing: _loggingUid == account.uid
+                          ? const SizedBox.square(
+                              dimension: 48,
+                              child: LoadingWidget(size: 32),
+                            )
+                          : Skeleton.ignore(
+                              child: IconButton(
+                                onPressed: () {
+                                  _openAccountModal(context, account);
+                                },
+                                tooltip: context.l10n.openAccountSettings,
+                                icon: Icon(
+                                  HugeIconsSolid.settings01,
+                                  color: context.c.outline,
+                                  size: 21,
+                                ),
+                              ),
+                            ),
 
                       title: Row(
-                        spacing: 8,
+                        spacing: 6,
 
                         children: [
                           Flexible(
                             child: Text(
                               account.name,
-                              style: context.tt.titleLarge?.copyWith(
+                              maxLines: 1,
+                              overflow: .ellipsis,
+                              style: context.tt.titleMedium?.copyWith(
                                 fontWeight: .w800,
                                 height: 1.25,
                               ),
                             ),
                           ),
 
-                          Row(
-                            spacing: 2,
+                          if (account.invalid)
+                            _Badge(HugeIconsSolid.cancel02, context.c.error),
 
-                            children: [
-                              if (account.invalid)
-                                Icon(
-                                  HugeIconsSolid.cancel02,
-                                  size: 17,
-                                  color: context.c.error,
-                                ),
+                          if (_defaultUid == account.uid)
+                            _Badge(HugeIconsSolid.star, context.c.secondary),
 
-                              if (account.storeSecurely)
-                                Icon(
-                                  HugeIconsSolid.biometricAccess,
-                                  size: 17,
-                                  color: context.c.primary,
-                                ),
+                          if (account.storeSecurely)
+                            _Badge(
+                              HugeIconsSolid.biometricAccess,
+                              context.c.primary,
+                            ),
 
-                              if (_defaultUid == account.uid)
-                                Icon(
-                                  HugeIconsSolid.star,
-                                  size: 17,
-                                  color: context.c.secondary,
-                                ),
-
-                              if (account.isDemo)
-                                Icon(
-                                  HugeIconsSolid.testTube02,
-                                  size: 17,
-                                  color: context.c.tertiary,
-                                ),
-                            ],
-                          ),
+                          if (account.isDemo)
+                            _Badge(
+                              HugeIconsSolid.testTube02,
+                              context.c.tertiary,
+                            ),
                         ],
                       ),
 
-                      subtitle: Column(
-                        crossAxisAlignment: .start,
-
-                        children: [
-                          if (account.establishmentName.trim().isNotEmpty)
-                            Text(account.establishmentName),
-
-                          if (account.workspaceName.trim().isNotEmpty)
-                            Text(account.workspaceName),
-                        ],
+                      subtitle: Text(
+                        [
+                          account.establishmentName.trim(),
+                          account.workspaceName.trim(),
+                        ].where((part) => part.isNotEmpty).join(', '),
+                        maxLines: 1,
+                        overflow: .ellipsis,
                       ),
                     );
                   },
@@ -270,6 +266,25 @@ class _AccountsScreenState extends State<AccountsScreen>
           ),
         ],
       ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge(this.icon, this.color);
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const .symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withAlpha(30),
+        borderRadius: .circular(90),
+      ),
+      child: Icon(icon, size: 14, color: color),
     );
   }
 }
@@ -315,13 +330,12 @@ class _AccountModalState extends State<_AccountModal> {
         ),
 
         child: Column(
-          mainAxisAlignment: .spaceBetween,
           mainAxisSize: .min,
           spacing: 12,
 
           children: [
             Row(
-              spacing: 4,
+              spacing: 8,
 
               children: [
                 Expanded(
@@ -335,17 +349,26 @@ class _AccountModalState extends State<_AccountModal> {
                 ValueListenableBuilder<TextEditingValue>(
                   valueListenable: _nameController,
                   builder: (context, value, child) {
-                    final show = value.text.trim() != widget.account.name;
+                    final name = value.text.trim();
+                    final canSave =
+                        name.isNotEmpty && name != widget.account.name;
 
                     return IconButton.filledTonal(
                       icon: const Icon(HugeIconsSolid.tick03),
-                      iconSize: 20,
+                      iconSize: 22,
+                      style: IconButton.styleFrom(
+                        fixedSize: const Size.square(51),
+                        visualDensity: .standard,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: .circular(17),
+                        ),
+                      ),
 
-                      onPressed: show
+                      onPressed: canSave
                           ? () async {
                               await context.ar.storage.updateAccount(
                                 widget.account.rebuild((acc) {
-                                  acc.name = _nameController.text.trim();
+                                  acc.name = name;
                                 }),
                                 widget.account.uid,
                               );
