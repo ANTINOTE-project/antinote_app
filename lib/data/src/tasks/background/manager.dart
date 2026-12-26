@@ -270,11 +270,10 @@ final class BackgroundRequestManager extends BackgroundManager {
             ),
           );
 
-          final result = await RegisteredTask.executeTask(
+          final result = await task.executeTask(
             accountUid: account.uid,
             registry: registry,
             l10n: l10n,
-            task: task,
             parameters: req.hasParameters()
                 ? task.unpackParameters(req.parameters)
                 : null,

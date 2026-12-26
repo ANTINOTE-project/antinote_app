@@ -80,11 +80,10 @@ sealed class const RegisteredTask<
     ),
   );
 
-  static Future<TaskResponse> executeTask<P extends GeneratedMessage>({
+  Future<TaskResponse> executeTask({
     required String accountUid,
     required AccountRegistry registry,
     required AppLocalizations l10n,
-    required RegisteredTask<dynamic, P> task,
     required P? parameters,
     required Duration? timeout,
   }) async {
@@ -109,12 +108,12 @@ sealed class const RegisteredTask<
 
       final wrapper = registry.specificSession(accountUid)!;
 
-      final data = account.taskData[task.type.value];
-      final cache = data == null ? null : task.getCache(data);
+      final data = account.taskData[type.value];
+      final cache = data == null ? null : getCache(data);
 
       final isAvailable = await wrapper.runTask(
         callback: (session) =>
-            task.isAvailable(account, registry, session, cache),
+            this.isAvailable(account, registry, session, cache),
         storage: registry.storage,
         options: registry.settings.sessionOptions,
       );
@@ -125,7 +124,7 @@ sealed class const RegisteredTask<
         );
       }
 
-      final runCtx = TaskContext(
+      final runCtx = TaskContext<C, P>(
         registry: registry,
         wrapper: wrapper,
         account: account,
@@ -135,7 +134,7 @@ sealed class const RegisteredTask<
         bridge: .createWithNativeInteropApi(),
         params: parameters,
       );
-      final baseRun = task.run(runCtx);
+      final baseRun = run(runCtx);
 
       final result = timeout == null
           ? await baseRun
@@ -172,12 +171,12 @@ sealed class const RegisteredTask<
         timeoutCompleter.complete();
       }
 
-      logger.info('Task ${task.type} for ${account.uid} finished: $result');
+      logger.info('Task $type for ${account.uid} finished: $result');
 
       final newAccount = account.rebuild((acc) {
-        final newCache = runCtx.cache ?? task.defaultCache;
+        final newCache = runCtx.cache ?? defaultCache;
         if (data != null) {
-          acc.taskData[task.type.value] = data.rebuild((newData) {
+          acc.taskData[type.value] = data.rebuild((newData) {
             newData.lastSuccess = .fromDateTime(.timestamp());
             if (newCache == null) {
               newData.clearCache();
@@ -186,8 +185,8 @@ sealed class const RegisteredTask<
             }
           });
         } else {
-          acc.taskData[task.type.value] = .new(
-            type: task.type,
+          acc.taskData[type.value] = .new(
+            type: type,
             lastSuccess: .fromDateTime(.timestamp()),
             cache: newCache == null ? null : Any.pack(newCache),
           );

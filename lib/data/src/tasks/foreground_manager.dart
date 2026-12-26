@@ -9,7 +9,7 @@ final class const ForegroundTaskManager() {
 
   Future<TaskResponse> runTask<P extends GeneratedMessage>(
     BuildContext context, {
-    required RegisteredTask<dynamic, P> task,
+    required RegisteredTask<GeneratedMessage, P> task,
     required P? params,
     Duration? timeout = const .new(seconds: 10),
   }) {
@@ -23,11 +23,10 @@ final class const ForegroundTaskManager() {
       'Tried to run a task without having a picked account.',
     );
 
-    return RegisteredTask.executeTask(
+    return task.executeTask(
       accountUid: context.ar.curAccountUid!,
       registry: context.ar,
       l10n: context.l10n,
-      task: task,
       parameters: params,
       timeout: timeout,
     );

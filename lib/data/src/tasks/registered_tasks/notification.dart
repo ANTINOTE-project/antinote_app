@@ -40,6 +40,13 @@ abstract class const NotificationTask<
 
   @override
   Future<TaskResponse> run(TaskContext<NotificationCache, Any> context) async {
+    if (context.cache?.enabled == false) {
+      return RegisteredTask.createFailure(
+        .GENERIC,
+        'Notification task is disabled.',
+      );
+    }
+
     await context.bridge.initNotificationChannels(
       context.account.uid,
       context.account.name,

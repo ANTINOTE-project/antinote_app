@@ -337,6 +337,7 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
     StackTrace? stackTrace,
   ) {
     return Scaffold(
+      appBar: AppBar(notificationPredicate: appBarNotificationPredicate),
       body: super.buildErrored(
         context,
         buildLoadingIndicator,
