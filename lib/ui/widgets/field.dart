@@ -1,7 +1,7 @@
 import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 
-class FieldWidget extends StatelessWidget {
+class FieldWidget extends StatefulWidget {
   final TextEditingController controller;
 
   final Function(String)? onChanged;
@@ -39,42 +39,85 @@ class FieldWidget extends StatelessWidget {
   });
 
   @override
+  State<FieldWidget> createState() => _FieldWidgetState();
+}
+
+class _FieldWidgetState extends State<FieldWidget> {
+  final _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_onFocusChange);
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChange() => setState(() {});
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
+    final isFocused = _focusNode.hasFocus;
+    final iconColor = isFocused ? context.c.primary : context.c.outline;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
       decoration: BoxDecoration(
-        color: context.c.surfaceContainer,
-        borderRadius: const .all(.circular(18)),
+        color: isFocused
+            ? context.c.surfaceContainerHighest
+            : context.c.surfaceContainer,
+        borderRadius: const .all(.circular(17)),
+        border: .all(
+          color: isFocused ? context.c.primary : Colors.transparent,
+          width: 1.5,
+        ),
       ),
 
       child: TextField(
-        controller: controller,
+        controller: widget.controller,
+        focusNode: _focusNode,
 
-        onChanged: onChanged,
-        onSubmitted: onSubmitted,
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
 
-        autocorrect: autoCorrect,
-        autofillHints: autofillHints,
-        keyboardType: keyboardType,
-        obscureText: obscureText,
-        autofocus: autofocus,
+        autocorrect: widget.autoCorrect,
+        autofillHints: widget.autofillHints,
+        keyboardType: widget.keyboardType,
+        textInputAction: widget.inputAction,
+        obscureText: widget.obscureText,
+        autofocus: widget.autofocus,
 
         textAlignVertical: .center,
         style: const TextStyle(fontWeight: .w600),
 
         decoration: InputDecoration(
-          contentPadding: const .symmetric(horizontal: 16, vertical: 12),
+          contentPadding: EdgeInsetsDirectional.only(
+            start: widget.leading == null ? 16 : 0,
+            end: widget.trailing == null ? 16 : 0,
+            top: 12,
+            bottom: 12,
+          ),
+
+          border: .none,
           enabledBorder: .none,
           focusedBorder: .none,
 
-          hintStyle: TextStyle(color: context.c.outline, fontWeight: .w600),
-          hintText: hintText,
+          hintStyle: TextStyle(color: context.c.outline, fontWeight: .w500),
+          hintText: widget.hintText,
           hintMaxLines: 1,
 
-          prefixIcon: leading,
-          prefixIconConstraints: const BoxConstraints(minWidth: 48),
+          prefixIcon: widget.leading,
+          prefixIconColor: iconColor,
+          prefixIconConstraints: const BoxConstraints(minWidth: 44),
 
-          suffixIcon: trailing,
-          suffixIconConstraints: const BoxConstraints(minWidth: 48),
+          suffixIcon: widget.trailing,
+          suffixIconColor: iconColor,
+          suffixIconConstraints: const BoxConstraints(minWidth: 44),
         ),
       ),
     );
