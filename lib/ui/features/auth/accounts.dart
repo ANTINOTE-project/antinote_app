@@ -146,6 +146,24 @@ class _AccountsScreenState extends State<AccountsScreen>
   }
 
   @override
+  Widget buildErrored(
+    BuildContext context,
+    LoadingIndicatorBuilder buildLoadingIndicator,
+    Object? error,
+    StackTrace? stackTrace,
+  ) {
+    return Scaffold(
+      appBar: AppBar(automaticallyImplyLeading: context.ar.accountPicked),
+      body: super.buildErrored(
+        context,
+        buildLoadingIndicator,
+        error,
+        stackTrace,
+      ),
+    );
+  }
+
+  @override
   Widget buildLoaded(
     BuildContext context,
     LoadingIndicatorBuilder buildLoadingIndicator,
@@ -153,7 +171,7 @@ class _AccountsScreenState extends State<AccountsScreen>
   ) {
     return Scaffold(
       appBar: AppBar(
-        automaticallyImplyLeading: false,
+        automaticallyImplyLeading: context.ar.accountPicked,
         notificationPredicate: appBarNotificationPredicate,
 
         centerTitle: true,
