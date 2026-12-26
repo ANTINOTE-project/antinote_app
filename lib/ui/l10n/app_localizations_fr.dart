@@ -731,6 +731,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loginLocateHint => 'Rentre l\'adresse de sa ville';
 
   @override
+  String get loginLocateEmpty => 'Aucune ville trouvée';
+
+  @override
   String get loginSchool => 'Choisis ton établissement';
 
   @override

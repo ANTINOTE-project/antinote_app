@@ -1215,6 +1215,12 @@ abstract class AppLocalizations {
   /// **'Rentre l\'adresse de sa ville'**
   String get loginLocateHint;
 
+  /// No description provided for @loginLocateEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune ville trouvée'**
+  String get loginLocateEmpty;
+
   /// No description provided for @loginSchool.
   ///
   /// In fr, this message translates to:

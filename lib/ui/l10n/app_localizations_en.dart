@@ -726,6 +726,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginLocateHint => 'Search for your school\'s city';
 
   @override
+  String get loginLocateEmpty => 'No city found';
+
+  @override
   String get loginSchool => 'Pick your school';
 
   @override

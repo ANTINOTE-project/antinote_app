@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:antinote_api/antinote_api.dart';
 import 'package:antinote_app/data/src/accounts/place.dart';
 import 'package:antinote_app/data/src/session/wrapper.dart';
 import 'package:antinote_app/ui/features/auth/search_schools.dart';
@@ -8,6 +9,7 @@ import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:antinote_app/ui/widgets/bottom_padding.dart';
 import 'package:antinote_app/ui/widgets/field.dart';
 import 'package:antinote_app/ui/widgets/list.dart';
+import 'package:antinote_app/ui/widgets/loading.dart';
 import 'package:flutter_location_button/flutter_location_button.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
@@ -45,6 +47,7 @@ class _SearchCitiesScreenState extends State<SearchCitiesScreen> {
   });
 
   final _controller = TextEditingController();
+  bool _isLocating = false;
 
   Future<List<City>>? _cities;
   Timer? _debounce;
@@ -77,10 +80,47 @@ class _SearchCitiesScreenState extends State<SearchCitiesScreen> {
     });
   }
 
-  static bool _isLoading(AsyncSnapshot snapshot) {
+  static bool _isCitiesLoading(AsyncSnapshot snapshot) {
     return snapshot.connectionState == .waiting ||
         snapshot.connectionState == .active ||
         !snapshot.hasData;
+  }
+
+  Future<void> _openSchools(double latitude, double longitude) async {
+    final result = await Navigator.push<RegisterableAccount>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SearchSchoolsScreen(
+          lat: latitude,
+          long: longitude,
+          accountType: widget.accountType,
+        ),
+      ),
+    );
+
+    if (result != null && mounted) {
+      Navigator.pop(context, result);
+    }
+  }
+
+  Future<void> _locate() async {
+    if (_isLocating) return;
+    setState(() => _isLocating = true);
+
+    Position? position;
+
+    try {
+      position = await Geolocator.getCurrentPosition(
+        locationSettings: const .new(timeLimit: .new(seconds: 15)),
+      );
+    } catch (e, st) {
+      logger.warning('Localisation impossible', e, st);
+    } finally {
+      if (mounted) setState(() => _isLocating = false);
+    }
+
+    if (position == null || !mounted) return;
+    await _openSchools(position.latitude, position.longitude);
   }
 
   @override
@@ -108,53 +148,36 @@ class _SearchCitiesScreenState extends State<SearchCitiesScreen> {
                   ),
                 ),
 
-                LocationButton(
-                  style: .new(
-                    height: 48,
-                    width: 48,
-                    textType: .none,
-                    backgroundColor: context.c.surfaceContainer,
-                    textColor: context.c.onSurface,
-                    iconTintColor: context.c.onSurface,
-                    cornerRadius: 16,
-                    pressedCornerRadius: 16,
+                if (_isLocating)
+                  const SizedBox.square(
+                    dimension: 59,
+                    child: LoadingWidget(size: 40),
+                  )
+                else
+                  LocationButton(
+                    style: .new(
+                      height: 59,
+                      width: 59,
+                      textType: .none,
+                      backgroundColor: context.c.surfaceContainer,
+                      textColor: context.c.onSurface,
+                      iconTintColor: context.c.onSurface,
+                      cornerRadius: 17,
+                      pressedCornerRadius: 17,
+                    ),
+
+                    askForBroaderPermission: () async {
+                      return !<LocationPermission>[
+                        .denied,
+                        .deniedForever,
+                        .unableToDetermine,
+                      ].contains(await Geolocator.requestPermission());
+                    },
+
+                    onPermissionGranted: (onlyGrantedForSession) {
+                      unawaited(_locate());
+                    },
                   ),
-                  onPermissionGranted: (onlyGrantedForSession) {
-                    unawaited(() async {
-                      final position = await Geolocator.getCurrentPosition(
-                        locationSettings: const .new(
-                          timeLimit: .new(seconds: 15),
-                        ),
-                      );
-
-                      if (!context.mounted) return;
-
-                      final result = await Navigator.push<RegisterableAccount>(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) {
-                            return SearchSchoolsScreen(
-                              lat: position.latitude,
-                              long: position.longitude,
-                              accountType: widget.accountType,
-                            );
-                          },
-                        ),
-                      );
-
-                      if (result != null && context.mounted) {
-                        Navigator.pop(context, result);
-                      }
-                    }());
-                  },
-                  askForBroaderPermission: () async {
-                    return !<LocationPermission>[
-                      .denied,
-                      .deniedForever,
-                      .unableToDetermine,
-                    ].contains(await Geolocator.requestPermission());
-                  },
-                ),
               ],
             ),
           ),
@@ -174,42 +197,45 @@ class _SearchCitiesScreenState extends State<SearchCitiesScreen> {
 
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == .none) {
-                    return const SizedBox.shrink();
+                    return _EmptyState(
+                      icon: HugeIconsSolid.globalSearch,
+                      message: context.l10n.loginLocateSubtitle,
+                    );
                   }
 
-                  final cities = _isLoading(snapshot)
+                  if (snapshot.connectionState == .done && snapshot.hasError) {
+                    return Center(
+                      child: Icon(
+                        HugeIconsSolid.cancel02,
+                        size: 40,
+                        color: context.c.error,
+                      ),
+                    );
+                  }
+
+                  final cities = _isCitiesLoading(snapshot)
                       ? _mockCities
                       : snapshot.requireData;
+
+                  if (!_isCitiesLoading(snapshot) && cities.isEmpty) {
+                    return _EmptyState(
+                      icon: HugeIconsSolid.location01,
+                      message: context.l10n.loginLocateEmpty,
+                    );
+                  }
 
                   return CustomScrollView(
                     slivers: [
                       ListWidget(
-                        isLoading: _isLoading(snapshot),
+                        isLoading: _isCitiesLoading(snapshot),
                         items: cities,
 
                         itemBuilder: (context, city, borderRadius) {
                           return TileWidget(
                             borderRadius: borderRadius,
 
-                            onPressed: () async {
-                              final result =
-                                  await Navigator.push<RegisterableAccount>(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) {
-                                        return SearchSchoolsScreen(
-                                          lat: city.latitude,
-                                          long: city.longitude,
-                                          accountType: widget.accountType,
-                                        );
-                                      },
-                                    ),
-                                  );
-
-                              if (result != null && context.mounted) {
-                                Navigator.pop(context, result);
-                              }
-                            },
+                            onPressed: () =>
+                                _openSchools(city.latitude, city.longitude),
 
                             leading: Icon(switch (city.placeType) {
                               .city => HugeIconsSolid.building01,
@@ -241,6 +267,33 @@ class _SearchCitiesScreenState extends State<SearchCitiesScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.icon, required this.message});
+
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: .min,
+        spacing: 6,
+
+        children: [
+          Icon(icon, color: context.c.outline, size: 44),
+
+          Text(
+            message,
+            textAlign: .center,
+            style: TextStyle(color: context.c.outline, fontWeight: .bold),
+          ),
+        ],
       ),
     );
   }

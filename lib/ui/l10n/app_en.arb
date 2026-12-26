@@ -392,6 +392,7 @@
   "loginQrCode": "QR Code",
   "loginQrCodeSubtitle": "Scan a QR Code from your computer that's already logged into PRONOTE",
   "loginQrCodeGallery": "Scan from a picture",
+  "loginLocateEmpty": "No city found",
 
   "loginUrl": "School PRONOTE URL",
   "loginUrlSubtitle": "Enter the URL to your PRONOTE instance to login",
