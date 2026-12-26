@@ -330,6 +330,23 @@ class _SettingsSyncScreenState extends State<SettingsSyncScreen>
   }
 
   @override
+  Widget buildErrored(
+    BuildContext context,
+    LoadingIndicatorBuilder buildLoadingIndicator,
+    Object? error,
+    StackTrace? stackTrace,
+  ) {
+    return Scaffold(
+      body: super.buildErrored(
+        context,
+        buildLoadingIndicator,
+        error,
+        stackTrace,
+      ),
+    );
+  }
+
+  @override
   Future<void> loadPage() async {
     final ar = context.ar;
     final account = await ar.storage.getAccount(widget.accountUid);
