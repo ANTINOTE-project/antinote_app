@@ -312,7 +312,7 @@
   },
 
   "communicationUnavailable": "The communication page will be available in an upcoming update, stay tuned!",
-  "communicationSearchHint": "Search",
+  "communicationSearchHint": "Search threads",
   "communicationDiscussions": "Discussions",
   "communicationNews": "News",
   "communicationPolls": "Polls",

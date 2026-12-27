@@ -960,7 +960,7 @@ abstract class AppLocalizations {
   /// No description provided for @communicationSearchHint.
   ///
   /// In fr, this message translates to:
-  /// **'Rechercher'**
+  /// **'Rechercher les fils'**
   String get communicationSearchHint;
 
   /// No description provided for @communicationDiscussions.

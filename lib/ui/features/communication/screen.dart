@@ -5,7 +5,6 @@ import 'package:antinote_app/ui/features/communication/models.dart';
 import 'package:antinote_app/ui/features/communication/news.dart';
 import 'package:antinote_app/ui/features/shell/tab.dart';
 import 'package:antinote_app/ui/utils/utils.dart';
-import 'package:antinote_app/ui/widgets/field.dart';
 import 'package:antinote_app/ui/widgets/list.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -118,22 +117,47 @@ class _CommunicationScreenState extends State<CommunicationScreen>
     return Scaffold(
       appBar: AppBar(
         notificationPredicate: appBarNotificationPredicate,
-        title: FieldWidget(
-          controller: _searchController,
-          hintText: context.l10n.communicationSearchHint,
-          leading: const Icon(HugeIconsSolid.searchList01),
-          onChanged: (_) => setState(() {}),
-        ),
-        actions: [
-          IconButton(
-            onPressed: _showFilters,
-            icon: Badge(
-              isLabelVisible: _types.isNotEmpty || _unreadOnly,
-              smallSize: 7,
-              child: const Icon(HugeIconsSolid.filter),
+        title: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: TextField(
+            controller: _searchController,
+            keyboardType: .webSearch,
+            style: context.tt.bodyLarge,
+            onChanged: (_) => setState(() {}),
+            decoration: .new(
+              constraints: const .new(minHeight: 56, maxHeight: 56),
+              filled: true,
+              fillColor: context.c.surfaceContainer,
+              border: const ShapedInputBorder(
+                shape: RoundedRectangleBorder(
+                  borderRadius: .all(.circular(28)),
+                ),
+                borderSide: .none,
+              ),
+              hintText: context.l10n.communicationSearchHint,
+              hintStyle: context.tt.bodyLarge?.copyWith(
+                color: context.c.onSurfaceVariant,
+                fontVariations: [const .new('ROND', 100)],
+              ),
+              contentPadding: const .fromLTRB(24, 8, 4, 8),
+              suffixIcon: Padding(
+                padding: const .only(right: 4),
+                child: IconButton(
+                  onPressed: _showFilters,
+                  icon: Badge(
+                    isLabelVisible: _types.isNotEmpty || _unreadOnly,
+                    child: const Icon(
+                      HugeIconsSolid.filter,
+                      size: 24,
+                      opticalSize: 48,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
-        ],
+        ),
+        titleSpacing: 16,
       ),
 
       body: buildLoadingIndicator(

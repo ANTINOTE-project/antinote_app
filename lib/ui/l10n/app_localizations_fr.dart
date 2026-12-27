@@ -585,7 +585,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'La page de communication sera disponible dans une prochaine mise à jour';
 
   @override
-  String get communicationSearchHint => 'Rechercher';
+  String get communicationSearchHint => 'Rechercher les fils';
 
   @override
   String get communicationDiscussions => 'Discussions';
