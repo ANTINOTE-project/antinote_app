@@ -26,6 +26,7 @@ dependencies:
 
   # Frontend - useful
   url_launcher: ^6.3.3
+  pdfrx: ^3.9.0
   flutter_inappwebview: ^6.2.0-beta.3
   mobile_scanner: ^7.5.1
   flutter_widget_from_html_core: ^0.18.0
