@@ -9,6 +9,8 @@ import 'package:antinote_app/ui/widgets/list.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'discussion.dart';
+
 class CommunicationScreen extends StatefulWidget {
   const CommunicationScreen({super.key});
 
@@ -288,7 +290,7 @@ class _CommunicationScreenState extends State<CommunicationScreen>
                         await context.ar.runTask(
                           context: context,
                           channels: const {},
-                          callback: (session) {
+                          callback: (session) async {
                             switch (thread.commType) {
                               case .poll:
                               case .news:
@@ -333,12 +335,33 @@ class _CommunicationScreenState extends State<CommunicationScreen>
                                 }
                               case .discussion:
                                 {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      behavior: .floating,
-                                      content: Text(
-                                        context.l10n.communicationUnavailable,
+                                  final node = session
+                                      .getCachedValue<DiscussionRootNode?>(
+                                        .DISCUSSION_NODE,
+                                        thread.visualId,
+                                      );
+
+                                  if (!context.mounted) return;
+
+                                  if (node == null) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        behavior: .floating,
+                                        content: Text(
+                                          context.l10n.threadMissing,
+                                        ),
                                       ),
+                                    );
+
+                                    return;
+                                  }
+
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) {
+                                        return DiscussionScreen(node: node);
+                                      },
                                     ),
                                   );
                                 }

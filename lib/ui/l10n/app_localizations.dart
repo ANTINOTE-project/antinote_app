@@ -993,6 +993,12 @@ abstract class AppLocalizations {
   /// **'Aucun résultat'**
   String get communicationNoResults;
 
+  /// No description provided for @discussionReplyHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire une réponse'**
+  String get discussionReplyHint;
+
   /// No description provided for @application.
   ///
   /// In fr, this message translates to:

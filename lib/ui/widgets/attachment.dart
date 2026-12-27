@@ -12,12 +12,14 @@ class AttachmentItemWidget extends StatelessWidget {
     required this.borderRadius,
     required this.backgroundColor,
     this.foregroundColor,
+    this.boxedIcon = false,
   });
 
   final Attachment attachment;
   final BorderRadius borderRadius;
   final Color backgroundColor;
   final Color? foregroundColor;
+  final bool boxedIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +42,7 @@ class AttachmentItemWidget extends StatelessWidget {
     return TileWidget(
       borderRadius: borderRadius,
       backgroundColor: backgroundColor,
+      padding: boxedIcon ? const .all(16) : null,
 
       onPressed: () async {
         final url = switch (attachment) {
@@ -66,10 +69,22 @@ class AttachmentItemWidget extends StatelessWidget {
         );
       },
 
-      leading: Icon(icon, color: foregroundColor),
+      leading: boxedIcon
+          ? Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: context.c.primary,
+                borderRadius: .circular(12),
+              ),
+              child: Icon(icon, size: 22, color: context.c.onPrimary),
+            )
+          : Icon(icon, color: foregroundColor),
+
       title: Text(
         attachment.title,
-        maxLines: 3,
+        maxLines: boxedIcon ? 1 : 3,
+        overflow: .ellipsis,
         style: context.tt.labelLarge?.copyWith(
           color: foregroundColor,
           fontWeight: .w800,

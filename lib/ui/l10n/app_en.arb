@@ -318,6 +318,7 @@
   "communicationPolls": "Polls",
   "communicationUnreadOnly": "Unread",
   "communicationNoResults": "No results",
+  "discussionReplyHint": "Write a reply",
 
   "application": "Application",
   "about": "About",

@@ -603,6 +603,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get communicationNoResults => 'Aucun résultat';
 
   @override
+  String get discussionReplyHint => 'Écrire une réponse';
+
+  @override
   String get application => 'Application';
 
   @override
