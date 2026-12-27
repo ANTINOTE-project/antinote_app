@@ -589,6 +589,7 @@ final class HomePageCache {
 
     final shortRequests = <HomePageRequest>[];
     final shortModules = <HomePageModuleRequest>[];
+    num totalHomePageValue = 0;
 
     requestLoop:
     for (final request in requests) {
@@ -615,6 +616,8 @@ final class HomePageCache {
         continue requestLoop;
       }
       shortRequests.add(request);
+
+      if (modules?.isEmpty ?? false) totalHomePageValue += 1;
     }
 
     shortModules.sort((a, b) => b.value.compareTo(a.value));
@@ -625,7 +628,6 @@ final class HomePageCache {
 
     final bestHomePage = <HomePageModuleRequest>[];
     final appliedWidgetTypes = <HomePageWidgetType>{};
-    num totalHomePageValue = 0;
     for (final module in shortModules) {
       if (appliedWidgetTypes.add(module.module.widget)) {
         bestHomePage.add(module);
@@ -634,13 +636,15 @@ final class HomePageCache {
     }
 
     if (totalHomePageValue >= 1) {
-      final result = await session.access(
-        HomePageAccessor(
-          modules: bestHomePage.map((e) => e.module).toList(growable: false),
-        ),
-      );
-      for (final module in bestHomePage) {
-        module.applyCallback(result, session, this);
+      if (bestHomePage.isNotEmpty) {
+        final result = await session.access(
+          HomePageAccessor(
+            modules: bestHomePage.map((e) => e.module).toList(growable: false),
+          ),
+        );
+        for (final module in bestHomePage) {
+          module.applyCallback(result, session, this);
+        }
       }
     } else {
       await shortRequests.first.requestDirectly(session, this);

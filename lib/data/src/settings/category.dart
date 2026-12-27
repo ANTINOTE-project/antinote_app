@@ -167,7 +167,7 @@ abstract class SettingsCategory extends ChangeNotifier {
   }
 
   Future<void> clear({bool deep = false}) async {
-    _prefs.clear();
+    await _prefs.clear();
 
     _mode = .filling;
     for (final MapEntry(key: fieldName, value: defaultValue)
@@ -177,13 +177,13 @@ abstract class SettingsCategory extends ChangeNotifier {
     }
     _mode = .none;
 
+    notifyListeners();
+
     if (deep) {
       for (final child in registeredChildren) {
         await child.clear(deep: true);
       }
     }
-
-    notifyListeners();
   }
 
   @override
