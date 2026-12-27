@@ -166,7 +166,7 @@ abstract class SettingsCategory extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> clear() async {
+  Future<void> clear({bool deep = false}) async {
     _prefs.clear();
 
     _mode = .filling;
@@ -176,6 +176,12 @@ abstract class SettingsCategory extends ChangeNotifier {
       await set(fieldName, defaultValue);
     }
     _mode = .none;
+
+    if (deep) {
+      for (final child in registeredChildren) {
+        await child.clear(deep: true);
+      }
+    }
 
     notifyListeners();
   }

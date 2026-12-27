@@ -450,27 +450,82 @@ final class const GradesHomePageRequest() extends HomePageRequest {
       session.user.hasAccessToTab(LatestGradesPageAccessor.pageId);
 
   @override
-  List<HomePageModuleRequest>? listModules(RemoteSession session) => null;
+  List<HomePageModuleRequest>? listModules(RemoteSession session) => [
+    .new(
+      module: Notes.module(),
+      applyCallback: (page, session, cache) => apply(
+        page.widgets.whereType<Notes>().singleOrNull?.page.exams ?? [],
+        session,
+        cache,
+      ),
+      value: 1,
+    ),
+  ];
 
   @override
   Future<void> requestDirectly(
     RemoteSession session,
     HomePageCache cache,
   ) async {
-    final periodData = session.rootResource.tabsForPeriods.firstWhereOrNull(
-      (element) => element.location == LatestGradesPageAccessor.pageId,
-    );
-    final period = session.instance.periods.firstWhere(
-      (element) => element.id == periodData?.defaultPeriod?.id,
-      orElse: () => session.instance.defaultPeriod(cache.anchorTime),
+    final range = DateRange(
+      start: cache.anchorDate.subtract(const .new(days: 14)).toDay(),
+      end: cache.anchorDate,
     );
 
-    await session.ensurePage(LatestGradesPageAccessor.pageId);
-    final page = await session.access(
-      LatestGradesPageAccessor(period: period),
+    final periods = <Period>[];
+    for (final candidate in session.instance.periods) {
+      if (candidate.startDate == null || candidate.endDate == null) continue;
+
+      if (range.rangeOverlaps(
+        .new(
+          start: candidate.startDate!.toDay(),
+          end: candidate.endDate!.toDay(),
+        ),
+      )) {
+        periods.add(candidate);
+      }
+    }
+
+    if (periods.isEmpty) {
+      final tab = session.rootResource.tabsForPeriods.firstWhereOrNull(
+        (element) => element.location == LatestGradesPageAccessor.pageId,
+      );
+
+      periods.add(
+        session.instance.periods.firstWhere(
+          (element) => element.id == tab?.defaultPeriod?.id,
+          orElse: () => session.instance.defaultPeriod(cache.anchorTime),
+        ),
+      );
+    }
+
+    final exams = <Exam>[];
+
+    for (final period in periods) {
+      final page = await session.access(
+        LatestGradesPageAccessor(period: period),
+      );
+
+      exams.addAll(page.exams);
+    }
+
+    apply(exams, session, cache);
+  }
+
+  void apply(List<Exam> exams, RemoteSession session, HomePageCache cache) {
+    cache._grades.clear();
+    cache._gradesFetched = true;
+
+    final range = DateRange(
+      start: cache.anchorDate.subtract(const .new(days: 14)).toDay(),
+      end: cache.anchorDate,
     );
 
-    cache.latestGrades = page.exams;
+    for (final exam in exams.where(
+      (exam) => range.contains(exam.date.toDay()),
+    )) {
+      cache._grades.add(exam);
+    }
   }
 
   @override
@@ -500,7 +555,8 @@ final class HomePageCache {
   final Map<Date, _SchedulesEntry> _daySchedules = {};
   final Map<Date, Menu?> _dayMenus = {};
   final Map<Date, List<Homework>> _dayHomeworks = {};
-  List<Exam>? latestGrades;
+  bool _gradesFetched = false;
+  final List<Exam> _grades = [];
 
   /// Ensures at least events for the day and the app states are loaded.
   bool hasDayBaseSchedules(Date day) => _daySchedules.containsKey(day);
@@ -519,6 +575,10 @@ final class HomePageCache {
   bool hasHomeworksForDay(Date day) => _dayHomeworks.containsKey(day);
 
   List<Homework> dayHomeworks(Date day) => _dayHomeworks[day]!;
+
+  bool hasGrades() => _gradesFetched;
+
+  List<Exam> grades() => _grades;
 
   /// We expect the most important requests to be put at the start.
   Future<void> runBestRequest(
@@ -591,7 +651,11 @@ final class HomePageCache {
     _daySchedules.addAll(other._daySchedules);
     _dayMenus.addAll(other._dayMenus);
     _dayHomeworks.addAll(other._dayHomeworks);
-    latestGrades = other.latestGrades ?? latestGrades;
+    if (other._gradesFetched) {
+      _grades
+        ..clear()
+        ..addAll(other._grades);
+    }
   }
 }
 

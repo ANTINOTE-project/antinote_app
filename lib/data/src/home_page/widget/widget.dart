@@ -13,7 +13,7 @@ import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 
-part 'grades.dart';
+part 'grades/list.dart';
 part 'homework/list.dart';
 part 'menu.dart';
 part 'timetable/day.dart';

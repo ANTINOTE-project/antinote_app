@@ -1,9 +1,7 @@
-part of 'widget.dart';
+part of '../widget.dart';
 
 final class const GradesWidget()
     extends WidgetDescriptor<List<Exam>, WidgetArgument, WidgetParameter> {
-  static const _count = 5;
-
   @override
   String get id => 'latest_grades';
 
@@ -24,7 +22,7 @@ final class const GradesWidget()
   ) {
     const request = GradesHomePageRequest();
 
-    if (cache.latestGrades != null || !request.checkIfAvailable(session)) {
+    if (cache.hasGrades() || !request.checkIfAvailable(session)) {
       return [];
     }
 
@@ -37,12 +35,11 @@ final class const GradesWidget()
     HomePageCache cache,
     WidgetArguments args,
   ) {
-    final exams = [...?cache.latestGrades]
-      ..sort((a, b) => b.date.compareTo(a.date));
+    final exams = cache.grades()..sort((a, b) => b.date.compareTo(a.date));
 
     if (exams.isEmpty) return null;
 
-    return exams.take(_count).toList(growable: false);
+    return exams.toList(growable: false);
   }
 
   @override

@@ -1,6 +1,7 @@
 import 'package:antinote_app/ui/utils/src/context.dart';
 import 'package:antinote_app/ui/widgets/list.dart';
 import 'package:antinote_app/ui/widgets/text_icon.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -19,6 +20,13 @@ class Application extends StatelessWidget {
 
         ListWidget.list(
           items: [
+            if (kDebugMode)
+              .new(
+                title: const Text('Reset app storage'),
+                onPressed: () async {
+                  await context.s.clear();
+                },
+              ),
             .new(
               title: Text(context.l10n.about),
               trailing: Icon(

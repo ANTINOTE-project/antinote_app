@@ -30,9 +30,11 @@ List<HomePageConfiguration> createDefaultConfigurations(
     widgets: [
       // TimetableNextBlockWidget(),
       .new(descriptor: const MenuWidget(), rawParameters: {}),
-      // GradesWidget(),
+      .new(descriptor: const GradesWidget(), rawParameters: {}),
       // CommunicationsWidget(),
     ],
+
+    exclusive: false,
   ),
   .create(name: l10n.transferConfig).copyWith(
     criterion: const RelativeHomePageConfigurationCriterion(
@@ -43,6 +45,8 @@ List<HomePageConfiguration> createDefaultConfigurations(
       // NextBlockWidget(),
       // CommunicationsWidget(),
     ],
+
+    exclusive: false,
   ),
   // TODO: Find a way to have it with a 5 minutes margin before the end of
   // TODO: classes.
@@ -60,8 +64,10 @@ List<HomePageConfiguration> createDefaultConfigurations(
     widgets: [
       .new(descriptor: const HomeworkListWidget(), rawParameters: {}),
       .new(descriptor: const TimetableDayWidget(), rawParameters: {}),
-      // GradesWidget(),
+      .new(descriptor: const GradesWidget(), rawParameters: {}),
     ],
+
+    exclusive: false,
   ),
   // TODO: Same.
   .create(name: l10n.beforeClassConfig).copyWith(
@@ -82,6 +88,8 @@ List<HomePageConfiguration> createDefaultConfigurations(
       .new(descriptor: const TimetableDayWidget(), rawParameters: {}),
       // CommunicationsWidget(),
     ],
+
+    exclusive: false,
   ),
   .create(name: l10n.lunchConfig).copyWith(
     criterion: const RelativeHomePageConfigurationCriterion.custom(
@@ -95,6 +103,8 @@ List<HomePageConfiguration> createDefaultConfigurations(
       .new(descriptor: const MenuWidget(), rawParameters: {}),
       .new(descriptor: const TimetableDayWidget(), rawParameters: {}),
     ],
+
+    exclusive: false,
   ),
   .create(name: l10n.pauseConfig).copyWith(
     criterion: const RelativeHomePageConfigurationCriterion(
@@ -107,6 +117,8 @@ List<HomePageConfiguration> createDefaultConfigurations(
       // TODO: Add parameter to hide menu widget when after lunch.
       .new(descriptor: const MenuWidget(), rawParameters: {}),
     ],
+
+    exclusive: false,
   ),
   .create(name: l10n.classConfig).copyWith(
     criterion: const RelativeHomePageConfigurationCriterion(
@@ -118,6 +130,8 @@ List<HomePageConfiguration> createDefaultConfigurations(
       // FilteredTimetableWidget(),
       // FilteredGradesWidget()
     ],
+
+    exclusive: false,
   ),
 ];
 

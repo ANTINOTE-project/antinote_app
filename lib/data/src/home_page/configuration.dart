@@ -57,11 +57,15 @@ final class const HomePageConfiguration({
     String? uid,
     List<HomePageWidgetConfiguration>? widgets,
     HomePageConfigurationCriterion? criterion,
+
+    bool? exclusive,
   }) => HomePageConfiguration(
     name: name ?? this.name,
     uid: uid ?? this.uid,
     widgets: widgets ?? this.widgets,
     criterion: criterion ?? this.criterion,
+
+    exclusive: exclusive ?? this.exclusive,
   );
 }
 
@@ -325,10 +329,10 @@ final class const StaticHomePageConfigurationCriterion({
     );
 
     return switch (relation) {
-      TimeRelation.before => cache.anchorTime.isBefore(localStart),
-      TimeRelation.after => cache.anchorTime.isAfter(localEnd),
-      TimeRelation.during => true,
-      TimeRelation.none => throw UnimplementedError(),
+      .before => cache.anchorTime.isBefore(localStart),
+      .after => cache.anchorTime.isAfter(localEnd),
+      .during => true,
+      .none => throw UnimplementedError(),
     };
   }
 }
