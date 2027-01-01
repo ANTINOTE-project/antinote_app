@@ -35,6 +35,10 @@ enum TaskType {
   // Used to reply to someone through a DM. An attached [MessageReplyTaskParameters] is required to
   // perform a request.
   SEND_REPLY = 8;
+
+  // Used to periodically choose when to run sync tasks in the background for the user. No
+  // parameters are required.
+  SCHEDULE_TASKS = 9;
 }
 
 message TaskRequest {

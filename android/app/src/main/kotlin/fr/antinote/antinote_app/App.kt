@@ -1,6 +1,10 @@
 package fr.antinote.antinote_app
 
 import android.app.Application
+import android.content.pm.ApplicationInfo
+import android.os.Build
+import android.os.Debug
+import android.os.StrictMode
 import android.util.Log
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.DataStore
@@ -37,6 +41,7 @@ object AccountStoreSerializer : Serializer<SerializedAccountRegistry> {
         return t.writeTo(output)
     }
 }
+
 object SessionRegistrySerializer : Serializer<SessionRegistry> {
     override val defaultValue: SessionRegistry = SessionRegistry.getDefaultInstance()
 

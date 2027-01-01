@@ -235,8 +235,6 @@ class _GradesTabState extends State<GradesTab>
 
   @override
   Future<void> load(RemoteSession session) async {
-    await session.ensurePage(198);
-
     final period = session.instance.periods.firstWhere(
       (e) => e.visualId == widget.periodId,
     );

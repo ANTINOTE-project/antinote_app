@@ -28,6 +28,7 @@ const TaskType$json = {
     {'1': 'SYNC_MENU_NOTIFICATIONS', '2': 6},
     {'1': 'SET_HOMEWORK_STATE', '2': 7},
     {'1': 'SEND_REPLY', '2': 8},
+    {'1': 'SCHEDULE_TASKS', '2': 9},
   ],
 };
 
@@ -37,7 +38,7 @@ final $typed_data.Uint8List taskTypeDescriptor = $convert.base64Decode(
     'FUSU9OUxABEhsKF1NZTkNfTkVXU19OT1RJRklDQVRJT05TEAISGQoVU1lOQ19ETV9OT1RJRklD'
     'QVRJT05TEAMSHwobU1lOQ19IT01FV09SS19OT1RJRklDQVRJT05TEAQSHAoYU1lOQ19HUkFERV'
     '9OT1RJRklDQVRJT05TEAUSGwoXU1lOQ19NRU5VX05PVElGSUNBVElPTlMQBhIWChJTRVRfSE9N'
-    'RVdPUktfU1RBVEUQBxIOCgpTRU5EX1JFUExZEAg=');
+    'RVdPUktfU1RBVEUQBxIOCgpTRU5EX1JFUExZEAgSEgoOU0NIRURVTEVfVEFTS1MQCQ==');
 
 @$core.Deprecated('Use taskRequestDescriptor instead')
 const TaskRequest$json = {

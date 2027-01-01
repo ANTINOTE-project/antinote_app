@@ -115,6 +115,7 @@ class _PigeonJniCodec {
   static final JClass _mapClass = JMap.type.jClass;
 
   static final JClass _classTaskMessageType = jni_bridge.TaskMessageType.type.jClass;
+  static final JClass _classSyncType = jni_bridge.SyncType.type.jClass;
   static Object? readValue(JObject? value) {
     if (value == null) {
       return null;
@@ -160,6 +161,8 @@ class _PigeonJniCodec {
     
           } else if (value.isInstanceOf(_classTaskMessageType)) {
       return PigeonInternalTaskMessageTypeNativeInterop.fromJni(value as jni_bridge.TaskMessageType);
+              } else if (value.isInstanceOf(_classSyncType)) {
+      return PigeonInternalSyncTypeNativeInterop.fromJni(value as jni_bridge.SyncType);
         
     } else {
     throw ArgumentError.value(value);
@@ -224,6 +227,8 @@ class _PigeonJniCodec {
           .toJMap() as T;
     
           } else if (value is TaskMessageType) {
+        return value.toJni() as T;
+              } else if (value is SyncType) {
         return value.toJni() as T;
         
     } else {
@@ -307,6 +312,16 @@ extension PigeonInternalTaskMessageTypeNativeInterop on TaskMessageType {
 
   static TaskMessageType? fromJni(jni_bridge.TaskMessageType? jniEnum) {
     return jniEnum == null ? null : TaskMessageType.values[jniEnum.raw];
+  }
+}
+
+extension PigeonInternalSyncTypeNativeInterop on SyncType {
+  jni_bridge.SyncType toJni() {
+    return jni_bridge.SyncType.Companion.ofRaw(index)!;
+  }
+
+  static SyncType? fromJni(jni_bridge.SyncType? jniEnum) {
+    return jniEnum == null ? null : SyncType.values[jniEnum.raw];
   }
 }
 
@@ -522,6 +537,25 @@ class _NativeTaskBridgeForNativeInterop implements NativeTaskBridgeForNativeInte
         } finally {
           pigeonVar_arg_accountUid.release();
           pigeonVar_arg_accountName.release();
+        }
+      } else {
+        throw Exception('No JNI or FFI api available');
+      }
+    } on JThrowable catch (e) {
+      throw _wrapJniException(e);
+    }
+  }
+
+  @override
+  void scheduleSync(String accountUid, int timestamp, SyncType type) {
+    try {
+      if (_jniApi != null) {
+        final JString pigeonVar_arg_accountUid = accountUid.toJString();
+        try {
+          _jniApi.scheduleSync(pigeonVar_arg_accountUid, timestamp, type.index);
+          return;
+        } finally {
+          pigeonVar_arg_accountUid.release();
         }
       } else {
         throw Exception('No JNI or FFI api available');

@@ -6,6 +6,7 @@ import 'package:antinote_app/ui/widgets/bottom_padding.dart';
 import 'package:antinote_app/ui/widgets/field.dart';
 import 'package:antinote_app/ui/widgets/list.dart';
 import 'package:antinote_app/ui/widgets/remote_html.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,8 +33,6 @@ class _DiscussionScreenState extends State<DiscussionScreen>
 
   @override
   Future<void> load(RemoteSession session) async {
-    await session.ensurePage(DiscussionPageAccessor.pageId);
-
     final discussion = await session.access(
       DiscussionAccessor(node: widget.node),
     );
@@ -68,15 +67,15 @@ class _DiscussionScreenState extends State<DiscussionScreen>
     LoadingIndicatorBuilder buildLoadingIndicator,
     bool partial,
   ) {
-    return CustomScrollView(
-      slivers: [
-        SliverAppBar(
-          pinned: true,
-
+    return Column(
+      children: [
+        AppBar(
           title: Tooltip(
             message: widget.node.subject,
             child: Text(widget.node.subject, maxLines: 2, overflow: .ellipsis),
           ),
+
+          notificationPredicate: appBarNotificationPredicate,
 
           actions: [
             IconButton(
@@ -95,69 +94,77 @@ class _DiscussionScreenState extends State<DiscussionScreen>
           ],
         ),
 
-        SliverPadding(
-          padding: const .symmetric(horizontal: 12, vertical: 8),
+        Expanded(
+          child: buildLoadingIndicator(
+            slivers: [
+              SliverPadding(
+                padding: const .symmetric(horizontal: 12, vertical: 8),
 
-          sliver: SliverList.builder(
-            itemCount: _messages.length,
-            itemBuilder: (context, index) {
-              final message = _messages[index];
-              final previous = index == 0 ? null : _messages[index - 1];
-              final next = index == _messages.length - 1
-                  ? null
-                  : _messages[index + 1];
+                sliver: SliverList.builder(
+                  itemCount: _messages.length,
+                  itemBuilder: (context, index) {
+                    final message = _messages[index];
+                    final previous = index == 0 ? null : _messages[index - 1];
+                    final next = index == _messages.length - 1
+                        ? null
+                        : _messages[index + 1];
 
-              final newBlock =
-                  previous == null || _startsBlock(previous, message);
+                    final newBlock =
+                        previous == null || _startsBlock(previous, message);
 
-              final isFirst =
-                  previous == null || !_sameGroup(previous, message);
-              final isLast = next == null || !_sameGroup(message, next);
+                    final isFirst =
+                        previous == null || !_sameGroup(previous, message);
+                    final isLast = next == null || !_sameGroup(message, next);
 
-              return Column(
-                crossAxisAlignment: .stretch,
+                    return Column(
+                      crossAxisAlignment: .stretch,
 
-                children: [
-                  if (newBlock)
-                    Padding(
-                      padding: const .symmetric(vertical: 16),
+                      children: [
+                        if (newBlock)
+                          Padding(
+                            padding: const .symmetric(vertical: 16),
 
-                      child: Row(
-                        spacing: 16,
+                            child: Row(
+                              spacing: 16,
 
-                        children: [
-                          const Expanded(child: Divider()),
+                              children: [
+                                const Expanded(child: Divider()),
 
-                          Text(
-                            '${message.date.asRelativeDate(context)} • '
-                            '${message.date.asNumericTime()}',
-                            style: context.tt.labelSmall?.copyWith(
-                              fontWeight: .w800,
-                              color: context.c.outline,
+                                Text(
+                                  '${message.date.asRelativeDate(context)} • '
+                                  '${message.date.asNumericTime()}',
+                                  style: context.tt.labelSmall?.copyWith(
+                                    fontWeight: .w800,
+                                    color: context.c.outline,
+                                  ),
+                                ),
+
+                                const Expanded(child: Divider()),
+                              ],
                             ),
                           ),
 
-                          const Expanded(child: Divider()),
-                        ],
-                      ),
-                    ),
+                        Padding(
+                          padding: .only(
+                            top: !isFirst ? 2 : (newBlock ? 0 : 14),
+                          ),
 
-                  Padding(
-                    padding: .only(top: !isFirst ? 2 : (newBlock ? 0 : 14)),
+                          child: _MessageBubble(
+                            message: message,
+                            isFirst: isFirst,
+                            isLast: isLast,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
 
-                    child: _MessageBubble(
-                      message: message,
-                      isFirst: isFirst,
-                      isLast: isLast,
-                    ),
-                  ),
-                ],
-              );
-            },
+              const BottomPadding(padding: 16),
+            ],
           ),
         ),
-
-        const BottomPadding(padding: 16),
       ],
     );
   }
@@ -169,7 +176,8 @@ class _DiscussionScreenState extends State<DiscussionScreen>
         children: [
           Expanded(child: super.build(context)),
 
-          if (widget.node.withResponse && !widget.node.closed)
+          // TODO: Remove the kDebugMode flag.
+          if (widget.node.withResponse && !widget.node.closed && kDebugMode)
             SafeArea(
               top: false,
 
@@ -184,8 +192,10 @@ class _DiscussionScreenState extends State<DiscussionScreen>
                       child: FieldWidget(
                         controller: _controller,
                         hintText: context.l10n.discussionReplyHint,
-                        inputAction: .send,
+                        inputAction: .newline,
                         onSubmitted: (_) => _showUnavailable(),
+                        maxLines: 3,
+                        minLines: 1,
                       ),
                     ),
 

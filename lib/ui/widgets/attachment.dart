@@ -4,7 +4,6 @@ import 'package:antinote_app/ui/widgets/list.dart';
 import 'package:antinote_app/ui/widgets/pressable.dart';
 import 'package:hugeicons_pro/hugeicons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pdfrx/pdfrx.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AttachmentItemWidget extends StatefulWidget {
@@ -35,7 +34,7 @@ class _AttachmentItemWidgetState extends State<AttachmentItemWidget>
   Future<Uri>? _previewUrl;
 
   bool get _hasPreview => switch (widget.attachment) {
-    FileAttachment(type: .image || .pdf) => true,
+    FileAttachment(type: .image) => true,
     _ => false,
   };
 
@@ -117,27 +116,7 @@ class _AttachmentItemWidgetState extends State<AttachmentItemWidget>
                 height: 360,
 
                 child: switch ((widget.attachment, snapshot.data)) {
-                  (_, null) => const Center(child: CircularProgressIndicator()),
-
-                  (FileAttachment(type: .pdf), final url?) =>
-                    PdfDocumentViewBuilder.uri(
-                      url,
-                      loadingBuilder: (context) {
-                        return const Center(child: CircularProgressIndicator());
-                      },
-
-                      errorBuilder: (context, error, stackTrace) => Center(
-                        child: Icon(
-                          HugeIconsSolid.pdf02,
-                          color: widget.foregroundColor,
-                        ),
-                      ),
-
-                      builder: (context, document) {
-                        return PdfPageView(document: document, pageNumber: 1);
-                      },
-                    ),
-
+                  (_, null) => const Center(child: LoadingIndicator()),
                   (_, final url?) => Image(
                     image: NetworkImage(url.toString()),
                     fit: .cover,
@@ -146,7 +125,7 @@ class _AttachmentItemWidgetState extends State<AttachmentItemWidget>
                     loadingBuilder: (context, child, progress) =>
                         progress == null
                         ? child
-                        : const Center(child: CircularProgressIndicator()),
+                        : const Center(child: LoadingIndicator()),
 
                     errorBuilder: (context, error, stackTrace) {
                       return Center(

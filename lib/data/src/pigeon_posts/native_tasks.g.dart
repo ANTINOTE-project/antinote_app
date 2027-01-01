@@ -63,6 +63,14 @@ enum TaskMessageType {
   missingNotificationPermission;
 }
 
+/// The type of sync "thoroughness" to perform.
+enum SyncType {
+  complete,
+  lunch,
+  breakTime,
+  pause;
+}
+
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -73,6 +81,9 @@ class _PigeonCodec extends StandardMessageCodec {
       buffer.putInt64(value);
     }    else if (value is TaskMessageType) {
       buffer.putUint8(129);
+      writeValue(buffer, value.index);
+    }    else if (value is SyncType) {
+      buffer.putUint8(130);
       writeValue(buffer, value.index);
     } else {
       super.writeValue(buffer, value);
@@ -85,6 +96,9 @@ class _PigeonCodec extends StandardMessageCodec {
       case 129:
         final value = readValue(buffer) as int?;
         return value == null ? null : TaskMessageType.values[value];
+      case 130:
+        final value = readValue(buffer) as int?;
+        return value == null ? null : SyncType.values[value];
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -276,6 +290,8 @@ abstract class NativeTaskBridgeForNativeInterop {
   void displayMessage(TaskMessageType messageType);
 
   void initNotificationChannels(String accountUid, String accountName);
+
+  void scheduleSync(String accountUid, int timestamp, SyncType type);
 }
 
 /// Acts as a bridge between native features of the OS and the tasks that need
@@ -352,7 +368,7 @@ class NativeTaskBridge {
     ;
   }
 
-  /// Creates the different notifications channels for a specific account.
+  /// Creates the different notification channels for a specific account.
   Future<void> initNotificationChannels(String accountUid, String accountName) async {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.initNotificationChannels(accountUid, accountName);
@@ -364,6 +380,27 @@ class NativeTaskBridge {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[accountUid, accountName]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
+  /// Schedules the next sync task around the specified time.
+  Future<void> scheduleSync(String accountUid, int timestamp, SyncType type) async {
+    if (_nativeInteropApi != null) {
+      return _nativeInteropApi.scheduleSync(accountUid, timestamp, type);
+    }
+    final pigeonVar_channelName = 'dev.flutter.pigeon.antinote_app.NativeTaskBridge.scheduleSync$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[accountUid, timestamp, type]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
         pigeonVar_replyList,

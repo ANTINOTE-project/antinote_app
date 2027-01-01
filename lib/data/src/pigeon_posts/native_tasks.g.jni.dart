@@ -1398,6 +1398,44 @@ extension NativeTaskBridgeRegistrar$$Methods on NativeTaskBridgeRegistrar {
       _$string1.pointer,
     ).check();
   }
+
+  static final _id_scheduleSync = NativeTaskBridgeRegistrar._class
+      .instanceMethodId(r'scheduleSync', r'(Ljava/lang/String;JJ)V');
+
+  static final _scheduleSync =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Pointer<jni$_.Void>, jni$_.Int64, jni$_.Int64)
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              core$_.int,
+              core$_.int,
+            )
+          >();
+
+  /// from: `public fun scheduleSync(accountUid: kotlin.String, timestamp: kotlin.Long, type: kotlin.Long): kotlin.Unit`
+  void scheduleSync(jni$_.JString string, core$_.int j, core$_.int j1) {
+    final _$$selfRef = reference;
+    final _$string = string.reference;
+    _scheduleSync(
+      _$$selfRef.nonNullPointer,
+      _id_scheduleSync.pointer,
+      _$string.pointer,
+      j,
+      j1,
+    ).check();
+  }
 }
 
 final class $NativeTaskBridgeRegistrar$Type$
@@ -2805,6 +2843,292 @@ final class $TaskMessageType$Type$ extends jni$_.JType<TaskMessageType> {
   @core$_.override
   String get signature =>
       r'Lfr/antinote/antinote_app/pigeon_posts/TaskMessageType;';
+}
+
+/// from: `fr.antinote.antinote_app.pigeon_posts.SyncType$Companion`
+extension type SyncType$Companion._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static final _class = jni$_.JClass.forName(
+    r'fr/antinote/antinote_app/pigeon_posts/SyncType$Companion',
+  );
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<SyncType$Companion> type =
+      $SyncType$Companion$Type$();
+  static final _id_new$ = _class.constructorId(
+    r'(Lkotlin/jvm/internal/DefaultConstructorMarker;)V',
+  );
+
+  static final _new$ =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_NewObject')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `synthetic public void <init>(kotlin.jvm.internal.DefaultConstructorMarker defaultConstructorMarker)`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory SyncType$Companion(
+    DefaultConstructorMarker? defaultConstructorMarker,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$defaultConstructorMarker =
+        defaultConstructorMarker?.reference ?? jni$_.jNullReference;
+    return _new$(
+      _$$classRef.pointer,
+      _id_new$.pointer,
+      _$defaultConstructorMarker.pointer,
+    ).object<SyncType$Companion>();
+  }
+}
+
+extension SyncType$Companion$$Methods on SyncType$Companion {
+  static final _id_ofRaw = SyncType$Companion._class.instanceMethodId(
+    r'ofRaw',
+    r'(I)Lfr/antinote/antinote_app/pigeon_posts/SyncType;',
+  );
+
+  static final _ofRaw =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Int32,)>,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              core$_.int,
+            )
+          >();
+
+  /// from: `public fun ofRaw(raw: kotlin.Int): fr.antinote.antinote_app.pigeon_posts.SyncType?`
+  /// The returned object must be released after use, by calling the [release] method.
+  SyncType? ofRaw(core$_.int i) {
+    final _$$selfRef = reference;
+    return _ofRaw(
+      _$$selfRef.nonNullPointer,
+      _id_ofRaw.pointer,
+      i,
+    ).object<SyncType?>();
+  }
+}
+
+final class $SyncType$Companion$Type$ extends jni$_.JType<SyncType$Companion> {
+  @jni$_.internal
+  const $SyncType$Companion$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lfr/antinote/antinote_app/pigeon_posts/SyncType$Companion;';
+}
+
+/// from: `fr.antinote.antinote_app.pigeon_posts.SyncType`
+extension type SyncType._(jni$_.JObject _$this) implements Enum {
+  static final _class = jni$_.JClass.forName(
+    r'fr/antinote/antinote_app/pigeon_posts/SyncType',
+  );
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<SyncType> type = $SyncType$Type$();
+  static final _id_Companion = _class.staticFieldId(
+    r'Companion',
+    r'Lfr/antinote/antinote_app/pigeon_posts/SyncType$Companion;',
+  );
+
+  /// from: `static public final fr.antinote.antinote_app.pigeon_posts.SyncType$Companion Companion`
+  /// The returned object must be released after use, by calling the [release] method.
+  static SyncType$Companion get Companion =>
+      _id_Companion.get(_class, SyncType$Companion.type) as SyncType$Companion;
+
+  static final _id_COMPLETE = _class.staticFieldId(
+    r'COMPLETE',
+    r'Lfr/antinote/antinote_app/pigeon_posts/SyncType;',
+  );
+
+  /// from: `static public final fr.antinote.antinote_app.pigeon_posts.SyncType COMPLETE`
+  /// The returned object must be released after use, by calling the [release] method.
+  static SyncType get COMPLETE =>
+      _id_COMPLETE.get(_class, SyncType.type) as SyncType;
+
+  static final _id_LUNCH = _class.staticFieldId(
+    r'LUNCH',
+    r'Lfr/antinote/antinote_app/pigeon_posts/SyncType;',
+  );
+
+  /// from: `static public final fr.antinote.antinote_app.pigeon_posts.SyncType LUNCH`
+  /// The returned object must be released after use, by calling the [release] method.
+  static SyncType get LUNCH => _id_LUNCH.get(_class, SyncType.type) as SyncType;
+
+  static final _id_BREAK_TIME = _class.staticFieldId(
+    r'BREAK_TIME',
+    r'Lfr/antinote/antinote_app/pigeon_posts/SyncType;',
+  );
+
+  /// from: `static public final fr.antinote.antinote_app.pigeon_posts.SyncType BREAK_TIME`
+  /// The returned object must be released after use, by calling the [release] method.
+  static SyncType get BREAK_TIME =>
+      _id_BREAK_TIME.get(_class, SyncType.type) as SyncType;
+
+  static final _id_PAUSE = _class.staticFieldId(
+    r'PAUSE',
+    r'Lfr/antinote/antinote_app/pigeon_posts/SyncType;',
+  );
+
+  /// from: `static public final fr.antinote.antinote_app.pigeon_posts.SyncType PAUSE`
+  /// The returned object must be released after use, by calling the [release] method.
+  static SyncType get PAUSE => _id_PAUSE.get(_class, SyncType.type) as SyncType;
+
+  static final _id_values = _class.staticMethodId(
+    r'values',
+    r'()[Lfr/antinote/antinote_app/pigeon_posts/SyncType;',
+  );
+
+  static final _values =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallStaticObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `static public fr.antinote.antinote_app.pigeon_posts.SyncType[] values()`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JArray<SyncType?>? values() {
+    final _$$classRef = _class.reference;
+    return _values(
+      _$$classRef.pointer,
+      _id_values.pointer,
+    ).object<jni$_.JArray<SyncType?>?>();
+  }
+
+  static final _id_valueOf = _class.staticMethodId(
+    r'valueOf',
+    r'(Ljava/lang/String;)Lfr/antinote/antinote_app/pigeon_posts/SyncType;',
+  );
+
+  static final _valueOf =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallStaticObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `static public fr.antinote.antinote_app.pigeon_posts.SyncType valueOf(java.lang.String string)`
+  /// The returned object must be released after use, by calling the [release] method.
+  static SyncType? valueOf(jni$_.JString? string) {
+    final _$$classRef = _class.reference;
+    final _$string = string?.reference ?? jni$_.jNullReference;
+    return _valueOf(
+      _$$classRef.pointer,
+      _id_valueOf.pointer,
+      _$string.pointer,
+    ).object<SyncType?>();
+  }
+
+  static final _id_get$entries = _class.staticMethodId(
+    r'getEntries',
+    r'()Lkotlin/enums/EnumEntries;',
+  );
+
+  static final _get$entries =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallStaticObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `static public kotlin.enums.EnumEntries<fr.antinote.antinote_app.pigeon_posts.SyncType> getEntries()`
+  /// The returned object must be released after use, by calling the [release] method.
+  static EnumEntries get entries {
+    final _$$classRef = _class.reference;
+    return _get$entries(
+      _$$classRef.pointer,
+      _id_get$entries.pointer,
+    ).object<EnumEntries>();
+  }
+}
+
+extension SyncType$$Methods on SyncType {
+  static final _id_get$raw = SyncType._class.instanceMethodId(
+    r'getRaw',
+    r'()I',
+  );
+
+  static final _get$raw =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallIntMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public final int getRaw()`
+  core$_.int get raw {
+    final _$$selfRef = reference;
+    return _get$raw(_$$selfRef.nonNullPointer, _id_get$raw.pointer).integer;
+  }
+}
+
+final class $SyncType$Type$ extends jni$_.JType<SyncType> {
+  @jni$_.internal
+  const $SyncType$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lfr/antinote/antinote_app/pigeon_posts/SyncType;';
 }
 
 /// from: `java.lang.RuntimeException`

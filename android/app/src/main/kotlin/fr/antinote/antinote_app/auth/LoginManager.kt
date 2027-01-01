@@ -40,6 +40,8 @@ import fr.antinote.antinote_app.proto.copy
 import fr.antinote.antinote_app.proto.encryptedCredentials
 import fr.antinote.antinote_app.proto.payloadOrNull
 import fr.antinote.antinote_app.proto.taskRequest
+import fr.antinote.antinote_app.sync.SyncBroadcastReceiver
+import fr.antinote.antinote_app.tasks.Bridge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -338,6 +340,8 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
                         continue
                     }
 
+                    Bridge.destroyNotificationChannels(context, account.uid)
+
                     if (account.storeSecurely) {
                         val alias = accountKeyAlias(account.uid)
                         if (keyStore.isKeyEntry(alias)) {
@@ -533,13 +537,15 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
 
     override suspend fun manuallySyncAccount(uid: String): Boolean {
         Log.i(TAG, "Starting manual sync for account $uid...")
+        val taskTypes = SyncBroadcastReceiver.SYNC_TASK_TYPES.toList()
+
 
         val workRequest = OneTimeWorkRequestBuilder<BackgroundWorker>().apply {
             setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             setInputData(
                 workDataOf(
                     BackgroundWorker.KEY_DATA to TaskRequestKt.bundle {
-                        for (taskType in BackgroundWorker.SYNC_TASK_TYPES) {
+                        for (taskType in taskTypes) {
                             requests.add(
                                 taskRequest {
                                     type = taskType
@@ -568,7 +574,7 @@ class LoginManager(val context: Context, val activity: FragmentActivity?) : Nati
             val resp = TaskResponse.parseFrom(rawResp)
             Log.i(
                 TAG,
-                "Task ${BackgroundWorker.SYNC_TASK_TYPES[index.toInt()].name} =>"
+                "Task ${taskTypes[index.toInt()].name} =>"
                         + " ${resp.resultType} with ${resp.payloadOrNull}"
             )
         }

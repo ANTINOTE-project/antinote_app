@@ -323,7 +323,7 @@
   "application": "Application",
   "about": "About",
   "appName": "ANTINOTE",
-  "appLegalese": "The ANTINOTE app is free and open-source, available under the MIT license. We offer new functionnality using a connection to your PRONOTE account. We are not affiliated with Index-Education, and we do not offer guaranties in any way, shape, of form regarding the use of this software. Made with ❤ by the ANTINOTE team",
+  "appLegalese": "The ANTINOTE app is free and open-source, available under the MIT license. We offer new functionality using a connection to your PRONOTE account. We are not affiliated with Index-Education, and we do not offer guaranties in any way, shape, or form regarding the use of this software. Made with ❤ by the ANTINOTE team",
 
   "openAccountSettings": "Open account settings",
 
@@ -346,7 +346,7 @@
   "accountNotFound": "Account not found…",
 
   "calendarSync": "Calendar",
-  "calendarSyncSubtitle": "Syncs your timetable with your phone's calendar and updates it in the backgorund",
+  "calendarSyncSubtitle": "Syncs your timetable with your phone's calendar and updates it in the background",
 
   "timetableSync": "Changes in timetable",
   "timetableSyncSubtitle": "Notifies you when edits are performed on your timetable",

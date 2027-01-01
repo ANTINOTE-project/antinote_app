@@ -152,12 +152,35 @@ enum class TaskMessageType(val raw: Int) {
     }
   }
 }
+
+/** The type of sync "thoroughness" to perform. */
+@Keep
+enum class SyncType(val raw: Int) {
+  COMPLETE(0),
+  LUNCH(1),
+  BREAK_TIME(2),
+  PAUSE(3);
+
+  @Keep
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): SyncType? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
 private open class NativeTasksPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
       129.toByte() -> {
         (readValue(buffer) as Long?)?.let {
           TaskMessageType.ofRaw(it.toInt())
+        }
+      }
+      130.toByte() -> {
+        (readValue(buffer) as Long?)?.let {
+          SyncType.ofRaw(it.toInt())
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -167,6 +190,10 @@ private open class NativeTasksPigeonCodec : StandardMessageCodec() {
     when (value) {
       is TaskMessageType -> {
         stream.write(129)
+        writeValue(stream, value.raw.toLong())
+      }
+      is SyncType -> {
+        stream.write(130)
         writeValue(stream, value.raw.toLong())
       }
       else -> super.writeValue(stream, value)
@@ -344,8 +371,10 @@ val NativeTaskBridgeInstances: MutableMap<String, MutableList<NativeTaskBridgeRe
 interface NativeTaskBridge {
   /** We use toasts as those can be seen whatever the context is (almost). */
   fun displayMessage(messageType: TaskMessageType)
-  /** Creates the different notifications channels for a specific account. */
+  /** Creates the different notification channels for a specific account. */
   fun initNotificationChannels(accountUid: String, accountName: String)
+  /** Schedules the next sync task around the specified time. */
+  fun scheduleSync(accountUid: String, timestamp: Long, type: SyncType)
 }
 @Keep
 class NativeTaskBridgeRegistrar private constructor(private val engineKey: Long) {
@@ -495,6 +524,16 @@ class NativeTaskBridgeRegistrar private constructor(private val engineKey: Long)
     val pigeonVar_api = this.api ?: throw TasksManagerError("unregistered-instance", "NativeTaskBridge has not been registered.")
     try {
       pigeonVar_api.initNotificationChannels(accountUid, accountName)
+    } catch (e: TasksManagerError) {
+      throw TasksManagerError(e.code, e.message, NativeTasksPigeonInteropCodec.encodeOrNull(e.details)).apply {
+        stackTrace = e.stackTrace
+      }
+    }
+  }
+  fun scheduleSync(accountUid: String, timestamp: Long, type: Long) {
+    val pigeonVar_api = this.api ?: throw TasksManagerError("unregistered-instance", "NativeTaskBridge has not been registered.")
+    try {
+      pigeonVar_api.scheduleSync(accountUid, timestamp, SyncType.ofRaw(type.toInt())!!)
     } catch (e: TasksManagerError) {
       throw TasksManagerError(e.code, e.message, NativeTasksPigeonInteropCodec.encodeOrNull(e.details)).apply {
         stackTrace = e.stackTrace

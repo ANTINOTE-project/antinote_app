@@ -54,16 +54,6 @@ class BackgroundWorker(appContext: Context, workerParams: WorkerParameters) :
         const val TAG = "SyncAdapter"
         const val BACKGROUND_TASK_CHANNEL_ID = "fr.antinote.app.background"
 
-        val SYNC_TASK_TYPES = arrayOf(
-            TaskType.SYNC_CALENDAR,
-            TaskType.SYNC_DM_NOTIFICATIONS,
-            TaskType.SYNC_GRADE_NOTIFICATIONS,
-            TaskType.SYNC_HOMEWORK_NOTIFICATIONS,
-            TaskType.SYNC_MENU_NOTIFICATIONS,
-            TaskType.SYNC_NEWS_NOTIFICATIONS,
-            TaskType.SYNC_TIMETABLE_NOTIFICATIONS
-        )
-
         const val KEY_DATA = "d"
     }
 

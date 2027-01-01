@@ -6,6 +6,8 @@ class FieldWidget extends StatefulWidget {
 
   final Function(String)? onChanged;
   final Function(String)? onSubmitted;
+  final int? maxLines;
+  final int? minLines;
 
   final bool? autoCorrect;
   final Iterable<String>? autofillHints;
@@ -25,6 +27,8 @@ class FieldWidget extends StatefulWidget {
 
     this.onChanged,
     this.onSubmitted,
+    this.maxLines = 1,
+    this.minLines,
 
     this.autoCorrect,
     this.autofillHints,
@@ -84,6 +88,8 @@ class _FieldWidgetState extends State<FieldWidget> {
 
         onChanged: widget.onChanged,
         onSubmitted: widget.onSubmitted,
+        maxLines: widget.maxLines,
+        minLines: widget.minLines,
 
         autocorrect: widget.autoCorrect,
         autofillHints: widget.autofillHints,

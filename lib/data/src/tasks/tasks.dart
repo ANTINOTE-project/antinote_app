@@ -11,6 +11,8 @@ import 'package:antinote_app/data/src/calendar/to_event.dart';
 import 'package:antinote_app/data/src/pigeon_posts/native_calendar.g.dart';
 import 'package:antinote_app/data/src/pigeon_posts/native_tasks.g.dart';
 import 'package:antinote_app/data/src/session/wrapper.dart';
+import 'package:antinote_app/data/src/state.dart';
+import 'package:antinote_app/ui/features/timetable/events/block.dart';
 import 'package:antinote_app/ui/l10n/app_localizations.dart';
 import 'package:antinote_app/ui/utils/utils.dart';
 import 'package:collection/collection.dart';
@@ -24,6 +26,7 @@ import 'package:protobuf/well_known_types/google/protobuf/any.pb.dart';
 part 'registered_tasks/calendar.dart';
 part 'registered_tasks/notification.dart';
 part 'registered_tasks/notifications/homework.dart';
+part 'registered_tasks/scheduler.dart';
 
 Future<TaskResponse_Type?> checkPermission(
   Future<PermissionStatus> Function() getStatus,
@@ -69,6 +72,7 @@ sealed class const RegisteredTask<
   static const tasks = <RegisteredTask>[
     CalendarTask.instance,
     HomeworkNotificationsTask.instance,
+    TaskScheduler.instance,
   ];
 
   static TaskResponse createFailure(

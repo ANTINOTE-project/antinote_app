@@ -27,6 +27,9 @@ enum TaskMessageType {
   missingNotificationPermission,
 }
 
+/// The type of sync "thoroughness" to perform.
+enum SyncType { complete, lunch, breakTime, pause }
+
 @FlutterApi()
 abstract class BackgroundManager {
   @async
@@ -59,8 +62,11 @@ abstract class NativeTaskBridge {
   /// We use toasts as those can be seen whatever the context is (almost).
   void displayMessage(TaskMessageType messageType);
 
-  /// Creates the different notifications channels for a specific account.
+  /// Creates the different notification channels for a specific account.
   void initNotificationChannels(String accountUid, String accountName);
+
+  /// Schedules the next sync task around the specified time.
+  void scheduleSync(String accountUid, int timestamp, SyncType type);
 }
 
 @HostApi()

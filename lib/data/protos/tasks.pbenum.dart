@@ -54,6 +54,11 @@ class TaskType extends $pb.ProtobufEnum {
   static const TaskType SEND_REPLY =
       TaskType._(8, _omitEnumNames ? '' : 'SEND_REPLY');
 
+  /// Used to periodically choose when to run sync tasks in the background for the user. No
+  /// parameters are required.
+  static const TaskType SCHEDULE_TASKS =
+      TaskType._(9, _omitEnumNames ? '' : 'SCHEDULE_TASKS');
+
   static const $core.List<TaskType> values = <TaskType>[
     SYNC_CALENDAR,
     SYNC_TIMETABLE_NOTIFICATIONS,
@@ -64,10 +69,11 @@ class TaskType extends $pb.ProtobufEnum {
     SYNC_MENU_NOTIFICATIONS,
     SET_HOMEWORK_STATE,
     SEND_REPLY,
+    SCHEDULE_TASKS,
   ];
 
   static final $core.List<TaskType?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 8);
+      $pb.ProtobufEnum.$_initByValueList(values, 9);
   static TaskType? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
