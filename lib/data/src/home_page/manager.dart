@@ -236,8 +236,7 @@ final class const MenuHomePageRequest({
   @override
   bool checkIfAvailable(RemoteSession session) =>
       session.user.hasAccessToTab(MenuPageAccessor.pageId) &&
-      session.instance.lunchDays.isNotEmpty &&
-      session.instance.lunchActivation;
+      session.instance.lunchDays.isNotEmpty;
 
   @override
   bool checkDay(Date day, RemoteSession session) =>

@@ -9,8 +9,10 @@ import android.os.Build
 import androidx.core.content.getSystemService
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
 import androidx.work.ExperimentalWorkRequestBuilderApi
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
@@ -30,17 +32,6 @@ class SyncBroadcastReceiver : BroadcastReceiver() {
         const val KEY_ACCOUNT_UID = "a"
         const val KEY_SYNC_TYPE = "t"
 
-        fun syncTaskTypes(type: SyncType): Set<TaskType> = when(type) {
-            SyncType.COMPLETE -> SYNC_TASK_TYPES
-            SyncType.LUNCH -> setOf(
-                TaskType.SYNC_MENU_NOTIFICATIONS
-            )
-            SyncType.BREAK_TIME -> setOf(
-//                TODO
-            )
-            SyncType.PAUSE -> TODO()
-        }
-
         val SYNC_TASK_TYPES = setOf(
             TaskType.SYNC_CALENDAR,
             TaskType.SYNC_DM_NOTIFICATIONS,
@@ -51,24 +42,82 @@ class SyncBroadcastReceiver : BroadcastReceiver() {
             TaskType.SYNC_TIMETABLE_NOTIFICATIONS
         )
 
+        fun syncConstraints(taskType: TaskType, syncType: SyncType): Constraints = when (syncType) {
+            SyncType.COMPLETE -> Constraints(
+                requiredNetworkType = NetworkType.CONNECTED,
+                requiresCharging = false,
+                requiresBatteryNotLow = true,
+                requiresDeviceIdle = false,
+                requiresStorageNotLow = false
+            )
+
+            SyncType.LUNCH -> when (taskType) {
+                TaskType.SYNC_MENU_NOTIFICATIONS -> Constraints(
+                    requiredNetworkType = NetworkType.CONNECTED,
+                    requiresCharging = false,
+                    requiresBatteryNotLow = false,
+                    requiresDeviceIdle = false,
+                    requiresStorageNotLow = false
+                )
+
+                else -> Constraints(
+                    requiredNetworkType = NetworkType.UNMETERED,
+                    requiresCharging = false,
+                    requiresBatteryNotLow = true,
+                    requiresDeviceIdle = false,
+                    requiresStorageNotLow = false
+                )
+            }
+
+            SyncType.BREAK_TIME -> when (taskType) {
+                TaskType.SYNC_MENU_NOTIFICATIONS, TaskType.SYNC_GRADE_NOTIFICATIONS, TaskType.SYNC_TIMETABLE_NOTIFICATIONS, TaskType.SYNC_HOMEWORK_NOTIFICATIONS -> Constraints(
+                    requiredNetworkType = NetworkType.CONNECTED,
+                    requiresCharging = false,
+                    requiresBatteryNotLow = false,
+                    requiresDeviceIdle = false,
+                    requiresStorageNotLow = false
+                )
+
+                else -> Constraints(
+                    requiredNetworkType = NetworkType.UNMETERED,
+                    requiresCharging = false,
+                    requiresBatteryNotLow = true,
+                    requiresDeviceIdle = false,
+                    requiresStorageNotLow = false
+                )
+            }
+
+            SyncType.PAUSE -> when (taskType) {
+                TaskType.SYNC_MENU_NOTIFICATIONS, TaskType.SYNC_GRADE_NOTIFICATIONS, TaskType.SYNC_TIMETABLE_NOTIFICATIONS -> Constraints(
+                    requiredNetworkType = NetworkType.CONNECTED,
+                    requiresCharging = false,
+                    requiresBatteryNotLow = false,
+                    requiresDeviceIdle = false,
+                    requiresStorageNotLow = false
+                )
+
+                else -> Constraints(
+                    requiredNetworkType = NetworkType.UNMETERED,
+                    requiresCharging = false,
+                    requiresBatteryNotLow = true,
+                    requiresDeviceIdle = false,
+                    requiresStorageNotLow = false
+                )
+            }
+        }
+
         fun scheduleSync(
-            context: Context,
-            accountUid: String,
-            triggerTime: Long,
-            type: SyncType
+            context: Context, accountUid: String, triggerTime: Long, type: SyncType
         ) {
             val am = context.getSystemService<AlarmManager>() ?: return
 
             val pi = PendingIntent.getBroadcast(
-                context,
-                0,
-                Intent().apply {
+                context, 0, Intent().apply {
                     setClass(context, SyncBroadcastReceiver::class.java)
 
                     putExtra(KEY_ACCOUNT_UID, accountUid)
                     putExtra(KEY_SYNC_TYPE, type.raw)
-                },
-                PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                }, PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && am.canScheduleExactAlarms()) {
@@ -85,33 +134,62 @@ class SyncBroadcastReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         // When the account UID is null, it's an on boot received call.
         val accountUid = intent.extras?.getString(KEY_ACCOUNT_UID);
+        val syncType = SyncType.ofRaw(intent.extras?.getInt(KEY_SYNC_TYPE) ?: SyncType.COMPLETE.raw) ?: SyncType.COMPLETE
+        val wm = WorkManager.getInstance(context)
 
-        val req = OneTimeWorkRequestBuilder<BackgroundWorker>().run {
-            addTag(REGULAR_SYNC_WORK)
+        for (taskType in SYNC_TASK_TYPES) {
+            val req = OneTimeWorkRequestBuilder<BackgroundWorker>().run {
+                addTag(REGULAR_SYNC_WORK)
+                addTag(taskType.ordinal.toString())
 
-            setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30.seconds.toJavaDuration())
-            setBackoffForSystemInterruptions()
-            setConstraints(
-                Constraints(
-                    requiredNetworkType = NetworkType.CONNECTED,
-                    requiresCharging = false,
-                    requiresBatteryNotLow = true,
-                    requiresDeviceIdle = false,
-                    requiresStorageNotLow = false
+                setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30.seconds.toJavaDuration())
+                setBackoffForSystemInterruptions()
+                setConstraints(
+                    syncConstraints(taskType, syncType)
                 )
+                setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+
+                setInputData(
+                    workDataOf(
+                        BackgroundWorker.KEY_DATA to TaskRequestKt.bundle {
+                            requests.add(taskRequest {
+                                type = taskType
+                                if (accountUid != null) {
+                                    accountRestriction.add(accountUid)
+                                }
+                                perAccountTimeRestriction = duration {
+                                    seconds = 45
+                                }
+                            })
+                        }.toByteArray()
+                    )
+                )
+
+                build()
+            }
+
+            wm.enqueueUniqueWork(
+                REGULAR_SYNC_WORK + "_" + (accountUid ?: "all") + "_" + taskType.ordinal.toString(),
+                ExistingWorkPolicy.KEEP,
+                req
             )
+        }
+
+        wm.enqueue(OneTimeWorkRequestBuilder<BackgroundWorker>().run {
+            setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30.seconds.toJavaDuration())
+            setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
             setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
 
             setInputData(
                 workDataOf(
                     BackgroundWorker.KEY_DATA to TaskRequestKt.bundle {
-                        for (syncTaskType in SYNC_TASK_TYPES) requests.add(taskRequest {
-                            type = syncTaskType
-                            if(accountUid != null) {
+                        requests.add(taskRequest {
+                            type = TaskType.SCHEDULE_TASKS
+                            if (accountUid != null) {
                                 accountRestriction.add(accountUid)
                             }
                             perAccountTimeRestriction = duration {
-                                seconds = 60
+                                seconds = 45
                             }
                         })
                     }.toByteArray()
@@ -119,8 +197,6 @@ class SyncBroadcastReceiver : BroadcastReceiver() {
             )
 
             build()
-        }
-
-        WorkManager.getInstance(context).enqueue(listOf(req))
+        })
     }
 }

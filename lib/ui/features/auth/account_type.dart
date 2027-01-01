@@ -28,45 +28,51 @@ enum AccountType({
 }
 
 class AccountTypeLoginScreen extends StatelessWidget {
-  const AccountTypeLoginScreen({super.key});
+  const AccountTypeLoginScreen({super.key, this.newHome = false});
+
+  final bool newHome;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: SubtitleAppBar(
-        title: context.l10n.whoAreYou,
-        subtitle: context.l10n.whoAreYouSubtitle,
-      ),
+    return PopScope(
+      canPop: !newHome,
+      child: Scaffold(
+        appBar: SubtitleAppBar(
+          implyLeading: !newHome,
+          title: context.l10n.whoAreYou,
+          subtitle: context.l10n.whoAreYouSubtitle,
+        ),
 
-      body: CustomScrollView(
-        physics: const ClampingScrollPhysics(),
+        body: CustomScrollView(
+          physics: const ClampingScrollPhysics(),
 
-        slivers: [
-          SliverPadding(
-            padding: const .symmetric(horizontal: 12),
+          slivers: [
+            SliverPadding(
+              padding: const .symmetric(horizontal: 12),
 
-            sliver: SliverMainAxisGroup(
-              slivers: [
-                ListWidget(
-                  gap: 6,
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  ListWidget(
+                    gap: 6,
 
-                  items: const [
-                    _AccountTypeTile(
-                      icon: HugeIconsSolid.student,
-                      accountType: .student,
-                    ),
-                    _AccountTypeTile(
-                      icon: HugeIconsSolid.manWoman,
-                      accountType: .parent,
-                    ),
-                  ],
+                    items: const [
+                      _AccountTypeTile(
+                        icon: HugeIconsSolid.student,
+                        accountType: .student,
+                      ),
+                      _AccountTypeTile(
+                        icon: HugeIconsSolid.manWoman,
+                        accountType: .parent,
+                      ),
+                    ],
 
-                  itemBuilder: (_, item, _) => item,
-                ),
-              ],
+                    itemBuilder: (_, item, _) => item,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

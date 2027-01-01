@@ -17,7 +17,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class AccountsScreen extends StatefulWidget {
-  const AccountsScreen({super.key});
+  const AccountsScreen({super.key, this.forceLoginScreen = false});
+
+  final bool forceLoginScreen;
 
   @override
   State<AccountsScreen> createState() => _AccountsScreenState();
@@ -43,7 +45,7 @@ class _AccountsScreenState extends State<AccountsScreen>
       return 0;
     });
 
-    if (_accounts.isEmpty) {
+    if (_accounts.isEmpty || widget.forceLoginScreen) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _pushAccountTypeScreen(context);
       });
@@ -126,7 +128,7 @@ class _AccountsScreenState extends State<AccountsScreen>
       context,
       MaterialPageRoute(
         builder: (context) {
-          return const AccountTypeLoginScreen();
+          return AccountTypeLoginScreen(newHome: widget.forceLoginScreen);
         },
       ),
     );

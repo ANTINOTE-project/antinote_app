@@ -30,30 +30,31 @@ class AuthActivity : GroupedFlutterFragmentActivity() {
     override fun onCreate(icicle: Bundle?) {
         super.onCreate(icicle)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            mAccountAuthenticatorResponse =
-                intent.getParcelableExtra(
-                    AccountManager.KEY_ACCOUNT_AUTHENTICATOR_RESPONSE,
-                    AccountAuthenticatorResponse::class.java
-                )
-        } else {
-            @Suppress("DEPRECATION")
-            mAccountAuthenticatorResponse =
-                intent.getParcelableExtra(
-                    AccountManager.KEY_ACCOUNT_AUTHENTICATOR_RESPONSE,
-                )
-        }
+        mAccountAuthenticatorResponse =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) intent.getParcelableExtra(
+                AccountManager.KEY_ACCOUNT_AUTHENTICATOR_RESPONSE,
+                AccountAuthenticatorResponse::class.java
+            )
+            else @Suppress("DEPRECATION") intent.getParcelableExtra(
+                AccountManager.KEY_ACCOUNT_AUTHENTICATOR_RESPONSE,
+            )
 
         if (mAccountAuthenticatorResponse != null) {
             mAccountAuthenticatorResponse!!.onRequestContinued()
         }
     }
 
+    lateinit var loginManager: LoginManager
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-//        NativeLoginManager.setUp(flutterEngine.dartExecutor.binaryMessenger, LoginManager(this, this))
-        NativeLoginManagerRegistrar().register(LoginManager(this, this), flutterEngine)
+        loginManager = LoginManager(this, this)
+        NativeLoginManagerRegistrar().register(loginManager, flutterEngine)
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        NativeLoginManagerRegistrar().unregister(loginManager, flutterEngine)
     }
 
     /**
@@ -65,8 +66,7 @@ class AuthActivity : GroupedFlutterFragmentActivity() {
                 mAccountAuthenticatorResponse!!.onResult(mResultBundle)
             } else {
                 mAccountAuthenticatorResponse!!.onError(
-                    AccountManager.ERROR_CODE_CANCELED,
-                    "canceled"
+                    AccountManager.ERROR_CODE_CANCELED, "canceled"
                 )
             }
             mAccountAuthenticatorResponse = null

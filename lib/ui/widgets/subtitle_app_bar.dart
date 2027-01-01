@@ -8,6 +8,7 @@ class SubtitleAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.subtitle,
     this.titleStyle,
     this.bottom,
+    this.implyLeading = false,
   });
 
   final String title;
@@ -15,6 +16,8 @@ class SubtitleAppBar extends StatelessWidget implements PreferredSizeWidget {
   final TextStyle? titleStyle;
 
   final PreferredSizeWidget? bottom;
+
+  final bool implyLeading;
 
   static const _height = 128.0;
 
@@ -25,6 +28,7 @@ class SubtitleAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      automaticallyImplyLeading: implyLeading,
       toolbarHeight: _height,
       titleSpacing: ModalRoute.of(context)?.impliesAppBarDismissal ?? false
           ? 0
